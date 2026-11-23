@@ -1,0 +1,17 @@
+node_modules
+dist
+dist-ssr
+*.local
+.vercel
+.env
+.env.*
+.DS_Store
+Freelancer/
+extract-*.js
+find-*.js
+inspect-*.js
+install-*.js
+prepare-*.js
+process-*.js
+test-*.js
+generate-all-assets.js
