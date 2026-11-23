@@ -165,21 +165,21 @@ export default function BeforeAfterSlider() {
               {/* Motion Video Preview Box */}
               {activeCase.videoUrl && (
                 <div className="mb-6 p-4 rounded-xl bg-obsidian-900 border border-editorial-border/80">
-                  <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center justify-between mb-3">
                     <span className="text-[11px] uppercase tracking-wider text-champagne-300 font-semibold flex items-center gap-1.5">
                       <Film className="w-3.5 h-3.5" />
                       <span>Motion Video Output</span>
                     </span>
-                    <span className="text-[10px] text-editorial-muted font-mono">4K 60FPS</span>
+                    <span className="text-[10px] text-editorial-muted font-mono">9:16 Reel • 4K</span>
                   </div>
-                  <div className="relative aspect-[16/9] rounded-lg overflow-hidden bg-obsidian-950 border border-editorial-border">
+                  <div className="relative aspect-[9/16] max-w-[200px] mx-auto rounded-xl overflow-hidden bg-obsidian-950 border border-editorial-border shadow-2xl">
                     <video
                       src={activeCase.videoUrl}
                       autoPlay
                       loop
                       muted
                       playsInline
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-contain bg-black"
                     />
                   </div>
                 </div>

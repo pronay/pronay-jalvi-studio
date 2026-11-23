@@ -4,17 +4,18 @@ import { studioConfig } from '../data/portfolioData';
 
 export default function Hero({ onOpenInquiry }) {
   return (
-    <section className="relative min-h-screen pt-32 pb-20 flex flex-col justify-center overflow-hidden bg-luxury-gradient">
+    <section className="relative min-h-screen pt-36 sm:pt-40 md:pt-44 pb-20 flex flex-col justify-center overflow-hidden bg-luxury-gradient">
       
       {/* Background ambient light orb */}
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[500px] bg-champagne-400/5 rounded-full blur-[140px] pointer-events-none -z-10 animate-subtle-pulse"></div>
       
-      <div className="max-w-7xl mx-auto px-6 md:px-10 w-full">
+      <div className="max-w-7xl mx-auto px-5 sm:px-6 md:px-10 w-full">
         
         {/* Editorial Sub-badge */}
-        <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border border-champagne-400/30 bg-obsidian-850/80 backdrop-blur-sm text-[11px] font-medium tracking-[0.2em] text-champagne-300 uppercase mb-8">
-          <Sparkles className="w-3.5 h-3.5 text-champagne-400" />
-          <span>Haute Couture • Indian Ethnic • Fine Jewelry • Clean Beauty</span>
+        <div className="inline-flex max-w-full items-center gap-2 px-3 sm:px-3.5 py-1.5 rounded-full border border-champagne-400/30 bg-obsidian-850/90 backdrop-blur-sm text-[9.5px] sm:text-[11px] font-medium tracking-[0.12em] sm:tracking-[0.2em] text-champagne-300 uppercase mb-6 sm:mb-8 leading-normal shadow-sm">
+          <Sparkles className="w-3.5 h-3.5 text-champagne-400 shrink-0" />
+          <span className="hidden sm:inline">Haute Couture • Indian Ethnic • Fine Jewelry • Clean Beauty</span>
+          <span className="inline sm:hidden">Couture • Indian Ethnic • Fine Jewelry • Beauty</span>
         </div>
 
         {/* Hero Headline */}

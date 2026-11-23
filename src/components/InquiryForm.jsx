@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Mail, Send, CheckCircle2, Copy, Sparkles, Clock, ShieldCheck } from 'lucide-react';
+import { Mail, Send, CheckCircle2, Copy, Sparkles, Clock, MessageCircle } from 'lucide-react';
 import { studioConfig } from '../data/portfolioData';
 
 export default function InquiryForm({ preselectedPackage, onClose }) {
@@ -9,7 +9,7 @@ export default function InquiryForm({ preselectedPackage, onClose }) {
     brandUrl: '',
     email: '',
     niche: 'Ethnic & Heritage Silk',
-    packageInterest: preselectedPackage || 'Growth Creative Engine',
+    packageInterest: preselectedPackage || 'Boutique Showcase Capsule',
     timeline: 'Within 2-3 Weeks',
     sampleLink: '',
     projectNotes: ''
@@ -30,47 +30,88 @@ export default function InquiryForm({ preselectedPackage, onClose }) {
 
   const generateMailtoBody = () => {
     return encodeURIComponent(
-`PROMPT JALVI STUDIO — PROJECT INQUIRY BRIEF
+`PRONAY JALVI STUDIO — PROJECT INQUIRY BRIEF
 --------------------------------------------------
 Brand / Label: ${formData.brandName}
 Contact Person: ${formData.contactName}
 Website / Instagram: ${formData.brandUrl}
-Client Email: ${formData.email}
+Client Email: ${formData.email || 'Not provided'}
 Industry Niche: ${formData.niche}
 Selected Package: ${formData.packageInterest}
 Target Timeline: ${formData.timeline}
 Sample Garment / Product Link: ${formData.sampleLink || 'Will provide on briefing call'}
 
 Project Vision & Goals:
-${formData.projectNotes}
+${formData.projectNotes || 'Interested in discussing a tailored collection launch.'}
 --------------------------------------------------
-Submitted via Pronay Jalvi Studio Portfolio`
+Submitted via Pronay Jalvi Studio Portfolio (pronayjalvi@gmail.com)`
+    );
+  };
+
+  const generateWhatsAppBody = () => {
+    return encodeURIComponent(
+`*PRONAY JALVI STUDIO — PROJECT INQUIRY BRIEF*
+✨ *Brand / Label:* ${formData.brandName}
+👤 *Contact Person:* ${formData.contactName}
+🌐 *Website / Instagram:* ${formData.brandUrl}
+📧 *Client Email:* ${formData.email || 'Will provide in chat'}
+💎 *Industry Niche:* ${formData.niche}
+📦 *Selected Package:* ${formData.packageInterest}
+⏱️ *Target Timeline:* ${formData.timeline}
+🔗 *Sample / Garment Link:* ${formData.sampleLink || 'Will share directly'}
+
+📝 *Campaign Vision & Notes:*
+${formData.projectNotes || 'Interested in discussing a tailored collection launch.'}`
     );
   };
 
   const getBriefPlainText = () => {
-    return `PROMPT JALVI STUDIO — PROJECT INQUIRY BRIEF
+    return `PRONAY JALVI STUDIO — PROJECT INQUIRY BRIEF
 Brand / Label: ${formData.brandName}
 Contact Person: ${formData.contactName}
 Website / Instagram: ${formData.brandUrl}
-Client Email: ${formData.email}
+Client Email: ${formData.email || 'Will provide in chat'}
 Industry Niche: ${formData.niche}
 Selected Package: ${formData.packageInterest}
 Target Timeline: ${formData.timeline}
 Sample Link: ${formData.sampleLink || 'Will provide on briefing call'}
 
 Project Vision & Goals:
-${formData.projectNotes}`;
+${formData.projectNotes || 'Interested in discussing a tailored collection launch.'}`;
+  };
+
+  const validateForm = () => {
+    if (!formData.brandName.trim()) {
+      alert("Please enter your Brand or Label name.");
+      return false;
+    }
+    if (!formData.contactName.trim()) {
+      alert("Please enter your Name.");
+      return false;
+    }
+    if (!formData.brandUrl.trim()) {
+      alert("Please enter your Website or Instagram link.");
+      return false;
+    }
+    return true;
   };
 
   const handleSubmit = (e) => {
-    e.preventDefault();
+    if (e) e.preventDefault();
+    if (!validateForm()) return;
     setSubmitted(true);
     
     // Trigger mailto link directly to pronayjalvi@gmail.com
     const subject = encodeURIComponent(`[Studio Brief] ${formData.brandName} - ${formData.packageInterest}`);
     const mailtoUrl = `mailto:${studioConfig.email}?subject=${subject}&body=${generateMailtoBody()}`;
     window.open(mailtoUrl, '_blank');
+  };
+
+  const handleWhatsAppSubmit = () => {
+    if (!validateForm()) return;
+    setSubmitted(true);
+    const whatsappUrl = `https://wa.me/?text=${generateWhatsAppBody()}`;
+    window.open(whatsappUrl, '_blank');
   };
 
   const handleCopyBrief = () => {
@@ -107,25 +148,44 @@ ${formData.projectNotes}`;
               </div>
               
               <h3 className="font-serif text-3xl font-light text-alabaster mb-2">
-                Brief Dispatched to Pronay
+                Brief Prepared for Pronay Jalvi
               </h3>
               
-              <p className="text-sm text-editorial-muted max-w-md mb-6 font-light">
-                Your email client was opened with the formatted brief addressed to <strong className="text-alabaster font-mono">{studioConfig.email}</strong>. If your mail client didn't open automatically, you can copy the brief text below.
+              <p className="text-sm text-editorial-muted max-w-md mb-8 font-light">
+                Choose your preferred channel below to send your brief or copy the formatted text.
               </p>
 
-              <div className="flex flex-wrap items-center justify-center gap-4">
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <button
+                  onClick={() => window.open(`https://wa.me/?text=${generateWhatsAppBody()}`, '_blank')}
+                  className="px-6 py-2.5 rounded-full bg-[#25D366] hover:bg-[#20bd5a] text-obsidian-950 font-bold text-xs uppercase tracking-wider flex items-center gap-2 shadow-lg cursor-pointer"
+                >
+                  <MessageCircle className="w-4 h-4 fill-current" />
+                  <span>Send on WhatsApp</span>
+                </button>
+
+                <button
+                  onClick={() => {
+                    const subject = encodeURIComponent(`[Studio Brief] ${formData.brandName} - ${formData.packageInterest}`);
+                    window.open(`mailto:${studioConfig.email}?subject=${subject}&body=${generateMailtoBody()}`, '_blank');
+                  }}
+                  className="px-6 py-2.5 rounded-full bg-champagne-400 hover:bg-champagne-300 text-obsidian-950 font-bold text-xs uppercase tracking-wider flex items-center gap-2 shadow-lg cursor-pointer"
+                >
+                  <Mail className="w-4 h-4" />
+                  <span>Send via Email</span>
+                </button>
+
                 <button
                   onClick={handleCopyBrief}
-                  className="px-6 py-2.5 rounded-full bg-champagne-400 text-obsidian-950 font-bold text-xs uppercase tracking-wider flex items-center gap-2"
+                  className="px-5 py-2.5 rounded-full bg-obsidian-850 hover:bg-obsidian-800 border border-editorial-border text-editorial-muted hover:text-alabaster text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer"
                 >
-                  {copied ? <CheckCircle2 className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                  <span>{copied ? 'Brief Copied!' : 'Copy Brief to Clipboard'}</span>
+                  {copied ? <CheckCircle2 className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
+                  <span>{copied ? 'Copied!' : 'Copy Text'}</span>
                 </button>
                 
                 <button
                   onClick={() => setSubmitted(false)}
-                  className="px-6 py-2.5 rounded-full border border-editorial-border text-editorial-muted hover:text-alabaster text-xs uppercase tracking-wider"
+                  className="px-5 py-2.5 rounded-full border border-editorial-border text-editorial-muted hover:text-alabaster text-xs uppercase tracking-wider cursor-pointer"
                 >
                   Edit Brief
                 </button>
@@ -166,7 +226,7 @@ ${formData.projectNotes}`;
                     required
                     value={formData.contactName}
                     onChange={handleChange}
-                    placeholder="e.g. Maya Sharma, Founder & CMO"
+                    placeholder="e.g. Maya Sharma, Founder & Designer"
                     className="w-full px-4 py-3 rounded-xl bg-obsidian-950 border border-editorial-border text-alabaster text-sm focus:outline-none focus:border-champagne-400 transition-colors"
                   />
                 </div>
@@ -184,22 +244,21 @@ ${formData.projectNotes}`;
                     required
                     value={formData.brandUrl}
                     onChange={handleChange}
-                    placeholder="e.g. brandname.com or @brandinstagram"
+                    placeholder="e.g. instagram.com/yourlabel or brand.com"
                     className="w-full px-4 py-3 rounded-xl bg-obsidian-950 border border-editorial-border text-alabaster text-sm focus:outline-none focus:border-champagne-400 transition-colors"
                   />
                 </div>
 
                 <div>
                   <label className="block text-xs uppercase tracking-wider text-alabaster font-medium mb-2">
-                    Business Email *
+                    Work Email Address
                   </label>
                   <input
                     type="email"
                     name="email"
-                    required
                     value={formData.email}
                     onChange={handleChange}
-                    placeholder="founder@yourbrand.com"
+                    placeholder="name@brand.com"
                     className="w-full px-4 py-3 rounded-xl bg-obsidian-950 border border-editorial-border text-alabaster text-sm focus:outline-none focus:border-champagne-400 transition-colors"
                   />
                 </div>
@@ -209,7 +268,7 @@ ${formData.projectNotes}`;
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div>
                   <label className="block text-xs uppercase tracking-wider text-alabaster font-medium mb-2">
-                    Product / Brand Niche
+                    Industry Category
                   </label>
                   <select
                     name="niche"
@@ -218,17 +277,17 @@ ${formData.projectNotes}`;
                     className="w-full px-4 py-3 rounded-xl bg-obsidian-950 border border-editorial-border text-alabaster text-sm focus:outline-none focus:border-champagne-400 transition-colors"
                   >
                     <option value="Ethnic & Heritage Silk">Ethnic & Heritage Silk (Sarees, Lehengas)</option>
-                    <option value="Haute Couture & Western Apparel">Haute Couture & Western Apparel</option>
+                    <option value="Fine Jewellery & Diamonds">Fine Jewellery & Diamonds</option>
+                    <option value="Haute Couture & Eveningwear">Haute Couture & Eveningwear</option>
+                    <option value="Luxury Cosmetics & Beauty">Luxury Cosmetics & Beauty</option>
                     <option value="Contemporary Streetwear & Menswear">Contemporary Streetwear & Menswear</option>
-                    <option value="Luxury Beauty & Skincare">Luxury Beauty & Skincare</option>
-                    <option value="Fine Jewelry & Accessories">Fine Jewelry & Accessories</option>
-                    <option value="Other / Multi-Category">Other / Multi-Category</option>
+                    <option value="Luxury Accessories & Leather">Luxury Accessories & Leather</option>
                   </select>
                 </div>
 
                 <div>
                   <label className="block text-xs uppercase tracking-wider text-alabaster font-medium mb-2">
-                    Engagement Package
+                    Target Package / Engagement
                   </label>
                   <select
                     name="packageInterest"
@@ -236,9 +295,10 @@ ${formData.projectNotes}`;
                     onChange={handleChange}
                     className="w-full px-4 py-3 rounded-xl bg-obsidian-950 border border-editorial-border text-alabaster text-sm focus:outline-none focus:border-champagne-400 transition-colors"
                   >
-                    <option value="Collection Launch Sprint">Collection Launch Sprint ($850 / ₹68k)</option>
-                    <option value="Growth Creative Engine">Growth Creative Engine ($1,850 / ₹1.48L/mo)</option>
-                    <option value="Flagship Brand Transformation">Flagship Brand Transformation ($3,800 / ₹3.1L)</option>
+                    <option value="Boutique Showcase Capsule">Boutique Showcase Capsule ($240 / ₹18,500)</option>
+                    <option value="Collection Launch Sprint">Collection Launch Sprint ($580 / ₹45,000)</option>
+                    <option value="Growth Creative Engine">Growth Creative Engine ($1,250 / ₹95,000/mo)</option>
+                    <option value="Flagship Brand Transformation">Flagship Brand Transformation ($2,450 / ₹1,95,000)</option>
                     <option value="Custom Enterprise Scope">Custom Enterprise Scope</option>
                   </select>
                 </div>
@@ -256,10 +316,10 @@ ${formData.projectNotes}`;
                     onChange={handleChange}
                     className="w-full px-4 py-3 rounded-xl bg-obsidian-950 border border-editorial-border text-alabaster text-sm focus:outline-none focus:border-champagne-400 transition-colors"
                   >
-                    <option value="Immediate (Within 72 Hours)">Immediate (Within 72 Hours)</option>
+                    <option value="Immediate (Within 48-72 Hours)">Immediate (Within 48-72 Hours)</option>
                     <option value="Within 2-3 Weeks">Within 2-3 Weeks</option>
                     <option value="Upcoming Season / Next Month">Upcoming Season / Next Month</option>
-                    <option value="Exploring Options">Exploring Options</option>
+                    <option value="Exploring Options / Event Showcase">Exploring Options / Event Showcase</option>
                   </select>
                 </div>
 
@@ -272,7 +332,7 @@ ${formData.projectNotes}`;
                     name="sampleLink"
                     value={formData.sampleLink}
                     onChange={handleChange}
-                    placeholder="Google Drive, Dropbox, or product page link"
+                    placeholder="Google Drive, Dropbox, or Instagram post"
                     className="w-full px-4 py-3 rounded-xl bg-obsidian-950 border border-editorial-border text-alabaster text-sm focus:outline-none focus:border-champagne-400 transition-colors"
                   />
                 </div>
@@ -288,24 +348,28 @@ ${formData.projectNotes}`;
                   rows={4}
                   value={formData.projectNotes}
                   onChange={handleChange}
-                  placeholder="Tell us about your upcoming collection, desired aesthetic, model demographics, or specific ad goals..."
+                  placeholder="Tell us about your upcoming collection, desired aesthetic, model demographics, or exhibition showcase..."
                   className="w-full px-4 py-3 rounded-xl bg-obsidian-950 border border-editorial-border text-alabaster text-sm focus:outline-none focus:border-champagne-400 transition-colors resize-none"
                 ></textarea>
               </div>
 
-              {/* Submit CTA */}
-              <div className="pt-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-                <div className="flex items-center gap-2 text-xs text-editorial-muted">
-                  <ShieldCheck className="w-4 h-4 text-champagne-400" />
-                  <span>Direct submission to <strong className="text-alabaster font-mono">{studioConfig.email}</strong></span>
-                </div>
+              {/* Dual Submission Actions */}
+              <div className="pt-4 flex flex-col sm:flex-row items-center justify-end gap-3.5">
+                <button
+                  type="button"
+                  onClick={handleWhatsAppSubmit}
+                  className="w-full sm:w-auto px-6 py-3.5 rounded-full bg-[#25D366] hover:bg-[#20bd5a] text-obsidian-950 font-bold text-xs uppercase tracking-wider transition-all shadow-lg shadow-[#25D366]/20 flex items-center justify-center gap-2 group cursor-pointer"
+                >
+                  <MessageCircle className="w-4 h-4 fill-current" />
+                  <span>Contact on WhatsApp</span>
+                </button>
 
                 <button
                   type="submit"
-                  className="w-full sm:w-auto px-8 py-3.5 rounded-full bg-champagne-400 hover:bg-champagne-300 text-obsidian-950 font-bold text-xs uppercase tracking-widest transition-all shadow-lg shadow-champagne-400/20 flex items-center justify-center gap-2 group"
+                  className="w-full sm:w-auto px-7 py-3.5 rounded-full bg-champagne-400 hover:bg-champagne-300 text-obsidian-950 font-bold text-xs uppercase tracking-widest transition-all shadow-lg shadow-champagne-400/20 flex items-center justify-center gap-2 group cursor-pointer"
                 >
-                  <span>Submit Project Brief</span>
-                  <Send className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                  <Mail className="w-4 h-4" />
+                  <span>Contact on Email</span>
                 </button>
               </div>
 

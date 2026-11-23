@@ -2,7 +2,7 @@ import React, { useState, useRef } from 'react';
 import { Play, Pause, Sparkles, Film, ArrowUpRight, X, Volume2, VolumeX, Maximize2 } from 'lucide-react';
 import { lookbookGalleries } from '../data/portfolioData';
 
-export default function VideoLookbook({ onSelectPromptPlaybook }) {
+export default function VideoLookbook() {
   const [activeCategory, setActiveCategory] = useState('all');
   const [activeVideoModal, setActiveVideoModal] = useState(null);
   const [hoveredCardId, setHoveredCardId] = useState(null);
@@ -134,17 +134,10 @@ export default function VideoLookbook({ onSelectPromptPlaybook }) {
                     <span className="text-[11px] text-editorial-muted uppercase tracking-wider">
                       {item.format}
                     </span>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onSelectPromptPlaybook(item.category);
-                      }}
-                      className="inline-flex items-center gap-1 text-xs text-champagne-400 hover:text-champagne-300 font-medium group/btn"
-                    >
-                      <span>Prompt Blueprint</span>
-                      <ArrowUpRight className="w-3.5 h-3.5 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 transition-transform" />
-                    </button>
+                    <span className="inline-flex items-center gap-1.5 text-xs text-champagne-400 group-hover:text-champagne-300 font-medium">
+                      <Play className="w-3 h-3 fill-current" />
+                      <span>View Motion Reel</span>
+                    </span>
                   </div>
                 </div>
 
@@ -176,7 +169,7 @@ export default function VideoLookbook({ onSelectPromptPlaybook }) {
                 loop
                 controls
                 playsInline
-                className="w-full h-full object-cover"
+                className="w-full h-full object-contain bg-black"
               />
             </div>
 
@@ -216,21 +209,12 @@ export default function VideoLookbook({ onSelectPromptPlaybook }) {
                 </div>
               </div>
 
-              <div className="pt-6 mt-6 border-t border-editorial-border flex gap-3">
-                <button
-                  onClick={() => {
-                    setActiveVideoModal(null);
-                    onSelectPromptPlaybook(activeVideoModal.category);
-                  }}
-                  className="flex-1 py-3 rounded-full border border-champagne-400/40 text-champagne-200 hover:bg-champagne-400 hover:text-obsidian-950 text-xs uppercase tracking-wider font-bold transition-all text-center"
-                >
-                  View AI Prompt
-                </button>
+              <div className="pt-6 mt-6 border-t border-editorial-border">
                 <button
                   onClick={() => setActiveVideoModal(null)}
-                  className="px-5 py-3 rounded-full bg-obsidian-850 hover:bg-obsidian-800 text-editorial-muted hover:text-alabaster text-xs uppercase tracking-wider"
+                  className="w-full py-3 rounded-full bg-champagne-400 hover:bg-champagne-300 text-obsidian-950 text-xs uppercase tracking-wider font-bold transition-all text-center shadow-lg shadow-champagne-400/20"
                 >
-                  Close
+                  Close Reel
                 </button>
               </div>
             </div>

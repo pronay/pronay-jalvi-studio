@@ -9,13 +9,10 @@ import AtelierBench from './components/AtelierBench';
 import PricingCalculator from './components/PricingCalculator';
 import InquiryForm from './components/InquiryForm';
 import Footer from './components/Footer';
-import PromptPlaybookModal from './components/PromptPlaybookModal';
 
 export default function App() {
   const [currency, setCurrency] = useState('USD');
-  const [preselectedPackage, setPreselectedPackage] = useState('Growth Creative Engine');
-  const [promptModalOpen, setPromptModalOpen] = useState(false);
-  const [selectedNichePrompt, setSelectedNichePrompt] = useState('ethnic');
+  const [preselectedPackage, setPreselectedPackage] = useState('Boutique Showcase Capsule');
 
   const scrollToInquiry = (packageName) => {
     if (packageName) {
@@ -25,11 +22,6 @@ export default function App() {
     if (elem) {
       elem.scrollIntoView({ behavior: 'smooth' });
     }
-  };
-
-  const handleOpenPromptModal = (niche) => {
-    setSelectedNichePrompt(niche);
-    setPromptModalOpen(true);
   };
 
   return (
@@ -53,7 +45,7 @@ export default function App() {
         <BeforeAfterSlider />
 
         {/* Cinematic Video Lookbook Gallery */}
-        <VideoLookbook onSelectPromptPlaybook={handleOpenPromptModal} />
+        <VideoLookbook />
 
         {/* Full-Funnel Capabilities */}
         <ServicesGrid onOpenInquiry={scrollToInquiry} />
@@ -74,13 +66,6 @@ export default function App() {
 
       {/* Studio Footer */}
       <Footer />
-
-      {/* Interactive Prompt & AI Architecture Modal */}
-      <PromptPlaybookModal
-        isOpen={promptModalOpen}
-        onClose={() => setPromptModalOpen(false)}
-        defaultNiche={selectedNichePrompt}
-      />
     </div>
   );
 }

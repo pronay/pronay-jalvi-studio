@@ -26,8 +26,8 @@ export default function CostComparison({ onOpenInquiry }) {
           </p>
         </div>
 
-        {/* Comparison Matrix Table */}
-        <div className="overflow-x-auto">
+        {/* Desktop Comparison Matrix Table */}
+        <div className="hidden md:block overflow-x-auto">
           <div className="min-w-[700px] border border-editorial-border rounded-2xl bg-obsidian-900/60 backdrop-blur-sm overflow-hidden shadow-2xl">
             
             {/* Table Header */}
@@ -74,6 +74,54 @@ export default function CostComparison({ onOpenInquiry }) {
             </div>
 
           </div>
+        </div>
+
+        {/* Mobile Comparison Cards (Stack on small screens) */}
+        <div className="block md:hidden space-y-4">
+          {roiComparison.map((row, idx) => (
+            <div
+              key={idx}
+              className="rounded-2xl border border-editorial-border bg-obsidian-900/80 p-5 shadow-lg flex flex-col gap-3.5"
+            >
+              {/* Parameter Header */}
+              <div className="flex flex-col gap-1 pb-3 border-b border-editorial-border/60">
+                <span className="font-serif text-lg font-light text-alabaster">{row.aspect}</span>
+                <span className="text-[10px] text-champagne-400 font-sans tracking-wider uppercase font-semibold">
+                  ★ {row.advantage}
+                </span>
+              </div>
+
+              {/* Traditional Shoot Comparison */}
+              <div className="rounded-xl p-3.5 bg-red-950/20 border border-red-900/30 flex items-start gap-2.5">
+                <div className="p-1 rounded-full bg-red-900/40 text-red-400 shrink-0 mt-0.5">
+                  <X className="w-3.5 h-3.5" />
+                </div>
+                <div>
+                  <span className="text-[10px] uppercase tracking-wider text-red-300/80 font-semibold block mb-0.5">
+                    Traditional Fashion Shoot
+                  </span>
+                  <p className="text-xs text-editorial-muted font-light leading-relaxed">
+                    {row.traditional}
+                  </p>
+                </div>
+              </div>
+
+              {/* Pronay Jalvi Studio AI */}
+              <div className="rounded-xl p-3.5 bg-champagne-400/10 border border-champagne-400/30 flex items-start gap-2.5">
+                <div className="p-1 rounded-full bg-champagne-400 text-obsidian-950 shrink-0 mt-0.5">
+                  <Check className="w-3.5 h-3.5 stroke-[3]" />
+                </div>
+                <div>
+                  <span className="text-[10px] uppercase tracking-wider text-champagne-300 font-semibold block mb-0.5">
+                    Pronay Jalvi Studio
+                  </span>
+                  <p className="text-xs text-alabaster font-medium leading-relaxed">
+                    {row.studio}
+                  </p>
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
 
         {/* Bottom Banner Note */}

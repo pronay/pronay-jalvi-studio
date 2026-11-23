@@ -16,7 +16,9 @@ export default function Navbar({ currency, setCurrency, onOpenInquiry }) {
 
   return (
     <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-      scrolled ? 'bg-obsidian-950/90 backdrop-blur-md border-b border-editorial-border/60 py-3.5 shadow-2xl' : 'bg-transparent py-5'
+      scrolled 
+        ? 'bg-obsidian-950/95 backdrop-blur-md border-b border-editorial-border/60 py-3 shadow-2xl' 
+        : 'bg-obsidian-950/80 sm:bg-transparent backdrop-blur-md sm:backdrop-blur-none border-b border-editorial-border/30 sm:border-transparent py-3.5 sm:py-5'
     }`}>
       <div className="max-w-7xl mx-auto px-6 md:px-10 flex items-center justify-between">
         
