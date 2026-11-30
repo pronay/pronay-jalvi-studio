@@ -12,21 +12,23 @@ import Footer from './components/Footer';
 
 const V2App = React.lazy(() => import('./v2/V2App'));
 const V3App = React.lazy(() => import('./v3/V3App'));
+const V31App = React.lazy(() => import('./v3_1/V31App'));
+
+const resolveRouteMode = () => {
+  if (typeof window === 'undefined') return 'v1';
+  const p = window.location.pathname;
+  const h = window.location.hash;
+  if (p.startsWith('/v3.1') || p.startsWith('/v3-1') || h === '#v3.1') return 'v3.1';
+  if (p.startsWith('/v3') || h === '#v3') return 'v3';
+  if (p.startsWith('/v2') || h === '#v2') return 'v2';
+  return 'v1';
+};
 
 export default function App() {
-  const [routeMode, setRouteMode] = useState(() => {
-    if (typeof window === 'undefined') return 'v1';
-    if (window.location.pathname.startsWith('/v3') || window.location.hash === '#v3') return 'v3';
-    if (window.location.pathname.startsWith('/v2') || window.location.hash === '#v2') return 'v2';
-    return 'v1';
-  });
+  const [routeMode, setRouteMode] = useState(resolveRouteMode);
 
   useEffect(() => {
-    const syncRoute = () => {
-      if (window.location.pathname.startsWith('/v3') || window.location.hash === '#v3') setRouteMode('v3');
-      else if (window.location.pathname.startsWith('/v2') || window.location.hash === '#v2') setRouteMode('v2');
-      else setRouteMode('v1');
-    };
+    const syncRoute = () => setRouteMode(resolveRouteMode());
     window.addEventListener('popstate', syncRoute);
     window.addEventListener('hashchange', syncRoute);
     return () => {
@@ -34,6 +36,20 @@ export default function App() {
       window.removeEventListener('hashchange', syncRoute);
     };
   }, []);
+
+  if (routeMode === 'v3.1') {
+    return (
+      <Suspense
+        fallback={
+          <div className="min-h-screen bg-[#050506] text-white flex flex-col items-center justify-center font-mono text-xs tracking-widest uppercase">
+            <span>Loading Experience V3.1...</span>
+          </div>
+        }
+      >
+        <V31App />
+      </Suspense>
+    );
+  }
 
   if (routeMode === 'v3') {
     return (
