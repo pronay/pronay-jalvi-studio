@@ -26,11 +26,35 @@ export default {
           muted: '#8e8d98',
           subtle: '#4a4955',
           border: '#272633',
+        },
+        paper: {
+          cream: '#FAF7F0',
+          warm: '#F2ECE1',
+          card: '#FFFFFF',
+          sand: '#E8DFCF',
+        },
+        ink: {
+          DEFAULT: '#141413',
+          muted: '#57534E',
+          soft: '#78716C',
+        },
+        arcade: {
+          cobalt: '#2548FF',
+          coral: '#FF5D3A',
+          mint: '#0E9F6E',
+          marigold: '#F5A623',
+          plum: '#6D28D9',
+          blush: '#FFE7DE',
+          sky: '#E6ECFF',
+          sage: '#DCFCE7',
+          butter: '#FEF3C7',
         }
       },
       fontFamily: {
         serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
         sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+        display: ['"Space Grotesk"', '"Plus Jakarta Sans"', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'monospace'],
       },
       backgroundImage: {
         'luxury-gradient': 'radial-gradient(ellipse at 50% 0%, rgba(212, 191, 156, 0.12) 0%, rgba(6, 6, 7, 0) 70%)',
