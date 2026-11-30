@@ -145,3 +145,33 @@
 .v2-rotate-y-180 {
   transform: rotateY(180deg);
 }
+
+/* ==========================================
+   V3 HIGH-CONTRAST EDITORIAL & DITHERS
+   ========================================== */
+.v3-dither-pixel {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+@keyframes v3-dash-draw {
+  0% { stroke-dashoffset: 420; }
+  100% { stroke-dashoffset: 0; }
+}
+
+.v3-oval-path {
+  stroke-dasharray: 420;
+  stroke-dashoffset: 0;
+  animation: v3-dash-draw 1.4s ease-out forwards;
+}
+
+@keyframes v3-marquee {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
+.v3-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: v3-marquee 26s linear infinite;
+}

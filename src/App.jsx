@@ -11,16 +11,21 @@ import InquiryForm from './components/InquiryForm';
 import Footer from './components/Footer';
 
 const V2App = React.lazy(() => import('./v2/V2App'));
+const V3App = React.lazy(() => import('./v3/V3App'));
 
 export default function App() {
-  const [isV2Route, setIsV2Route] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    return window.location.pathname.startsWith('/v2') || window.location.hash === '#v2';
+  const [routeMode, setRouteMode] = useState(() => {
+    if (typeof window === 'undefined') return 'v1';
+    if (window.location.pathname.startsWith('/v3') || window.location.hash === '#v3') return 'v3';
+    if (window.location.pathname.startsWith('/v2') || window.location.hash === '#v2') return 'v2';
+    return 'v1';
   });
 
   useEffect(() => {
     const syncRoute = () => {
-      setIsV2Route(window.location.pathname.startsWith('/v2') || window.location.hash === '#v2');
+      if (window.location.pathname.startsWith('/v3') || window.location.hash === '#v3') setRouteMode('v3');
+      else if (window.location.pathname.startsWith('/v2') || window.location.hash === '#v2') setRouteMode('v2');
+      else setRouteMode('v1');
     };
     window.addEventListener('popstate', syncRoute);
     window.addEventListener('hashchange', syncRoute);
@@ -30,7 +35,21 @@ export default function App() {
     };
   }, []);
 
-  if (isV2Route) {
+  if (routeMode === 'v3') {
+    return (
+      <Suspense
+        fallback={
+          <div className="min-h-screen bg-[#050506] text-white flex flex-col items-center justify-center font-mono text-xs tracking-widest uppercase">
+            <span>Loading Experience V3...</span>
+          </div>
+        }
+      >
+        <V3App />
+      </Suspense>
+    );
+  }
+
+  if (routeMode === 'v2') {
     return (
       <Suspense
         fallback={
