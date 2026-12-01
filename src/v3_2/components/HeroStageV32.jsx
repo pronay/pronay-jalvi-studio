@@ -7,7 +7,7 @@ import {
   Accessibility,
   RotateCw,
   Palette,
-  Clapperboard,
+  Megaphone,
   Code2,
   Headset,
   Rocket,
@@ -32,17 +32,17 @@ export const HERO_PERSONAS = [
     Icon: Palette
   },
   {
-    id: 'director',
+    id: 'marketer',
     num: '02',
-    role: 'Director',
-    badge: '10+ HUL Campaigns & Short Films',
-    summary: 'Pacing high-retention 9:16 video reels, product motion, and set storytelling.',
+    role: 'Marketer',
+    badge: '10+ HUL Campaigns & Launch Hooks',
+    summary: 'Packaging scroll-stopping campaign hooks, YouTube & social distribution, and ad funnels that convert.',
     track: 'brand',
     accentHex: '#F43F5E',
     accentNum: 0xf43f5e,
     rimNum: 0xfbbf24,
     outfitNum: 0x1c191d,
-    Icon: Clapperboard
+    Icon: Megaphone
   },
   {
     id: 'engineer',
@@ -346,8 +346,8 @@ function SwirlMorphAvatarStage({ personaIdx, liteMode, onCycleNext }) {
     personaHeadGroups.push(painterHead);
     personaHandGroups.push(painterHand);
 
-    // 1: DIRECTOR (Director Cap + Clapperboard & Lens)
-    const directorHead = new THREE.Group();
+    // 1: MARKETER (Campaign Cap + Megaphone & Ascending Growth Bars)
+    const marketerHead = new THREE.Group();
     const capCrown = new THREE.Mesh(
       new THREE.SphereGeometry(0.42, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.5),
       new THREE.MeshStandardMaterial({ color: 0xf43f5e, roughness: 0.38 })
@@ -359,30 +359,47 @@ function SwirlMorphAvatarStage({ personaIdx, liteMode, onCycleNext }) {
     );
     capBrim.position.set(0, 0.18, 0.38);
     capBrim.rotation.x = 0.12;
-    directorHead.add(capCrown, capBrim);
+    const capEmblem = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.03, 16), goldMat);
+    capEmblem.rotation.x = Math.PI / 2;
+    capEmblem.position.set(0, 0.3, 0.39);
+    marketerHead.add(capCrown, capBrim, capEmblem);
 
-    const directorHand = new THREE.Group();
-    const slateBody = new THREE.Mesh(
-      new THREE.BoxGeometry(0.46, 0.34, 0.06),
-      new THREE.MeshStandardMaterial({ color: 0x16161b, roughness: 0.4 })
+    const marketerHand = new THREE.Group();
+    const megaphoneGroup = new THREE.Group();
+    const hornCone = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.17, 0.055, 0.36, 24),
+      new THREE.MeshStandardMaterial({ color: 0xf43f5e, roughness: 0.32, metalness: 0.25 })
     );
-    slateBody.position.set(0.16, -0.25, 0.48);
-    slateBody.rotation.y = -0.35;
-    const slateBar = new THREE.Mesh(
-      new THREE.BoxGeometry(0.46, 0.07, 0.065),
-      new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xfbbf24, emissiveIntensity: 0.3 })
-    );
-    slateBar.position.set(0.16, -0.02, 0.48);
-    slateBar.rotation.y = -0.35;
-    slateBar.rotation.z = 0.24;
-    const lensBarrel = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 0.2, 20), chromeMat);
-    lensBarrel.rotation.x = Math.PI / 2;
-    lensBarrel.position.set(-0.08, -0.28, 0.46);
-    directorHand.add(slateBody, slateBar, lensBarrel);
-    headGroup.add(directorHead);
-    rightArmGroup.add(directorHand);
-    personaHeadGroups.push(directorHead);
-    personaHandGroups.push(directorHand);
+    const hornRim = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.022, 12, 24), chromeMat);
+    hornRim.rotation.x = Math.PI / 2;
+    hornRim.position.y = 0.18;
+    const hornHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.16, 12), goldMat);
+    hornHandle.position.set(0, -0.05, -0.1);
+    hornHandle.rotation.x = 0.45;
+    megaphoneGroup.add(hornCone, hornRim, hornHandle);
+    megaphoneGroup.position.set(0.2, -0.24, 0.48);
+    megaphoneGroup.rotation.set(Math.PI * 0.42, 0, -0.25);
+
+    const growthBarMat = new THREE.MeshStandardMaterial({
+      color: 0xfbbf24,
+      emissive: 0xf59e0b,
+      emissiveIntensity: 0.42,
+      roughness: 0.25
+    });
+    const growthBarsGroup = new THREE.Group();
+    [0.11, 0.19, 0.28].forEach((h, i) => {
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(0.055, h, 0.055), growthBarMat);
+      bar.position.set((i - 1) * 0.075, h / 2 - 0.1, 0);
+      growthBarsGroup.add(bar);
+    });
+    growthBarsGroup.position.set(-0.04, -0.14, 0.47);
+    growthBarsGroup.rotation.y = -0.22;
+
+    marketerHand.add(megaphoneGroup, growthBarsGroup);
+    headGroup.add(marketerHead);
+    rightArmGroup.add(marketerHand);
+    personaHeadGroups.push(marketerHead);
+    personaHandGroups.push(marketerHand);
 
     // 2: ENGINEER (Studio Headphones + Glowing Laptop)
     const engineerHead = new THREE.Group();
