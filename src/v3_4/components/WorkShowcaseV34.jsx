@@ -72,7 +72,7 @@ const SERVICE_BOTTLENECKS = [
   {
     id: 'cro',
     pill: 'Site Drop-off',
-    outcome: 'Objection-First Storefront + Express UPI / WhatsApp Flow',
+    outcome: 'Objection-First Storefront + Express Direct Flow',
     floor: '₹45k Launch Sprint'
   },
   {
@@ -762,7 +762,7 @@ export default function WorkShowcaseV34() {
 
               <div className="mt-4 pt-3 border-t border-white/10 font-mono text-[11px] text-emerald-300 flex flex-wrap justify-between gap-2">
                 <span>✓ Proof + price upfront in 3 sec</span>
-                <span>✓ Pre-filled WhatsApp / Express flow</span>
+                <span>✓ Direct brief · Express flow</span>
               </div>
             </div>
 

@@ -1,12 +1,12 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
-import HeroStageV33 from '../v3_3/components/HeroStageV33';
+import HeroStageV34 from './components/HeroStageV34';
 import EditorialManifestoV33 from '../v3_3/components/EditorialManifestoV33';
-import CurvedCreativeGalleryV33 from '../v3_3/components/CurvedCreativeGalleryV33';
+import CurvedCreativeGalleryV34 from './components/CurvedCreativeGalleryV34';
 import WorkShowcaseV34 from './components/WorkShowcaseV34';
-import DitherChessTrackRecordV33 from '../v3_3/components/DitherChessTrackRecordV33';
-import ServicesPhysicsSectionV33 from '../v3_3/components/ServicesPhysicsSectionV33';
-import ProjectDispatchFooterV33 from '../v3_3/components/ProjectDispatchFooterV33';
+import DitherChessTrackRecordV34 from './components/DitherChessTrackRecordV34';
+import ServicesPhysicsSectionV34 from './components/ServicesPhysicsSectionV34';
+import ProjectDispatchFooterV34 from './components/ProjectDispatchFooterV34';
 import PageNavigatorV33 from '../v3_3/components/PageNavigatorV33';
 import StudioStackGameV32 from '../v3_2/components/StudioStackGameV32';
 import GameLoaderIntroV34 from './components/GameLoaderIntroV34';
@@ -22,7 +22,7 @@ const V34_CHAPTERS = [
   { id: 'showcase-web', num: '06', label: 'Conversion Web', tag: 'Architecture' },
   { id: 'chessboard', num: '07', label: 'Track Record', tag: 'Milestones' },
   { id: 'services', num: '08', label: 'Services', tag: 'Capabilities' },
-  { id: 'project', num: '09', label: 'Start Brief', tag: 'WhatsApp / Mail' }
+  { id: 'project', num: '09', label: 'Start Brief', tag: 'Direct Inquiry' }
 ];
 
 export default function V34App() {
@@ -242,7 +242,7 @@ export default function V34App() {
         </div>
       </div>
 
-      <HeroStageV33
+      <HeroStageV34
         soundEnabled={soundEnabled}
         onToggleSound={handleToggleSound}
         liteMode={liteMode}
@@ -253,7 +253,7 @@ export default function V34App() {
 
       <EditorialManifestoV33 liteMode={liteMode} />
 
-      <CurvedCreativeGalleryV33
+      <CurvedCreativeGalleryV34
         liteMode={liteMode}
         activeTrack={activeTrack}
         onSelectTrack={setActiveTrack}
@@ -263,14 +263,14 @@ export default function V34App() {
 
       <WorkShowcaseV34 />
 
-      <DitherChessTrackRecordV33 liteMode={liteMode} />
+      <DitherChessTrackRecordV34 liteMode={liteMode} />
 
-      <ServicesPhysicsSectionV33
+      <ServicesPhysicsSectionV34
         liteMode={liteMode}
         onNavigateSection={navigateToSection}
       />
 
-      <ProjectDispatchFooterV33
+      <ProjectDispatchFooterV34
         liteMode={liteMode}
         onToggleLiteMode={() => setLiteMode((m) => !m)}
         liveTime={liveTime}
