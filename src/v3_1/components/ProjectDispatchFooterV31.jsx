@@ -120,7 +120,13 @@ function LiveStudioDispatchPass({ name, company, selectedScopes, budget, dispatc
   );
 }
 
-export default function ProjectDispatchFooterV31({ liteMode, onToggleLiteMode, liveTime }) {
+export default function ProjectDispatchFooterV31({
+  liteMode,
+  onToggleLiteMode,
+  liveTime,
+  versionText = 'Version 3.1',
+  isV32 = false
+}) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [company, setCompany] = useState('');
@@ -466,11 +472,16 @@ ${notes || 'Looking forward to discussing this project with you!'}`;
               <a href="/" className="hover:text-white">V1</a>
               <a href="/v2" className="hover:text-white">V2</a>
               <a href="/v3" className="hover:text-white">V3</a>
+              {isV32 ? (
+                <a href="/v3.1" className="hover:text-white">V3.1</a>
+              ) : (
+                <a href="/v3.2" className="hover:text-white">V3.2</a>
+              )}
             </div>
           </div>
 
           <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-[11px] text-white/45">
-            <span>© 2026 Pronay Jalvi · Version 3.1</span>
+            <span>© 2026 Pronay Jalvi · {versionText}</span>
             <button
               type="button"
               onClick={() => {

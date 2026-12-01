@@ -14,7 +14,7 @@ export const V31_CHAPTERS = [
   { id: 'project', num: '09', label: 'Send Brief', tag: 'WhatsApp / Mail' }
 ];
 
-export default function PageNavigatorV31({ onNavigateSection }) {
+export default function PageNavigatorV31({ onNavigateSection, chapters = V31_CHAPTERS }) {
   const [activeIdx, setActiveIdx] = useState(0);
   const [scrollPct, setScrollPct] = useState(0);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -33,8 +33,8 @@ export default function PageNavigatorV31({ onNavigateSection }) {
       const triggerY = window.scrollY + window.innerHeight * 0.36;
       let current = 0;
 
-      for (let i = 0; i < V31_CHAPTERS.length; i++) {
-        const el = document.getElementById(V31_CHAPTERS[i].id);
+      for (let i = 0; i < chapters.length; i++) {
+        const el = document.getElementById(chapters[i].id);
         if (!el) continue;
         const absTop = el.getBoundingClientRect().top + window.scrollY;
         if (absTop <= triggerY) {
@@ -45,7 +45,7 @@ export default function PageNavigatorV31({ onNavigateSection }) {
       if (window.scrollY < 80) {
         current = 0;
       } else if (pct > 97) {
-        current = V31_CHAPTERS.length - 1;
+        current = chapters.length - 1;
       }
 
       setActiveIdx(current);
@@ -65,7 +65,7 @@ export default function PageNavigatorV31({ onNavigateSection }) {
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', handleScroll);
     };
-  }, []);
+  }, [chapters]);
 
   useEffect(() => {
     const onFocusIn = (e) => {
@@ -92,9 +92,9 @@ export default function PageNavigatorV31({ onNavigateSection }) {
     };
   }, []);
 
-  const currentChapter = V31_CHAPTERS[activeIdx] || V31_CHAPTERS[0];
+  const currentChapter = chapters[activeIdx] || chapters[0];
   const isFirst = activeIdx === 0;
-  const isLast = activeIdx === V31_CHAPTERS.length - 1;
+  const isLast = activeIdx === chapters.length - 1;
 
   const jumpTo = (id) => {
     soundEngine.playClick();
@@ -139,7 +139,7 @@ export default function PageNavigatorV31({ onNavigateSection }) {
             </div>
 
             <div className="grid grid-cols-1 gap-1 max-h-[52vh] overflow-y-auto">
-              {V31_CHAPTERS.map((ch, idx) => {
+              {chapters.map((ch, idx) => {
                 const isActive = idx === activeIdx;
                 return (
                   <button
@@ -173,7 +173,7 @@ export default function PageNavigatorV31({ onNavigateSection }) {
           <button
             type="button"
             disabled={isFirst}
-            onClick={() => !isFirst && jumpTo(V31_CHAPTERS[activeIdx - 1].id)}
+            onClick={() => !isFirst && jumpTo(chapters[activeIdx - 1].id)}
             className="w-8 h-8 rounded-full flex items-center justify-center bg-white/8 hover:bg-white/18 disabled:opacity-25 disabled:pointer-events-none transition-colors cursor-pointer shrink-0"
             aria-label="Previous section"
             title="Previous section"
@@ -194,7 +194,7 @@ export default function PageNavigatorV31({ onNavigateSection }) {
           >
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
             <span className="font-mono text-[10px] text-white/55">
-              {currentChapter.num}/{String(V31_CHAPTERS.length).padStart(2, '0')}
+              {currentChapter.num}/{String(chapters.length).padStart(2, '0')}
             </span>
             <span className="font-inter text-xs font-medium truncate">
               {currentChapter.label}
@@ -217,10 +217,10 @@ export default function PageNavigatorV31({ onNavigateSection }) {
           ) : (
             <button
               type="button"
-              onClick={() => jumpTo(V31_CHAPTERS[activeIdx + 1].id)}
+              onClick={() => jumpTo(chapters[activeIdx + 1].id)}
               className="w-8 h-8 rounded-full flex items-center justify-center bg-white/8 hover:bg-white/18 transition-colors cursor-pointer shrink-0"
               aria-label="Next section"
-              title={`Next: ${V31_CHAPTERS[activeIdx + 1].label}`}
+              title={`Next: ${chapters[activeIdx + 1].label}`}
             >
               <ChevronDown className="w-4 h-4" />
             </button>
