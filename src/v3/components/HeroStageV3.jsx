@@ -5,7 +5,7 @@ import { v3Profile } from '../data/v3Data';
 import { soundEngine } from '../../v2/utils/soundEngine';
 
 // Tile 1 Canvas: Animated Pixelated Iridescent Mosaic "P"
-function PixelMosaicP({ liteMode }) {
+export function PixelMosaicP({ liteMode }) {
   const canvasRef = useRef(null);
   const mouseRef = useRef({ x: 0.5, y: 0.5 });
 

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
-import HeroStageV3 from '../v3/components/HeroStageV3';
+import HeroStageV32 from './components/HeroStageV32';
 import EditorialManifestoV32 from './components/EditorialManifestoV32';
 import CurvedCreativeGalleryV32 from './components/CurvedCreativeGalleryV32';
 import FeaturedGalleryV31 from '../v3_1/components/FeaturedGalleryV31';
@@ -198,14 +198,15 @@ export default function V32App() {
         </div>
       </div>
 
-      {/* Unchanged Hero Stage */}
-      <HeroStageV3
+      {/* Sticky 5-Persona Swirl Morph Hero Stage */}
+      <HeroStageV32
         soundEnabled={soundEnabled}
         onToggleSound={handleToggleSound}
         liteMode={liteMode}
         onToggleLiteMode={() => setLiteMode((m) => !m)}
         activeTrack={activeTrack}
         onSelectTrack={setActiveTrack}
+        onNavigateSection={navigateToSection}
         liveTime={liveTime}
       />
 
