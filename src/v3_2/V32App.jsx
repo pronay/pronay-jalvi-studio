@@ -5,7 +5,7 @@ import EditorialManifestoV32 from './components/EditorialManifestoV32';
 import CurvedCreativeGalleryV32 from './components/CurvedCreativeGalleryV32';
 import FeaturedGalleryV31 from '../v3_1/components/FeaturedGalleryV31';
 import DitherChessTrackRecordV31 from '../v3_1/components/DitherChessTrackRecordV31';
-import ServicesPhysicsSectionV31 from '../v3_1/components/ServicesPhysicsSectionV31';
+import ServicesPhysicsSectionV32 from './components/ServicesPhysicsSectionV32';
 import ProjectDispatchFooterV31 from '../v3_1/components/ProjectDispatchFooterV31';
 import PageNavigatorV31 from '../v3_1/components/PageNavigatorV31';
 import { soundEngine } from '../v2/utils/soundEngine';
@@ -230,8 +230,11 @@ export default function V32App() {
       {/* Crisp 1-Bit Dithered Chessboard Track Record */}
       <DitherChessTrackRecordV31 liteMode={liteMode} />
 
-      {/* Phone-Tilt Gyroscope Sticker Pile & Services */}
-      <ServicesPhysicsSectionV31 liteMode={liteMode} />
+      {/* Natural Physics Offerings Pile & Services */}
+      <ServicesPhysicsSectionV32
+        liteMode={liteMode}
+        onNavigateSection={navigateToSection}
+      />
 
       {/* Studio Brief Pass + Closing FAQ & Dialer */}
       <ProjectDispatchFooterV31

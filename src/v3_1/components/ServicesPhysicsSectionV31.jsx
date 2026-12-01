@@ -3,7 +3,7 @@ import { Play, X, RotateCcw, Smartphone, Sparkles } from 'lucide-react';
 import { v3Services, physicsPileBadges } from '../../v3/data/v3Data';
 import { soundEngine } from '../../v2/utils/soundEngine';
 
-function ServiceShapeIcon({ shape, color }) {
+export function ServiceShapeIcon({ shape, color }) {
   if (shape === 'burst') {
     return (
       <svg viewBox="0 0 36 36" className="w-9 h-9" fill="none">
@@ -47,7 +47,7 @@ function ServiceShapeIcon({ shape, color }) {
   );
 }
 
-function RallyGameModal({ onClose }) {
+export function RallyGameModal({ onClose }) {
   const canvasRef = useRef(null);
   const [scores, setScores] = useState({ you: 0, ai: 0 });
 
