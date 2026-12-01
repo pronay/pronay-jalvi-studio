@@ -112,7 +112,7 @@ export default function FeaturedGalleryV31({ activeTrack, onSelectTrack }) {
           {/* ==========================================================
               SHOWCASE 01: AI EDITORIAL SHOOTS & 9:16 VIDEO PRODUCTION
              ========================================================== */}
-          <div ref={workRefs.brand} className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          <div id="showcase-brand" ref={workRefs.brand} className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             <div className="lg:col-span-8 bg-[#F5F5F5] rounded-[28px] p-5 sm:p-8">
               <div className="flex flex-wrap gap-2 mb-5">
                 {beforeAfterCases.map((c, idx) => (
@@ -231,7 +231,7 @@ export default function FeaturedGalleryV31({ activeTrack, onSelectTrack }) {
           {/* ==========================================================
               SHOWCASE 02: VISUAL OPS COCKPIT (CHAOS -> ORDER KANBAN APP)
              ========================================================== */}
-          <div ref={workRefs.product} className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          <div id="showcase-ops" ref={workRefs.product} className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             <div className="lg:col-span-4 order-2 lg:order-1 space-y-4">
               <span className="font-mono text-xs text-black/45 block">
                 02 · Custom Operations Software
@@ -396,7 +396,7 @@ export default function FeaturedGalleryV31({ activeTrack, onSelectTrack }) {
           {/* ==========================================================
               SHOWCASE 03: SIDE-BY-SIDE VISUAL WEBSITE COMPARISON
              ========================================================== */}
-          <div ref={workRefs.web} className="space-y-10">
+          <div id="showcase-web" ref={workRefs.web} className="space-y-10">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
               <div>
                 <span className="font-mono text-xs text-black/45 block mb-2">

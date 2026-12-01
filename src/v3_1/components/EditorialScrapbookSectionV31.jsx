@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Film, ArrowLeftRight, ArrowUpRight } from 'lucide-react';
+import { X, Film, ArrowLeftRight, ChevronDown, ArrowDownRight } from 'lucide-react';
 import { envelopePolaroids } from '../../v3/data/v3Data';
 import { soundEngine } from '../../v2/utils/soundEngine';
 
@@ -9,6 +9,11 @@ const enhancedPrinciples = [
     title: 'Problem Before Pixels.',
     body: 'Good work starts by diagnosing the real operational bottleneck—never blindly rushing into templates or aesthetics.',
     proof: '60+ weekly customer discovery calls @ Bhoomi Farms',
+    storyRole: 'Bhoomi Farms · Bengaluru (Nov 2021 – Dec 2022)',
+    storyDetail:
+      'Instead of guessing messaging from behind a desk, I spoke directly with 60+ buyers weekly—synthesizing recurring friction points into clearer product positioning and service fixes.',
+    jumpLabel: 'Test Live Ops Cockpit',
+    jumpTarget: 'showcase-ops',
     accent: '#34D399',
     diagram: 'lens'
   },
@@ -17,6 +22,11 @@ const enhancedPrinciples = [
     title: 'Founder Accountability.',
     body: 'As a past co-founder (MONKe), I care whether creative assets and digital tools actually convert and save cash.',
     proof: 'Co-Founder @ MONKe · Led site UX & Amazon GTM',
+    storyRole: 'MONKe · Mumbai (Jul 2019 – Dec 2020)',
+    storyDetail:
+      'Built and iterated the customer journey and storefront using live Amazon Seller Central market telemetry—measuring design strictly by conversion clarity and real sales velocity.',
+    jumpLabel: 'See Side-by-Side Web Proof',
+    jumpTarget: 'showcase-web',
     accent: '#FF5D3A',
     diagram: 'curve'
   },
@@ -25,6 +35,11 @@ const enhancedPrinciples = [
     title: 'Cross-Disciplinary Execution.',
     body: 'From film shoots and HUL campaigns to IT workflows and AI apps, one builder bridges strategy and shipping.',
     proof: '10+ HUL Projects @ OLIVER · IT Ops @ AM Infotronix',
+    storyRole: 'OLIVER Agency (HUL) · Smart House · AM Infotronix',
+    storyDetail:
+      'Delivered 10+ HUL e-commerce, YouTube & social campaigns while carrying real background from Bitrix/Freshdesk IT coordination and coordinating 2 short-film sets end to end.',
+    jumpLabel: 'Inspect Interactive Chessboard',
+    jumpTarget: 'chessboard',
     accent: '#60A5FA',
     diagram: 'triad'
   },
@@ -33,6 +48,11 @@ const enhancedPrinciples = [
     title: 'Built to Scale Early.',
     body: 'Designed so rising boutiques, exhibition labels, and lean startups get enterprise craft without agency bloat.',
     proof: 'Boutique Capsules starting ₹18,500 ($240)',
+    storyRole: 'Independent Brand Consultant · Boutique Capsules',
+    storyDetail:
+      'After advising early founders across jewellery, sustainable fashion, FMCG, and agri-tech, I packaged magazine-grade AI shoots & 9:16 reels so young labels can launch without ₹1L+ shoot budgets.',
+    jumpLabel: 'Open AI Shoot Polaroids',
+    jumpTarget: 'atelier-envelope',
     accent: '#FBBF24',
     diagram: 'step'
   }
@@ -87,6 +107,15 @@ export default function EditorialScrapbookSectionV31({ liteMode }) {
   const [modalMode, setModalMode] = useState('video');
   const [activePrincipleIdx, setActivePrincipleIdx] = useState(0);
 
+  const scrollToTarget = (e, targetId) => {
+    e.stopPropagation();
+    soundEngine.playCoin();
+    const el = document.getElementById(targetId);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  };
+
   return (
     <section id="manifesto" className="bg-[#0B0B0D] text-white border-t border-white/15">
       
@@ -136,20 +165,28 @@ export default function EditorialScrapbookSectionV31({ liteMode }) {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 items-start">
             {enhancedPrinciples.map((item, idx) => {
               const isSelected = activePrincipleIdx === idx;
               return (
-                <button
+                <div
                   key={item.num}
-                  type="button"
+                  role="button"
+                  tabIndex={0}
                   onClick={() => {
                     soundEngine.playClick();
-                    setActivePrincipleIdx(idx);
+                    setActivePrincipleIdx(isSelected ? -1 : idx);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      soundEngine.playClick();
+                      setActivePrincipleIdx(isSelected ? -1 : idx);
+                    }
                   }}
                   className={`text-left rounded-2xl p-6 sm:p-7 border transition-all duration-300 relative overflow-hidden cursor-pointer group ${
                     isSelected
-                      ? 'bg-[#15161B] border-white/40 shadow-[0_18px_40px_rgba(0,0,0,0.5)]'
+                      ? 'bg-[#15161C] border-white/45 shadow-[0_18px_40px_rgba(0,0,0,0.55)]'
                       : 'bg-[#101013] border-white/10 hover:border-white/25 hover:bg-[#131418]'
                   }`}
                 >
@@ -175,7 +212,11 @@ export default function EditorialScrapbookSectionV31({ liteMode }) {
 
                   <h3 className="font-inter text-lg sm:text-xl font-semibold text-white mb-2 flex items-center justify-between gap-2">
                     <span>{item.title}</span>
-                    <ArrowUpRight className={`w-4 h-4 transition-transform ${isSelected ? 'text-white translate-x-0.5 -translate-y-0.5' : 'text-white/30'}`} />
+                    <ChevronDown
+                      className={`w-4 h-4 shrink-0 transition-transform duration-300 ${
+                        isSelected ? 'rotate-180 text-white' : 'text-white/45'
+                      }`}
+                    />
                   </h3>
 
                   <p className="text-xs sm:text-sm text-white/65 leading-relaxed font-light mb-5">
@@ -183,11 +224,39 @@ export default function EditorialScrapbookSectionV31({ liteMode }) {
                   </p>
 
                   {/* Real Proof Anchor Badge */}
-                  <div className="pt-3.5 border-t border-white/10 flex items-center gap-2 font-mono text-[11px] text-white/80">
-                    <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: item.accent }} />
-                    <span>{item.proof}</span>
+                  <div className="pt-3.5 border-t border-white/10 flex items-center justify-between gap-2 font-mono text-[11px] text-white/80">
+                    <span className="flex items-center gap-2">
+                      <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: item.accent }} />
+                      <span>{item.proof}</span>
+                    </span>
+                    <span className="text-[10px] text-white/45 shrink-0">
+                      {isSelected ? 'Open' : 'Tap'}
+                    </span>
                   </div>
-                </button>
+
+                  {/* Expanded Inline Case Proof Panel + Jump CTA */}
+                  {isSelected && (
+                    <div className="mt-4 pt-4 border-t border-white/15 space-y-3 bg-black/30 -mx-2 px-3.5 py-3.5 rounded-xl">
+                      <span
+                        className="font-mono text-[10px] font-bold uppercase tracking-wider block"
+                        style={{ color: item.accent }}
+                      >
+                        CASE PROOF · {item.storyRole}
+                      </span>
+                      <p className="text-xs sm:text-sm text-white/90 leading-relaxed">
+                        {item.storyDetail}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={(e) => scrollToTarget(e, item.jumpTarget)}
+                        className="mt-1 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white text-black hover:bg-emerald-300 font-mono text-[11px] font-bold cursor-pointer transition-colors"
+                      >
+                        <span>{item.jumpLabel}</span>
+                        <ArrowDownRight className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  )}
+                </div>
               );
             })}
           </div>
@@ -195,7 +264,7 @@ export default function EditorialScrapbookSectionV31({ liteMode }) {
       </div>
 
       {/* Part 2: Tactile Scrapbook Atelier Envelope ("On Camera & On Campaign") */}
-      <div className="border-t border-white/15 py-20 sm:py-28 px-4 sm:px-8 overflow-hidden">
+      <div id="atelier-envelope" className="border-t border-white/15 py-20 sm:py-28 px-4 sm:px-8 overflow-hidden">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-12">
             <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-white/50 block mb-2">
