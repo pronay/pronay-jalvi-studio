@@ -110,7 +110,7 @@ function PrincipleDiagram({ type, accent }) {
 }
 
 export default function EditorialManifestoV32({ liteMode, onNavigateSection }) {
-  const [activePrincipleIdx, setActivePrincipleIdx] = useState(0);
+  const [activePrincipleIdx, setActivePrincipleIdx] = useState(-1);
   const [litIdx, setLitIdx] = useState(0);
   const segmentRefs = useRef([]);
 

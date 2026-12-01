@@ -105,7 +105,7 @@ function PrincipleDiagram({ type, accent }) {
 export default function EditorialScrapbookSectionV31({ liteMode, onNavigateSection }) {
   const [activePolaroid, setActivePolaroid] = useState(null);
   const [modalMode, setModalMode] = useState('video');
-  const [activePrincipleIdx, setActivePrincipleIdx] = useState(0);
+  const [activePrincipleIdx, setActivePrincipleIdx] = useState(-1);
 
   const scrollToTarget = (e, targetId) => {
     e.stopPropagation();
@@ -165,7 +165,7 @@ export default function EditorialScrapbookSectionV31({ liteMode, onNavigateSecti
               MY OPERATING PRINCIPLES · TAP TO INSPECT PROOF
             </span>
             <span className="font-mono text-[11px] text-emerald-400">
-              0{activePrincipleIdx + 1} / 04 Active
+              {activePrincipleIdx >= 0 ? `0${activePrincipleIdx + 1} / 04 Active` : 'Tap a card'}
             </span>
           </div>
 
