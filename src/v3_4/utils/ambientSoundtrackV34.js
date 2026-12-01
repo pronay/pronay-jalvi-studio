@@ -18,7 +18,7 @@ class AmbientSoundtrackV34 {
 
     this.bpm = 114;
     this.stepSec = 60 / this.bpm / 4; // 16th-note duration (~0.1315s)
-    this.baseVolume = 0.24;
+    this.baseVolume = 0.3;
 
     if (typeof document !== 'undefined') {
       document.addEventListener('visibilitychange', () => {

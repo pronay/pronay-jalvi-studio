@@ -253,15 +253,30 @@ export default function GameLoaderIntroV34({ liteMode, onPrepareAudio, onEnter }
               e.stopPropagation();
               handleLaunch(true);
             }}
-            className="px-7 py-3.5 rounded-full bg-[#050506]/90 hover:bg-white text-white hover:text-black border border-white/30 backdrop-blur-md font-inter text-xs sm:text-sm font-semibold flex items-center justify-center gap-2.5 cursor-pointer transition-all shadow-[0_16px_48px_rgba(0,0,0,0.45)]"
+            className="relative overflow-hidden group inline-flex items-center gap-2 p-1.5 rounded-full bg-[#111114]/75 hover:bg-[#111114]/90 backdrop-blur-xl text-white border border-white/20 shadow-[0_14px_38px_rgba(0,0,0,0.45)] cursor-pointer transition-all"
           >
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-85" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
+            <span className="w-8 h-8 rounded-full flex items-center justify-center bg-white/10 group-hover:bg-emerald-400/20 transition-colors shrink-0">
+              <Volume2 className="w-4 h-4 text-emerald-400" />
             </span>
-            <Volume2 className="w-4 h-4 text-emerald-400" />
-            <span>Tap to Align</span>
-            <ArrowRight className="w-4 h-4" />
+
+            <span className="px-2 sm:px-3 flex items-center gap-2 font-inter text-xs sm:text-sm font-medium text-white">
+              <span className="relative flex h-1.5 w-1.5 shrink-0">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-85" />
+                <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-400" />
+              </span>
+              <span>Tap to Align</span>
+            </span>
+
+            <span className="w-8 h-8 rounded-full flex items-center justify-center bg-white/10 group-hover:bg-white group-hover:text-black transition-colors shrink-0">
+              <ArrowRight className="w-3.5 h-3.5" />
+            </span>
+
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-4 bottom-0 h-[2px] bg-white/10 overflow-hidden rounded-full"
+            >
+              <span className="block h-full w-1/2 mx-auto bg-emerald-400/80 rounded-full" />
+            </span>
           </button>
 
           <button
@@ -270,7 +285,7 @@ export default function GameLoaderIntroV34({ liteMode, onPrepareAudio, onEnter }
               e.stopPropagation();
               handleLaunch(false);
             }}
-            className="inline-flex items-center gap-1.5 font-mono text-[11px] text-white/80 hover:text-white transition-colors cursor-pointer px-3 py-1 rounded-full bg-black/25 backdrop-blur-sm"
+            className="inline-flex items-center gap-1.5 font-mono text-[11px] text-white/75 hover:text-white transition-colors cursor-pointer px-3.5 py-1.5 rounded-full bg-[#111114]/55 hover:bg-[#111114]/80 border border-white/15 backdrop-blur-xl shadow-md"
           >
             <VolumeX className="w-3.5 h-3.5" />
             <span>enter muted</span>

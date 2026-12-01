@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import {
   ChevronLeft,
   ChevronRight,
+  ArrowLeft,
   X,
   Film,
   MoveHorizontal,
@@ -104,13 +105,34 @@ function FullCaseExperienceOverlay({ initialIdx, onClose, onBookShoot, onMediaAu
   const current = CASES[caseIdx] || CASES[0];
   const n = CASES.length;
 
+  const handleRequestClose = useCallback(() => {
+    if (typeof window !== 'undefined' && window.history.state?.v34CaseOverlay) {
+      window.history.back();
+      return;
+    }
+    onClose();
+  }, [onClose]);
+
   useEffect(() => {
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
+    if (typeof window !== 'undefined' && !window.history.state?.v34CaseOverlay) {
+      window.history.pushState(
+        { ...(window.history.state || {}), v34CaseOverlay: true },
+        ''
+      );
+    }
+
+    const onPopState = () => {
+      if (!window.history.state?.v34CaseOverlay) {
+        onClose();
+      }
+    };
+
     const onKeyDown = (e) => {
       if (e.key === 'Escape') {
-        onClose();
+        handleRequestClose();
       } else if (e.key === 'ArrowRight') {
         setCaseIdx((i) => (i + 1) % n);
       } else if (e.key === 'ArrowLeft') {
@@ -118,12 +140,14 @@ function FullCaseExperienceOverlay({ initialIdx, onClose, onBookShoot, onMediaAu
       }
     };
 
+    window.addEventListener('popstate', onPopState);
     window.addEventListener('keydown', onKeyDown);
     return () => {
       document.body.style.overflow = prevOverflow;
+      window.removeEventListener('popstate', onPopState);
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [n, onClose]);
+  }, [n, onClose, handleRequestClose]);
 
   useEffect(() => {
     setSliderPos(50);
@@ -161,12 +185,24 @@ function FullCaseExperienceOverlay({ initialIdx, onClose, onBookShoot, onMediaAu
       className="fixed inset-0 z-50 bg-[#F4F2EE] text-[#111111] overflow-y-auto v32-overlay-enter"
     >
       <header className="sticky top-0 z-30 bg-[#F4F2EE]/85 backdrop-blur-md border-b border-black/10">
-        <div className="max-w-6xl mx-auto px-5 sm:px-10 py-3.5 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
+        <div className="max-w-6xl mx-auto px-4 sm:px-10 py-3 sm:py-3.5 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playClick();
+                handleRequestClose();
+              }}
+              className="px-3 py-1.5 rounded-full bg-white/95 hover:bg-black hover:text-white text-black border border-black/15 font-mono text-[11px] font-semibold inline-flex items-center gap-1.5 shrink-0 cursor-pointer transition-colors"
+              aria-label="Back to gallery"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Back</span>
+            </button>
             <span className="font-mono text-[11px] font-bold px-2.5 py-1 rounded-full bg-black text-white shrink-0">
               0{caseIdx + 1} / 0{n}
             </span>
-            <span className="font-mono text-xs text-black/65 truncate">
+            <span className="hidden sm:inline font-mono text-xs text-black/65 truncate">
               {current.category}
             </span>
           </div>
@@ -187,9 +223,9 @@ function FullCaseExperienceOverlay({ initialIdx, onClose, onBookShoot, onMediaAu
               type="button"
               onClick={() => {
                 soundEngine.playClick();
-                onClose();
+                handleRequestClose();
               }}
-              className="p-2 rounded-full bg-black/8 hover:bg-black hover:text-white text-black transition-colors cursor-pointer"
+              className="p-2 rounded-full bg-black/[0.08] hover:bg-black hover:text-white text-black transition-colors cursor-pointer"
               aria-label="Close campaign case study"
             >
               <X className="w-4 h-4" />
@@ -460,7 +496,7 @@ function FullCaseExperienceOverlay({ initialIdx, onClose, onBookShoot, onMediaAu
           type="button"
           onClick={() => {
             soundEngine.playClick();
-            onClose();
+            handleRequestClose();
           }}
           className="pointer-events-auto h-10 px-3.5 rounded-full bg-white/95 hover:bg-black hover:text-white text-black backdrop-blur-md border border-black/15 shadow-lg font-mono text-[11px] font-bold flex items-center gap-1.5 cursor-pointer transition-colors shrink-0"
           aria-label="Close case study"
@@ -514,7 +550,7 @@ export default function CurvedCreativeGalleryV34({
 
     let renderer;
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
     } catch {
       setWebglFailed(true);
       return;
@@ -524,15 +560,15 @@ export default function CurvedCreativeGalleryV34({
     const h = container.clientHeight || 480;
     renderer.setSize(w, h);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setClearColor(0x000000, 0);
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xf5f5f5);
 
     const camera = new THREE.PerspectiveCamera(36, w / h, 0.1, 40);
     const updateCamera = (cw) => {
-      camera.position.set(0, 0.08, cw < 560 ? 7.9 : 6.7);
+      camera.position.set(0, 0.08, cw < 560 ? 5.95 : 6.7);
       camera.lookAt(0, 0, 0);
     };
     updateCamera(w);
@@ -715,6 +751,11 @@ export default function CurvedCreativeGalleryV34({
   };
 
   const handleBookFromCase = () => {
+    if (typeof window !== 'undefined' && window.history.state?.v34CaseOverlay) {
+      const cleaned = { ...window.history.state };
+      delete cleaned.v34CaseOverlay;
+      window.history.replaceState(cleaned, '');
+    }
     setOpenCaseIdx(null);
     if (onNavigateSection) {
       onNavigateSection('project');
@@ -727,7 +768,7 @@ export default function CurvedCreativeGalleryV34({
     <>
       <section
         id="work"
-        className="relative bg-white text-[#111111] pt-20 sm:pt-28 pb-12 sm:pb-16 border-t border-black/10"
+        className="relative overflow-x-hidden bg-white text-[#111111] pt-20 sm:pt-28 pb-12 sm:pb-16 border-t border-black/10"
       >
         <div className="max-w-6xl mx-auto px-5 sm:px-10">
 
@@ -797,7 +838,7 @@ export default function CurvedCreativeGalleryV34({
               </div>
             </div>
 
-            <div className="rounded-[28px] bg-[#F5F5F5] border border-black/10 overflow-hidden py-6 sm:py-8">
+            <div className="-mx-5 sm:mx-0 bg-transparent sm:bg-[#F5F5F5] sm:rounded-[28px] sm:border sm:border-black/10 overflow-hidden py-2 sm:py-8">
               {liteMode || webglFailed ? (
                 <div className="max-w-5xl w-full mx-auto px-5 py-4 flex items-center justify-center gap-4 overflow-x-auto">
                   {CASES.map((item, idx) => {
@@ -839,13 +880,21 @@ export default function CurvedCreativeGalleryV34({
                   onPointerUp={handleStagePointerUp}
                   onPointerCancel={handleStagePointerUp}
                   style={{ touchAction: 'pan-y' }}
-                  className="w-full h-[350px] sm:h-[430px] cursor-grab active:cursor-grabbing select-none"
+                  className="relative w-full h-[305px] sm:h-[430px] cursor-grab active:cursor-grabbing select-none"
                 >
                   <div ref={mountRef} className="w-full h-full" />
+                  <div
+                    aria-hidden="true"
+                    className="sm:hidden pointer-events-none absolute inset-y-0 left-0 w-5 bg-gradient-to-r from-white via-white/40 to-transparent"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="sm:hidden pointer-events-none absolute inset-y-0 right-0 w-5 bg-gradient-to-l from-white via-white/40 to-transparent"
+                  />
                 </div>
               )}
 
-              <div className="max-w-4xl w-full mx-auto px-5 sm:px-10 text-center space-y-4 pt-2">
+              <div className="max-w-4xl w-full mx-auto px-5 sm:px-10 text-center space-y-3 sm:space-y-4 pt-1 sm:pt-2">
                 <svg
                   viewBox="0 0 280 22"
                   className="w-48 sm:w-64 h-5 mx-auto pointer-events-none opacity-60"
@@ -860,22 +909,22 @@ export default function CurvedCreativeGalleryV34({
                 </svg>
 
                 <div className="space-y-1.5">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-emerald-700 font-semibold block">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.14em] sm:tracking-[0.2em] text-emerald-700 font-semibold block">
                     {activeCase.turnaround} · {activeCase.savings}
                   </span>
-                  <h3 className="font-instrument italic text-2xl sm:text-4xl text-[#111111]">
+                  <h3 className="font-instrument italic text-[26px] leading-tight sm:text-4xl text-[#111111]">
                     {activeCase.title}
                   </h3>
                 </div>
 
-                <div className="flex items-center justify-center gap-3 pt-1">
+                <div className="flex items-center justify-center gap-2 sm:gap-3 pt-1">
                   <button
                     type="button"
                     onClick={() => {
                       soundEngine.playClick();
                       snapToIndex(activeIdx - 1);
                     }}
-                    className="w-10 h-10 rounded-full bg-white hover:bg-black hover:text-white border border-black/15 flex items-center justify-center text-[#111111] cursor-pointer transition-colors"
+                    className="w-10 h-10 rounded-full bg-white hover:bg-black hover:text-white border border-black/15 flex items-center justify-center text-[#111111] cursor-pointer transition-colors shrink-0"
                     aria-label="Previous campaign"
                   >
                     <ChevronLeft className="w-4 h-4" />
@@ -887,9 +936,9 @@ export default function CurvedCreativeGalleryV34({
                       soundEngine.playStamp();
                       setOpenCaseIdx(activeIdx);
                     }}
-                    className="px-5 py-2.5 rounded-full bg-[#111111] text-white hover:bg-emerald-400 hover:text-black font-mono text-xs font-bold flex items-center gap-2 cursor-pointer transition-colors shadow-lg"
+                    className="px-4 sm:px-5 py-2.5 rounded-full bg-[#111111] text-white hover:bg-emerald-400 hover:text-black font-mono text-[11px] sm:text-xs font-bold flex items-center gap-1.5 sm:gap-2 whitespace-nowrap cursor-pointer transition-colors shadow-lg"
                   >
-                    <Film className="w-3.5 h-3.5" />
+                    <Film className="w-3.5 h-3.5 shrink-0" />
                     <span>Inspect Campaign &amp; 9:16 Reel</span>
                   </button>
 
@@ -899,7 +948,7 @@ export default function CurvedCreativeGalleryV34({
                       soundEngine.playClick();
                       snapToIndex(activeIdx + 1);
                     }}
-                    className="w-10 h-10 rounded-full bg-white hover:bg-black hover:text-white border border-black/15 flex items-center justify-center text-[#111111] cursor-pointer transition-colors"
+                    className="w-10 h-10 rounded-full bg-white hover:bg-black hover:text-white border border-black/15 flex items-center justify-center text-[#111111] cursor-pointer transition-colors shrink-0"
                     aria-label="Next campaign"
                   >
                     <ChevronRight className="w-4 h-4" />

@@ -117,7 +117,7 @@ export default function WorkShowcaseV34() {
   const isUnified = opsView === 'system';
 
   return (
-    <section className="bg-white text-[#111111] pt-10 sm:pt-14 pb-24 sm:pb-32">
+    <section className="overflow-x-hidden bg-white text-[#111111] pt-10 sm:pt-14 pb-24 sm:pb-32">
       <div className="max-w-6xl mx-auto px-5 sm:px-10 space-y-24 sm:space-y-32">
 
         {/* ==========================================================
@@ -182,17 +182,17 @@ export default function WorkShowcaseV34() {
             </button>
           </div>
 
-          {/* Card Container — Natural Height Wrapping */}
+          {/* Edge-to-Edge in Mobile Flow · Contained Tray on Desktop */}
           <div
-            className={`rounded-[28px] overflow-hidden border transition-colors duration-300 ${
+            className={`-mx-5 sm:mx-0 rounded-none sm:rounded-[28px] overflow-hidden border-y border-x-0 sm:border transition-colors duration-300 ${
               isUnified
-                ? 'bg-white text-[#111111] border-black/15 shadow-[0_24px_64px_rgba(0,0,0,0.08)]'
+                ? 'bg-white text-[#111111] border-black/10 sm:border-black/15 sm:shadow-[0_24px_64px_rgba(0,0,0,0.08)]'
                 : 'bg-[#F5F5F5] text-[#111111] border-black/10'
             }`}
           >
             {/* Clean Status Strip (Zero Inside Switcher Pills) */}
             <div
-              className={`flex items-center justify-between gap-2 px-5 py-3.5 border-b ${
+              className={`flex items-center justify-between gap-2 px-4 sm:px-5 py-3.5 border-b ${
                 isUnified ? 'bg-white border-black/10' : 'bg-[#ECEAE4] border-black/10'
               }`}
             >
@@ -215,7 +215,7 @@ export default function WorkShowcaseV34() {
 
             {!isUnified ? (
               <div
-                className="p-4 sm:p-6 space-y-5"
+                className="px-4 py-5 sm:p-6 space-y-5"
                 style={{
                   backgroundImage: 'radial-gradient(rgba(17,17,17,0.08) 1px, transparent 1px)',
                   backgroundSize: '18px 18px'
@@ -342,7 +342,7 @@ export default function WorkShowcaseV34() {
               </div>
             ) : (
               /* Crisp Pure White Unified Workspace with Interactive Cue on First Pill */
-              <div className="p-4 sm:p-6 bg-white space-y-3">
+              <div className="px-4 py-4 sm:p-6 bg-white space-y-3">
                 <div className="grid grid-cols-12 px-2.5 sm:px-3 pb-2 border-b border-black/10 font-mono text-[10px] uppercase tracking-wider text-black/45">
                   <span className="col-span-3 sm:col-span-2">Source</span>
                   <span className="col-span-5 sm:col-span-7">Task &amp; Owner</span>
@@ -461,12 +461,12 @@ export default function WorkShowcaseV34() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-6 items-stretch">
 
-            {/* LEFT: MODERN PRETTY TEMPLATE */}
-            <div className="rounded-[26px] bg-[#F5F5F5] border border-black/10 p-5 sm:p-6 flex flex-col justify-between">
+            {/* LEFT: MODERN PRETTY TEMPLATE — Flattened directly into mobile flow */}
+            <div className="bg-transparent border-0 p-0 sm:rounded-[26px] sm:bg-[#F5F5F5] sm:border sm:border-black/10 sm:p-6 flex flex-col justify-between">
               <div>
-                <div className="flex items-center justify-between gap-2 mb-4">
+                <div className="flex items-center justify-between gap-2 mb-3.5 sm:mb-4">
                   <span className="font-mono text-xs font-semibold text-black/75">
                     Modern Pretty Template
                   </span>
@@ -482,7 +482,7 @@ export default function WorkShowcaseV34() {
                   </div>
 
                   {webMode === 'd2c' ? (
-                    <div className="p-4 sm:p-5 space-y-4">
+                    <div className="p-3.5 sm:p-5 space-y-4">
                       <div className="grid grid-cols-12 gap-4 items-center">
                         <div className="col-span-5">
                           <div className="relative rounded-xl overflow-hidden border border-black/10 aspect-[4/5]">
@@ -530,7 +530,7 @@ export default function WorkShowcaseV34() {
                       </div>
                     </div>
                   ) : (
-                    <div className="p-4 sm:p-5 space-y-4">
+                    <div className="p-3.5 sm:p-5 space-y-4">
                       <div className="rounded-xl bg-[#FAFAFA] border border-black/10 p-4 space-y-2">
                         <span className="font-mono text-[10px] uppercase tracking-widest text-black/40">
                           DIGITAL ATELIER
@@ -576,10 +576,10 @@ export default function WorkShowcaseV34() {
               </div>
             </div>
 
-            {/* RIGHT: CONVERSION ARCHITECTURE */}
-            <div className="rounded-[26px] bg-[#111114] text-white border border-black p-5 sm:p-6 flex flex-col justify-between shadow-2xl">
+            {/* RIGHT: CONVERSION ARCHITECTURE — Edge-to-edge full bleed dark band on mobile */}
+            <div className="-mx-5 sm:mx-0 rounded-none sm:rounded-[26px] bg-[#111114] text-white border-y sm:border border-black px-4 py-6 sm:p-6 flex flex-col justify-between sm:shadow-2xl">
               <div>
-                <div className="flex items-center justify-between gap-2 mb-4">
+                <div className="flex items-center justify-between gap-2 mb-3.5 sm:mb-4">
                   <span className="font-mono text-xs font-semibold text-white">
                     Conversion Architecture
                   </span>
@@ -597,7 +597,7 @@ export default function WorkShowcaseV34() {
                   </div>
 
                   {webMode === 'd2c' ? (
-                    <div className="p-4 sm:p-5 space-y-4">
+                    <div className="p-3.5 sm:p-5 space-y-4">
                       <div className="grid grid-cols-12 gap-4 items-center">
                         <div className="col-span-5 space-y-2">
                           <div className="relative rounded-xl overflow-hidden border border-white/15 aspect-[4/5] bg-black">
@@ -703,7 +703,7 @@ export default function WorkShowcaseV34() {
                       </div>
                     </div>
                   ) : (
-                    <div className="p-4 sm:p-5 space-y-4">
+                    <div className="p-3.5 sm:p-5 space-y-4">
                       <div className="space-y-1.5">
                         <span className="font-mono text-[10px] text-emerald-300 uppercase block">
                           PLAYABLE SCOPE TRIAGE
