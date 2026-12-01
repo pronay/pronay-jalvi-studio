@@ -209,14 +209,12 @@ export default function V33App() {
 
       <CurvedCreativeGalleryV33
         liteMode={liteMode}
-        onNavigateSection={navigateToSection}
-      />
-
-      <WorkShowcaseV33
         activeTrack={activeTrack}
         onSelectTrack={setActiveTrack}
         onNavigateSection={navigateToSection}
       />
+
+      <WorkShowcaseV33 liteMode={liteMode} />
 
       <DitherChessTrackRecordV33 liteMode={liteMode} />
 

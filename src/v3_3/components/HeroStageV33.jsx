@@ -74,35 +74,20 @@ export const HERO_PERSONAS_V33 = [
   }
 ];
 
-function SwirlMorphAvatarStage({ personaIdx, liteMode, onCycleNext }) {
+function SwirlMorphAvatarStage({ personaIdx, targetSpinUnitsRef, onSyncVisualIdx, liteMode, onCycleNext }) {
   const mountRef = useRef(null);
-  const desiredIdxRef = useRef(personaIdx);
   const activeVisualIdxRef = useRef(personaIdx);
   const applyVisualPersonaRef = useRef(null);
-  const spinStateRef = useRef({
-    spinning: false,
-    progress: 0,
-    targetIdx: personaIdx,
-    swapped: false
-  });
+  const currentUnitsRef = useRef(personaIdx);
+  const syncCallbackRef = useRef(onSyncVisualIdx);
+  syncCallbackRef.current = onSyncVisualIdx;
   const [webglFailed, setWebglFailed] = useState(false);
 
   useEffect(() => {
-    if (personaIdx === desiredIdxRef.current) return;
-    desiredIdxRef.current = personaIdx;
-
     if (liteMode) {
+      currentUnitsRef.current = personaIdx;
       applyVisualPersonaRef.current?.(personaIdx);
-      spinStateRef.current.spinning = false;
-      return;
     }
-
-    spinStateRef.current = {
-      spinning: true,
-      progress: 0,
-      targetIdx: personaIdx,
-      swapped: false
-    };
   }, [personaIdx, liteMode]);
 
   useEffect(() => {
@@ -589,34 +574,37 @@ function SwirlMorphAvatarStage({ personaIdx, liteMode, onCycleNext }) {
         headGroup.rotation.y += (pointer.x * 0.35 - headGroup.rotation.y) * 0.1;
         characterRig.position.y = Math.sin(t * 2.1) * 0.035;
         pedestalOuter.rotation.z = t * 0.32;
-      }
 
-      const sp = spinStateRef.current;
-      if (sp.spinning) {
-        sp.progress = Math.min(1, sp.progress + dt * 1.9);
-        const u = sp.progress;
-        const eased = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
-        characterRig.rotation.y = eased * Math.PI * 2;
-
-        if (!sp.swapped && sp.progress >= 0.48) {
-          sp.swapped = true;
-          applyVisualPersona(sp.targetIdx);
+        // Smooth continuous scroll-coupled swirl capped so a fast swipe never skips roles
+        const targetUnits = targetSpinUnitsRef.current;
+        const diff = targetUnits - currentUnitsRef.current;
+        if (Math.abs(diff) > 0.002) {
+          const speed = Math.min(2.15, Math.max(0.55, Math.abs(diff) * 4.2));
+          const step = Math.sign(diff) * Math.min(Math.abs(diff), speed * dt);
+          currentUnitsRef.current += step;
+        } else {
+          currentUnitsRef.current = targetUnits;
         }
 
-        const burst = Math.sin(u * Math.PI);
-        swirlRing.scale.setScalar(1 + burst * 0.42);
-        swirlRingMat.opacity = 0.22 + burst * 0.65;
-        characterRig.scale.setScalar(1 - burst * 0.07);
+        const u = currentUnitsRef.current;
+        characterRig.rotation.y = u * Math.PI * 2;
 
-        if (sp.progress >= 1) {
-          sp.spinning = false;
-          characterRig.rotation.y = 0;
-          characterRig.scale.setScalar(1);
-          swirlRing.scale.setScalar(1);
-          swirlRingMat.opacity = 0.24;
+        // Visual persona swaps right at 180° back-facing midpoint (k + 0.5)
+        const roundedIdx = Math.max(0, Math.min(HERO_PERSONAS_V33.length - 1, Math.round(u)));
+        if (roundedIdx !== activeVisualIdxRef.current) {
+          applyVisualPersona(roundedIdx);
+          syncCallbackRef.current?.(roundedIdx);
         }
+
+        const velFactor = Math.min(1, Math.abs(targetSpinUnitsRef.current - u) * 2.2);
+        swirlRing.scale.setScalar(1 + velFactor * 0.26);
+        swirlRingMat.opacity = 0.22 + velFactor * 0.48;
+        characterRig.scale.setScalar(1 - velFactor * 0.045);
       } else {
-        characterRig.rotation.y += (0 - characterRig.rotation.y) * 0.12;
+        characterRig.rotation.y = 0;
+        characterRig.scale.setScalar(1);
+        swirlRing.scale.setScalar(1);
+        swirlRingMat.opacity = 0.24;
       }
 
       crystalOrb.rotation.y = t * 1.2;
@@ -696,17 +684,27 @@ export default function HeroStageV33({
   liveTime
 }) {
   const avatarRunwayRef = useRef(null);
-  const lastScrollBucketRef = useRef(0);
+  const targetSpinUnitsRef = useRef(0);
+  const manualSpinRef = useRef({ active: false, scrollY: 0 });
   const [bezierOffset, setBezierOffset] = useState({ x: 0, y: 0 });
   const [personaIdx, setPersonaIdx] = useState(0);
+
+  const handleSyncVisualIdx = useCallback(
+    (idx) => {
+      setPersonaIdx(idx);
+      onSelectTrack?.(HERO_PERSONAS_V33[idx].track);
+    },
+    [onSelectTrack]
+  );
 
   const selectPersona = useCallback(
     (idx) => {
       const n = HERO_PERSONAS_V33.length;
       const normalized = ((idx % n) + n) % n;
       soundEngine.playStamp();
+      manualSpinRef.current = { active: true, scrollY: window.scrollY };
+      targetSpinUnitsRef.current = normalized;
       setPersonaIdx(normalized);
-      lastScrollBucketRef.current = normalized;
       onSelectTrack?.(HERO_PERSONAS_V33[normalized].track);
     },
     [onSelectTrack]
@@ -718,26 +716,22 @@ export default function HeroStageV33({
 
     const updatePersonaOnScroll = () => {
       rafId = null;
+      if (manualSpinRef.current.active) {
+        if (Math.abs(window.scrollY - manualSpinRef.current.scrollY) < 40) {
+          return;
+        }
+        manualSpinRef.current.active = false;
+      }
+
       const runway = avatarRunwayRef.current;
       if (!runway) return;
 
       const rect = runway.getBoundingClientRect();
-      const scrollable = Math.max(240, runway.offsetHeight - window.innerHeight * 0.65);
-      const rawOffset = Math.max(0, 72 - rect.top);
+      const scrollable = Math.max(480, runway.offsetHeight - window.innerHeight);
+      const rawOffset = Math.max(0, 48 - rect.top);
       const progress = Math.min(1, rawOffset / scrollable);
 
-      if (progress <= 0.02 && lastScrollBucketRef.current === 0) return;
-
-      const bucket = Math.min(
-        HERO_PERSONAS_V33.length - 1,
-        Math.floor(progress * (HERO_PERSONAS_V33.length - 0.01))
-      );
-
-      if (bucket !== lastScrollBucketRef.current) {
-        lastScrollBucketRef.current = bucket;
-        setPersonaIdx(bucket);
-        onSelectTrack?.(HERO_PERSONAS_V33[bucket].track);
-      }
+      targetSpinUnitsRef.current = progress * (HERO_PERSONAS_V33.length - 1);
     };
 
     const handleScroll = () => {
@@ -745,6 +739,7 @@ export default function HeroStageV33({
       rafId = requestAnimationFrame(updatePersonaOnScroll);
     };
 
+    updatePersonaOnScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('resize', handleScroll, { passive: true });
     return () => {
@@ -752,7 +747,7 @@ export default function HeroStageV33({
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', handleScroll);
     };
-  }, [liteMode, onSelectTrack]);
+  }, [liteMode]);
 
   const activePersona = HERO_PERSONAS_V33[personaIdx] || HERO_PERSONAS_V33[0];
 
@@ -915,7 +910,7 @@ export default function HeroStageV33({
         ref={avatarRunwayRef}
         id="avatars"
         className={`relative border-t border-white/10 overflow-x-clip ${
-          liteMode ? 'py-12' : 'min-h-[155vh]'
+          liteMode ? 'py-12' : 'min-h-[300vh]'
         }`}
       >
         <div
@@ -927,6 +922,8 @@ export default function HeroStageV33({
             <div className="lg:col-span-7 w-full">
               <SwirlMorphAvatarStage
                 personaIdx={personaIdx}
+                targetSpinUnitsRef={targetSpinUnitsRef}
+                onSyncVisualIdx={handleSyncVisualIdx}
                 liteMode={liteMode}
                 onCycleNext={() => selectPersona(personaIdx + 1)}
               />

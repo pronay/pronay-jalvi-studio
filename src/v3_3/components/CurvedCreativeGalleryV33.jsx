@@ -81,7 +81,7 @@ function drawCoverImageToCanvas(ctx, img, w, h) {
   ctx.fillStyle = vig;
   ctx.fillRect(0, h * 0.62, w, h * 0.38);
 
-  ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+  ctx.strokeStyle = 'rgba(0,0,0,0.14)';
   ctx.lineWidth = 4;
   ctx.strokeRect(2, 2, w - 4, h - 4);
 }
@@ -462,7 +462,12 @@ function FullCaseExperienceOverlay({ initialIdx, onClose, onBookShoot }) {
   );
 }
 
-export default function CurvedCreativeGalleryV33({ liteMode, onNavigateSection }) {
+export default function CurvedCreativeGalleryV33({
+  liteMode,
+  onNavigateSection,
+  activeTrack = 'brand',
+  onSelectTrack
+}) {
   const mountRef = useRef(null);
   const targetFloatRef = useRef(0);
   const currentFloatRef = useRef(0);
@@ -511,7 +516,7 @@ export default function CurvedCreativeGalleryV33({ liteMode, onNavigateSection }
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x050506);
+    scene.background = new THREE.Color(0xf5f5f5);
 
     const camera = new THREE.PerspectiveCamera(36, w / h, 0.1, 40);
     const updateCamera = (cw) => {
@@ -709,138 +714,189 @@ export default function CurvedCreativeGalleryV33({ liteMode, onNavigateSection }
   return (
     <>
       <section
-        id="atelier-envelope"
-        className="relative bg-[#050506] text-white border-t border-white/10 min-h-[82vh] sm:min-h-[88vh] flex flex-col justify-between overflow-hidden py-10 sm:py-14"
+        id="work"
+        className="relative bg-white text-[#111111] pt-20 sm:pt-28 pb-12 sm:pb-16 border-t border-black/10"
       >
-        {/* Editorial Lookbook Header */}
-        <div className="relative z-20 max-w-6xl w-full mx-auto px-5 sm:px-10 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.22em] text-emerald-400 block mb-1.5">
-              01 · AI CAMPAIGN ARCHIVE
-            </span>
-            <p className="font-inter text-xs sm:text-sm text-white/75 max-w-xl">
-              Production stills and 9:16 runway reels created directly from client garment and hardware packshots.
-            </p>
-          </div>
+        <div className="max-w-6xl mx-auto px-5 sm:px-10">
 
-          <div className="flex items-center gap-2 font-mono text-xs">
-            <span className="px-3 py-1 rounded-full bg-white/10 border border-white/15 text-emerald-300">
-              0{activeIdx + 1} / 0{n}
-            </span>
-            <span className="hidden sm:inline text-white/55">
-              {activeCase.category}
-            </span>
-          </div>
-        </div>
+          {/* Master Work Header & 3 Discipline Index Above All Media */}
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-10 mb-12 border-b border-black/10">
+            <div>
+              <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-black/45 block mb-3">
+                SELECTED WORK &amp; CAPABILITIES
+              </span>
+              <h2 className="font-inter text-4xl sm:text-5xl font-semibold tracking-[-0.03em] leading-tight">
+                Crafted to convert.{' '}
+                <span className="font-instrument italic font-normal text-black/80">
+                  Structured to scale.
+                </span>
+              </h2>
+            </div>
 
-        {/* 3D Curved Lookbook Stage */}
-        {liteMode || webglFailed ? (
-          <div className="relative z-20 max-w-5xl w-full mx-auto px-5 py-8 flex items-center justify-center gap-4 overflow-x-auto">
-            {CASES.map((item, idx) => {
-              const isCurrent = idx === activeIdx;
-              return (
+            <div className="flex flex-wrap sm:flex-nowrap gap-2 shrink-0">
+              {[
+                { id: 'brand', label: 'AI Shoots', target: 'atelier-envelope' },
+                { id: 'product', label: 'Ops Cockpit', target: 'showcase-ops' },
+                { id: 'web', label: 'Conversion Web', target: 'showcase-web' }
+              ].map((pill) => (
                 <button
-                  key={item.id}
+                  key={pill.id}
                   type="button"
                   onClick={() => {
-                    if (isCurrent) {
-                      soundEngine.playStamp();
-                      setOpenCaseIdx(idx);
+                    soundEngine.playClick();
+                    onSelectTrack?.(pill.id);
+                    if (onNavigateSection) {
+                      onNavigateSection(pill.target);
                     } else {
-                      soundEngine.playClick();
-                      setActiveIdx(idx);
+                      document.getElementById(pill.target)?.scrollIntoView({ behavior: 'smooth' });
                     }
                   }}
-                  className={`shrink-0 w-52 sm:w-64 rounded-2xl overflow-hidden border transition-all cursor-pointer ${
-                    isCurrent
-                      ? 'scale-105 border-white shadow-2xl opacity-100'
-                      : 'scale-90 border-white/15 opacity-55 hover:opacity-85'
+                  className={`px-4 py-1.5 rounded-full font-mono text-xs whitespace-nowrap transition-colors cursor-pointer ${
+                    activeTrack === pill.id
+                      ? 'bg-[#111111] text-white font-semibold'
+                      : 'bg-[#F5F5F5] text-black/65 hover:bg-black/10 hover:text-black'
                   }`}
                 >
-                  <div className="aspect-[3/4] relative bg-black">
-                    <img
-                      src={item.afterImage}
-                      alt={item.title}
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
+                  {pill.label}
                 </button>
-              );
-            })}
-          </div>
-        ) : (
-          <div
-            onPointerDown={handleStagePointerDown}
-            onPointerMove={handleStagePointerMove}
-            onPointerUp={handleStagePointerUp}
-            onPointerCancel={handleStagePointerUp}
-            style={{ touchAction: 'pan-y' }}
-            className="relative z-10 w-full h-[380px] sm:h-[460px] cursor-grab active:cursor-grabbing select-none"
-          >
-            <div ref={mountRef} className="w-full h-full" />
-          </div>
-        )}
-
-        <div className="relative z-30 max-w-4xl w-full mx-auto px-5 sm:px-10 text-center space-y-4">
-          <svg
-            viewBox="0 0 280 22"
-            className="w-48 sm:w-64 h-5 mx-auto pointer-events-none opacity-65"
-            fill="none"
-          >
-            <path
-              d="M12 4 Q 140 24 268 4"
-              stroke="rgba(255,255,255,0.45)"
-              strokeWidth="1.2"
-              strokeLinecap="round"
-            />
-          </svg>
-
-          <div className="space-y-1.5">
-            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-emerald-400 block">
-              {activeCase.turnaround} · {activeCase.savings}
-            </span>
-            <h3 className="font-instrument italic text-2xl sm:text-4xl text-white">
-              {activeCase.title}
-            </h3>
+              ))}
+            </div>
           </div>
 
-          <div className="flex items-center justify-center gap-3 pt-1">
-            <button
-              type="button"
-              onClick={() => {
-                soundEngine.playClick();
-                snapToIndex(activeIdx - 1);
-              }}
-              className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-white cursor-pointer transition-colors"
-              aria-label="Previous campaign"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
+          {/* Showcase 01: AI Campaign Archive on White Museum Tray */}
+          <div id="atelier-envelope" className="space-y-7">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <span className="font-mono text-xs text-black/45 block mb-2">
+                  01 · AI Campaign Archive
+                </span>
+                <p className="text-sm text-black/65 max-w-xl leading-relaxed">
+                  Production stills and 9:16 runway reels created directly from client garment and hardware packshots.
+                </p>
+              </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                soundEngine.playStamp();
-                setOpenCaseIdx(activeIdx);
-              }}
-              className="px-5 py-2.5 rounded-full bg-white text-black hover:bg-emerald-300 font-mono text-xs font-bold flex items-center gap-2 cursor-pointer transition-colors shadow-xl"
-            >
-              <Film className="w-3.5 h-3.5" />
-              <span>Inspect Campaign &amp; 9:16 Reel</span>
-            </button>
+              <div className="flex items-center gap-2 font-mono text-xs">
+                <span className="px-3 py-1 rounded-full bg-[#F5F5F5] border border-black/10 text-emerald-700 font-semibold">
+                  0{activeIdx + 1} / 0{n}
+                </span>
+                <span className="hidden sm:inline text-black/55">
+                  {activeCase.category}
+                </span>
+              </div>
+            </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                soundEngine.playClick();
-                snapToIndex(activeIdx + 1);
-              }}
-              className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-white cursor-pointer transition-colors"
-              aria-label="Next campaign"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
+            <div className="rounded-[28px] bg-[#F5F5F5] border border-black/10 overflow-hidden py-6 sm:py-8">
+              {liteMode || webglFailed ? (
+                <div className="max-w-5xl w-full mx-auto px-5 py-4 flex items-center justify-center gap-4 overflow-x-auto">
+                  {CASES.map((item, idx) => {
+                    const isCurrent = idx === activeIdx;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => {
+                          if (isCurrent) {
+                            soundEngine.playStamp();
+                            setOpenCaseIdx(idx);
+                          } else {
+                            soundEngine.playClick();
+                            setActiveIdx(idx);
+                          }
+                        }}
+                        className={`shrink-0 w-52 sm:w-64 rounded-2xl overflow-hidden border transition-all cursor-pointer ${
+                          isCurrent
+                            ? 'scale-105 border-black shadow-xl opacity-100'
+                            : 'scale-90 border-black/15 opacity-60 hover:opacity-90'
+                        }`}
+                      >
+                        <div className="aspect-[3/4] relative bg-black/5">
+                          <img
+                            src={item.afterImage}
+                            alt={item.title}
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div
+                  onPointerDown={handleStagePointerDown}
+                  onPointerMove={handleStagePointerMove}
+                  onPointerUp={handleStagePointerUp}
+                  onPointerCancel={handleStagePointerUp}
+                  style={{ touchAction: 'pan-y' }}
+                  className="w-full h-[350px] sm:h-[430px] cursor-grab active:cursor-grabbing select-none"
+                >
+                  <div ref={mountRef} className="w-full h-full" />
+                </div>
+              )}
+
+              <div className="max-w-4xl w-full mx-auto px-5 sm:px-10 text-center space-y-4 pt-2">
+                <svg
+                  viewBox="0 0 280 22"
+                  className="w-48 sm:w-64 h-5 mx-auto pointer-events-none opacity-60"
+                  fill="none"
+                >
+                  <path
+                    d="M12 4 Q 140 24 268 4"
+                    stroke="rgba(17,17,17,0.35)"
+                    strokeWidth="1.2"
+                    strokeLinecap="round"
+                  />
+                </svg>
+
+                <div className="space-y-1.5">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-emerald-700 font-semibold block">
+                    {activeCase.turnaround} · {activeCase.savings}
+                  </span>
+                  <h3 className="font-instrument italic text-2xl sm:text-4xl text-[#111111]">
+                    {activeCase.title}
+                  </h3>
+                </div>
+
+                <div className="flex items-center justify-center gap-3 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playClick();
+                      snapToIndex(activeIdx - 1);
+                    }}
+                    className="w-10 h-10 rounded-full bg-white hover:bg-black hover:text-white border border-black/15 flex items-center justify-center text-[#111111] cursor-pointer transition-colors"
+                    aria-label="Previous campaign"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playStamp();
+                      setOpenCaseIdx(activeIdx);
+                    }}
+                    className="px-5 py-2.5 rounded-full bg-[#111111] text-white hover:bg-emerald-400 hover:text-black font-mono text-xs font-bold flex items-center gap-2 cursor-pointer transition-colors shadow-lg"
+                  >
+                    <Film className="w-3.5 h-3.5" />
+                    <span>Inspect Campaign &amp; 9:16 Reel</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playClick();
+                      snapToIndex(activeIdx + 1);
+                    }}
+                    className="w-10 h-10 rounded-full bg-white hover:bg-black hover:text-white border border-black/15 flex items-center justify-center text-[#111111] cursor-pointer transition-colors"
+                    aria-label="Next campaign"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
+
         </div>
       </section>
 
