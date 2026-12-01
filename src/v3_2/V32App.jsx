@@ -12,15 +12,16 @@ import PageNavigatorV31 from '../v3_1/components/PageNavigatorV31';
 import { soundEngine } from '../v2/utils/soundEngine';
 
 const V32_CHAPTERS = [
-  { id: 'top', num: '01', label: 'Intro', tag: 'Hero & 3D' },
-  { id: 'manifesto', num: '02', label: 'Manifesto', tag: 'Illuminated' },
-  { id: 'atelier-envelope', num: '03', label: '3D Gallery', tag: 'Reels & Stills' },
-  { id: 'showcase-brand', num: '04', label: 'AI Shoots', tag: 'Before / After' },
-  { id: 'showcase-ops', num: '05', label: '4-App Ops', tag: 'Chaos → Calm' },
-  { id: 'showcase-web', num: '06', label: 'Web Proof', tag: 'Storefronts' },
-  { id: 'chessboard', num: '07', label: 'Track Record', tag: 'Experience' },
-  { id: 'services', num: '08', label: 'Services', tag: 'Tiers & Piles' },
-  { id: 'project', num: '09', label: 'Send Brief', tag: 'WhatsApp / Mail' }
+  { id: 'top', num: '01', label: 'Intro', tag: 'P & J Opener' },
+  { id: 'avatars', num: '02', label: '6 Avatars', tag: 'Lifecycle 3D' },
+  { id: 'manifesto', num: '03', label: 'Manifesto', tag: 'Illuminated' },
+  { id: 'atelier-envelope', num: '04', label: '3D Gallery', tag: 'Reels & Stills' },
+  { id: 'showcase-brand', num: '05', label: 'AI Shoots', tag: 'Before / After' },
+  { id: 'showcase-ops', num: '06', label: '4-App Ops', tag: 'Chaos → Calm' },
+  { id: 'showcase-web', num: '07', label: 'Web Proof', tag: 'Storefronts' },
+  { id: 'chessboard', num: '08', label: 'Track Record', tag: 'Experience' },
+  { id: 'services', num: '09', label: 'Services', tag: 'Tiers & Piles' },
+  { id: 'project', num: '10', label: 'Send Brief', tag: 'WhatsApp / Mail' }
 ];
 
 export default function V32App() {
