@@ -84,9 +84,10 @@ const SERVICE_BOTTLENECKS = [
 ];
 
 export default function WorkShowcaseV34() {
-  // Showcase 02: Instant toggle between Disconnected Desk <-> Clean White Unified Workspace (natural auto height!)
+  // Showcase 02: Instant toggle + first-time interactive row cue
   const [opsView, setOpsView] = useState('chaos');
   const [unifiedItems, setUnifiedItems] = useState(initialUnifiedItems);
+  const [hasTappedRow, setHasTappedRow] = useState(false);
 
   // Showcase 03: Modern Pretty Template vs Conversion Architecture
   const [webMode, setWebMode] = useState('d2c');
@@ -98,6 +99,7 @@ export default function WorkShowcaseV34() {
 
   const advanceUnifiedRow = (id) => {
     soundEngine.playStamp();
+    setHasTappedRow(true);
     setUnifiedItems((prev) =>
       prev.map((item) =>
         item.id === id ? { ...item, stage: (item.stage + 1) % 3 } : item
@@ -119,58 +121,68 @@ export default function WorkShowcaseV34() {
       <div className="max-w-6xl mx-auto px-5 sm:px-10 space-y-24 sm:space-y-32">
 
         {/* ==========================================================
-            SHOWCASE 02: INSTANT CLEAN TOGGLE 4 SILOS -> WHITE WORKSPACE
+            SHOWCASE 02: INSTANT CLEAN TOGGLE + FULL-WIDTH STEPPER
            ========================================================== */}
-        <div id="showcase-ops" className="border-t border-black/10 pt-14 sm:pt-20 space-y-7">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-5">
-            <div className="max-w-2xl space-y-2.5">
-              <span className="font-mono text-xs text-black/45 block">
-                02 · Custom Operations Software
-              </span>
-              <h3 className="font-inter text-2xl sm:text-4xl font-semibold tracking-tight leading-tight">
-                Four fragmented channels. One single source of truth.
-              </h3>
-              <p className="text-sm text-black/65 leading-relaxed">
-                Growing teams quietly lose orders between chat groups, broken inventory sheets, approval emails, and missed calls. Switch to Calm App and tap any row to update ownership live.
-              </p>
-            </div>
-
-            {/* Single-Row Horizontal 1 -> 2 Header Switcher */}
-            <div className="inline-flex items-center gap-1.5 sm:gap-2 p-1 rounded-full bg-[#F5F5F5] border border-black/10 shrink-0 self-start md:self-end">
-              <button
-                type="button"
-                onClick={() => {
-                  soundEngine.playClick();
-                  setOpsView('chaos');
-                }}
-                className={`px-3 sm:px-3.5 py-1.5 rounded-full font-mono text-[11px] sm:text-xs whitespace-nowrap transition-colors cursor-pointer ${
-                  !isUnified
-                    ? 'bg-[#FF5D3A] text-white font-semibold shadow-sm'
-                    : 'text-black/65 hover:text-black'
-                }`}
-              >
-                1. Siloed Desk
-              </button>
-              <ArrowRight className="w-3.5 h-3.5 text-black/40 shrink-0" />
-              <button
-                type="button"
-                onClick={() => {
-                  soundEngine.playCoin();
-                  setOpsView('system');
-                }}
-                className={`px-3 sm:px-3.5 py-1.5 rounded-full font-mono text-[11px] sm:text-xs whitespace-nowrap transition-colors cursor-pointer flex items-center gap-1.5 ${
-                  isUnified
-                    ? 'bg-[#111111] text-white font-semibold shadow-sm'
-                    : 'text-black/65 hover:text-black'
-                }`}
-              >
-                <Sparkles className="w-3 h-3 text-emerald-400 shrink-0" />
-                <span>2. Calm App</span>
-              </button>
-            </div>
+        <div id="showcase-ops" className="border-t border-black/10 pt-14 sm:pt-20 space-y-6">
+          <div className="max-w-3xl space-y-2.5">
+            <span className="font-mono text-xs text-black/45 block">
+              02 · Custom Operations Software
+            </span>
+            <h3 className="font-inter text-2xl sm:text-4xl font-semibold tracking-tight leading-tight">
+              Four fragmented channels. One single source of truth.
+            </h3>
+            <p className="text-sm text-black/65 leading-relaxed">
+              Growing teams quietly lose orders between chat groups, broken inventory sheets, approval emails, and missed calls. Switch into Calm App and tap any task row to update ownership live.
+            </p>
           </div>
 
-          {/* Card Container — Natural Height Wrapping (Zero Blank Mobile Space!) */}
+          {/* Full-Width Horizontal Segmented 1 -> 2 Switcher with Pulsing Click Affordance */}
+          <div className="w-full grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-3 p-1.5 rounded-full bg-[#F5F5F5] border border-black/10">
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playClick();
+                setOpsView('chaos');
+              }}
+              className={`w-full py-2.5 sm:py-3 px-3 sm:px-5 rounded-full font-mono text-[11px] sm:text-xs whitespace-nowrap transition-all cursor-pointer flex items-center justify-center gap-2 ${
+                !isUnified
+                  ? 'bg-[#FF5D3A] text-white font-semibold shadow-sm'
+                  : 'text-black/65 hover:text-black'
+              }`}
+            >
+              <span>1. Siloed Desk</span>
+            </button>
+
+            <ArrowRight className="w-4 h-4 text-black/45 shrink-0" />
+
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playCoin();
+                setOpsView('system');
+              }}
+              className={`relative w-full py-2.5 sm:py-3 px-3 sm:px-5 rounded-full font-mono text-[11px] sm:text-xs whitespace-nowrap transition-all cursor-pointer flex items-center justify-center gap-2 ${
+                isUnified
+                  ? 'bg-[#111111] text-white font-semibold shadow-sm'
+                  : 'bg-white text-black font-semibold border border-emerald-500/50 ring-2 ring-emerald-400/40 shadow-[0_6px_24px_rgba(16,185,129,0.2)] hover:bg-emerald-50'
+              }`}
+            >
+              {!isUnified && (
+                <span className="relative flex h-2.5 w-2.5 shrink-0">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-85" />
+                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
+                </span>
+              )}
+              <Sparkles
+                className={`w-3.5 h-3.5 shrink-0 ${
+                  isUnified ? 'text-emerald-400' : 'text-emerald-600 animate-pulse'
+                }`}
+              />
+              <span>2. Calm App</span>
+            </button>
+          </div>
+
+          {/* Card Container — Natural Height Wrapping */}
           <div
             className={`rounded-[28px] overflow-hidden border transition-colors duration-300 ${
               isUnified
@@ -178,7 +190,7 @@ export default function WorkShowcaseV34() {
                 : 'bg-[#F5F5F5] text-[#111111] border-black/10'
             }`}
           >
-            {/* Clean Status Strip (Zero Inside Switcher Pills!) */}
+            {/* Clean Status Strip (Zero Inside Switcher Pills) */}
             <div
               className={`flex items-center justify-between gap-2 px-5 py-3.5 border-b ${
                 isUnified ? 'bg-white border-black/10' : 'bg-[#ECEAE4] border-black/10'
@@ -318,15 +330,18 @@ export default function WorkShowcaseV34() {
                       soundEngine.playCoin();
                       setOpsView('system');
                     }}
-                    className="px-4 py-2 rounded-full bg-[#111111] hover:bg-emerald-400 hover:text-black text-white font-mono text-[11px] font-bold flex items-center justify-center gap-1.5 shrink-0 cursor-pointer transition-colors"
+                    className="relative px-4 py-2 rounded-full bg-[#111111] hover:bg-emerald-400 hover:text-black text-white font-mono text-[11px] font-bold flex items-center justify-center gap-2 shrink-0 cursor-pointer transition-colors ring-2 ring-emerald-400/50 shadow-[0_6px_22px_rgba(16,185,129,0.25)]"
                   >
-                    <Sparkles className="w-3.5 h-3.5" />
+                    <span className="relative flex h-2 w-2 shrink-0">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-85" />
+                      <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
+                    </span>
                     <span>Unify Into 1 Calm App →</span>
                   </button>
                 </div>
               </div>
             ) : (
-              /* Crisp Pure White Unified Workspace (Hugs Content Naturally — Zero Blank Gap!) */
+              /* Crisp Pure White Unified Workspace with Interactive Cue on First Pill */
               <div className="p-4 sm:p-6 bg-white space-y-3">
                 <div className="grid grid-cols-12 px-2.5 sm:px-3 pb-2 border-b border-black/10 font-mono text-[10px] uppercase tracking-wider text-black/45">
                   <span className="col-span-3 sm:col-span-2">Source</span>
@@ -335,14 +350,19 @@ export default function WorkShowcaseV34() {
                 </div>
 
                 <div className="space-y-2">
-                  {unifiedItems.map((item) => {
+                  {unifiedItems.map((item, idx) => {
                     const stageInfo = rowStages[item.stage];
+                    const showNudge = idx === 0 && !hasTappedRow;
                     return (
                       <button
                         key={item.id}
                         type="button"
                         onClick={() => advanceUnifiedRow(item.id)}
-                        className="w-full text-left grid grid-cols-12 items-center gap-2 p-2.5 sm:p-3 rounded-2xl bg-[#FAFAFA] hover:bg-[#F2F3F5] border border-black/10 transition-colors cursor-pointer group"
+                        className={`w-full text-left grid grid-cols-12 items-center gap-2 p-2.5 sm:p-3 rounded-2xl border transition-all cursor-pointer group ${
+                          showNudge
+                            ? 'bg-amber-50/45 hover:bg-amber-50 border-amber-300/80 shadow-sm'
+                            : 'bg-[#FAFAFA] hover:bg-[#F2F3F5] border-black/10'
+                        }`}
                       >
                         <div className="col-span-3 sm:col-span-2">
                           <span
@@ -363,9 +383,17 @@ export default function WorkShowcaseV34() {
 
                         <div className="col-span-4 sm:col-span-3 flex justify-end">
                           <span
-                            className={`px-2.5 py-1 rounded-full border font-mono text-[10px] font-semibold whitespace-nowrap group-hover:scale-105 transition-transform ${stageInfo.pill}`}
+                            className={`relative px-2.5 py-1 rounded-full border font-mono text-[10px] font-semibold whitespace-nowrap group-hover:scale-105 transition-transform inline-flex items-center gap-1.5 ${
+                              stageInfo.pill
+                            } ${showNudge ? 'ring-2 ring-amber-400/50 animate-pulse' : ''}`}
                           >
-                            {stageInfo.label}
+                            {showNudge && (
+                              <span className="relative flex h-2 w-2 shrink-0">
+                                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-500 opacity-85" />
+                                <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-600" />
+                              </span>
+                            )}
+                            <span>{stageInfo.label}</span>
                           </span>
                         </div>
                       </button>
@@ -375,7 +403,7 @@ export default function WorkShowcaseV34() {
 
                 <div className="pt-3 flex items-center justify-between gap-2 border-t border-black/10 font-mono text-[11px] text-black/60">
                   <span className="flex items-center gap-1.5 text-emerald-700 font-semibold">
-                    <CheckCircle2 className="w-3.5 h-3.5" /> Interactive cockpit: click any task to advance stage
+                    <CheckCircle2 className="w-3.5 h-3.5" /> Interactive cockpit: tap any task to advance stage
                   </span>
                   <span className="hidden sm:inline text-[10px] uppercase tracking-wider text-black/40">
                     4 → 1 Synchronized
