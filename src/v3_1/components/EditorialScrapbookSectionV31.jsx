@@ -102,7 +102,7 @@ function PrincipleDiagram({ type, accent }) {
   );
 }
 
-export default function EditorialScrapbookSectionV31({ liteMode }) {
+export default function EditorialScrapbookSectionV31({ liteMode, onNavigateSection }) {
   const [activePolaroid, setActivePolaroid] = useState(null);
   const [modalMode, setModalMode] = useState('video');
   const [activePrincipleIdx, setActivePrincipleIdx] = useState(0);
@@ -110,6 +110,10 @@ export default function EditorialScrapbookSectionV31({ liteMode }) {
   const scrollToTarget = (e, targetId) => {
     e.stopPropagation();
     soundEngine.playCoin();
+    if (onNavigateSection) {
+      onNavigateSection(targetId);
+      return;
+    }
     const el = document.getElementById(targetId);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'center' });

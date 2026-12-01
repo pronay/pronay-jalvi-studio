@@ -60,7 +60,7 @@ const rowStages = [
   { label: 'Resolved ✓', pill: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30' }
 ];
 
-export default function FeaturedGalleryV31({ activeTrack, onSelectTrack }) {
+export default function FeaturedGalleryV31({ activeTrack, onSelectTrack, onNavigateSection }) {
   // Showcase 01: AI Shoots & Before/After
   const [caseIdx, setCaseIdx] = useState(0);
   const [sliderPos, setSliderPos] = useState(50);
@@ -128,7 +128,12 @@ export default function FeaturedGalleryV31({ activeTrack, onSelectTrack }) {
                 onClick={() => {
                   soundEngine.playClick();
                   onSelectTrack(pill.id);
-                  workRefs[pill.id]?.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  const targetMap = { brand: 'showcase-brand', product: 'showcase-ops', web: 'showcase-web' };
+                  if (onNavigateSection) {
+                    onNavigateSection(targetMap[pill.id]);
+                  } else {
+                    workRefs[pill.id]?.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  }
                 }}
                 className={`px-4 py-1.5 rounded-full font-mono text-xs whitespace-nowrap transition-colors cursor-pointer ${
                   activeTrack === pill.id
