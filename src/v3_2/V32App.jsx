@@ -199,15 +199,13 @@ export default function V32App() {
         </div>
       </div>
 
-      {/* Sticky 5-Persona Swirl Morph Hero Stage */}
+      {/* Sticky 6-Persona Swirl Morph Hero Stage */}
       <HeroStageV32
         soundEnabled={soundEnabled}
         onToggleSound={handleToggleSound}
         liteMode={liteMode}
         onToggleLiteMode={() => setLiteMode((m) => !m)}
-        activeTrack={activeTrack}
         onSelectTrack={setActiveTrack}
-        onNavigateSection={navigateToSection}
         liveTime={liveTime}
       />
 

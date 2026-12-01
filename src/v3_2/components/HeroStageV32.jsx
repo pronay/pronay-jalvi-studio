@@ -4,7 +4,6 @@ import {
   Volume2,
   VolumeX,
   ArrowDown,
-  ArrowRight,
   Accessibility,
   RotateCw,
   Palette,
@@ -20,13 +19,11 @@ import { soundEngine } from '../../v2/utils/soundEngine';
 
 export const HERO_PERSONAS = [
   {
-    id: 'painter',
+    id: 'artist',
     num: '01',
-    role: 'Painter',
+    role: 'Artist',
     badge: 'Brand Visuals & AI Editorial',
     summary: 'Turning raw product samples into magazine-grade campaign visuals & aesthetic systems.',
-    ctaLabel: 'Open 3D Shoot Gallery',
-    targetId: 'atelier-envelope',
     track: 'brand',
     accentHex: '#FF5D3A',
     accentNum: 0xff5d3a,
@@ -40,8 +37,6 @@ export const HERO_PERSONAS = [
     role: 'Director',
     badge: '10+ HUL Campaigns & Short Films',
     summary: 'Pacing high-retention 9:16 video reels, product motion, and set storytelling.',
-    ctaLabel: 'Watch Live Motion Proof',
-    targetId: 'showcase-brand',
     track: 'brand',
     accentHex: '#F43F5E',
     accentNum: 0xf43f5e,
@@ -55,8 +50,6 @@ export const HERO_PERSONAS = [
     role: 'Engineer',
     badge: 'B.E. Engineering · 3D Web & Code',
     summary: 'Shipping interactive Three.js experiences, fast React apps, and conversion storefronts.',
-    ctaLabel: 'Compare Live Websites',
-    targetId: 'showcase-web',
     track: 'web',
     accentHex: '#38BDF8',
     accentNum: 0x38bdf8,
@@ -65,13 +58,11 @@ export const HERO_PERSONAS = [
     Icon: Code2
   },
   {
-    id: 'operator',
+    id: 'orchestrator',
     num: '04',
-    role: 'Operator',
+    role: 'Orchestrator',
     badge: 'IT Workflows & Customer Loops',
     summary: 'Replacing buried WhatsApp, broken sheets, Gmail CC chaos & missed calls with 1 calm app.',
-    ctaLabel: 'Test 4-App Ops Cockpit',
-    targetId: 'showcase-ops',
     track: 'product',
     accentHex: '#818CF8',
     accentNum: 0x818cf8,
@@ -85,8 +76,6 @@ export const HERO_PERSONAS = [
     role: 'Founder',
     badge: 'Co-Founder @ MONKe · Revenue GTM',
     summary: 'Structuring storefront funnels, Amazon/Shopify unit economics & young-brand tiers.',
-    ctaLabel: 'Explore Offerings & Tiers',
-    targetId: 'services',
     track: 'product',
     accentHex: '#F59E0B',
     accentNum: 0xf59e0b,
@@ -95,13 +84,11 @@ export const HERO_PERSONAS = [
     Icon: Rocket
   },
   {
-    id: 'visionary',
+    id: 'navigator',
     num: '06',
-    role: 'Visionary',
+    role: 'Navigator',
     badge: 'Certified PM · 60+ Buyer Calls/Wk',
     summary: 'Diagnosing product-market bottlenecks early to build compounding long-term brand equity.',
-    ctaLabel: 'Inspect Case Principles',
-    targetId: 'manifesto',
     track: 'product',
     accentHex: '#34D399',
     accentNum: 0x34d399,
@@ -732,7 +719,6 @@ export default function HeroStageV32({
   liteMode,
   onToggleLiteMode,
   onSelectTrack,
-  onNavigateSection,
   liveTime
 }) {
   const avatarRunwayRef = useRef(null);
@@ -793,15 +779,6 @@ export default function HeroStageV32({
   }, [liteMode, onSelectTrack]);
 
   const activePersona = HERO_PERSONAS[personaIdx] || HERO_PERSONAS[0];
-
-  const handleCtaJump = () => {
-    soundEngine.playCoin();
-    if (onNavigateSection) {
-      onNavigateSection(activePersona.targetId);
-    } else {
-      document.getElementById(activePersona.targetId)?.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
 
   return (
     <div className="bg-[#050506] text-white">
@@ -1017,8 +994,8 @@ export default function HeroStageV32({
                 {activePersona.summary}
               </p>
 
-              {/* Balanced 3x2 / wrap Role Selector Pills */}
-              <div className="grid grid-cols-3 gap-2 w-full max-w-md">
+              {/* Flexible-Wrap Role Selector Pills (full unread labels across all screen widths) */}
+              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2 w-full max-w-md">
                 {HERO_PERSONAS.map((p, idx) => {
                   const isSel = idx === personaIdx;
                   const Icon = p.Icon;
@@ -1027,7 +1004,7 @@ export default function HeroStageV32({
                       key={p.id}
                       type="button"
                       onClick={() => selectPersona(idx)}
-                      className={`px-2.5 py-2 rounded-full font-mono text-[11px] flex items-center justify-center gap-1.5 transition-all cursor-pointer border ${
+                      className={`px-3.5 py-2 rounded-full font-mono text-[11px] flex items-center gap-1.5 whitespace-nowrap transition-all cursor-pointer border ${
                         isSel
                           ? 'bg-white text-black border-white font-bold shadow-md'
                           : 'bg-white/[0.04] text-white/70 border-white/15 hover:border-white/40 hover:text-white'
@@ -1037,21 +1014,11 @@ export default function HeroStageV32({
                         className="w-3 h-3 shrink-0"
                         style={{ color: isSel ? '#000000' : p.accentHex }}
                       />
-                      <span className="truncate">{p.role}</span>
+                      <span>{p.role}</span>
                     </button>
                   );
                 })}
               </div>
-
-              <button
-                type="button"
-                onClick={handleCtaJump}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-mono text-xs font-bold text-black hover:brightness-110 transition-all cursor-pointer"
-                style={{ backgroundColor: activePersona.accentHex }}
-              >
-                <span>{activePersona.ctaLabel}</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
             </div>
 
           </div>
