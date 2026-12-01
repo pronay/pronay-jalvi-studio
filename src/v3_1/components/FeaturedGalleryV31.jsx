@@ -147,8 +147,35 @@ export default function FeaturedGalleryV31({ activeTrack, onSelectTrack }) {
           {/* ==========================================================
               SHOWCASE 01: AI EDITORIAL SHOOTS & 9:16 VIDEO PRODUCTION
              ========================================================== */}
-          <div id="showcase-brand" ref={workRefs.brand} className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            <div className="lg:col-span-8 bg-[#F5F5F5] rounded-[28px] p-5 sm:p-8">
+          <div id="showcase-brand" ref={workRefs.brand} className="space-y-8">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+              <div className="max-w-2xl space-y-3">
+                <span className="font-mono text-xs text-black/45 block">
+                  01 · AI Campaign Production
+                </span>
+                <h3 className="font-inter text-2xl sm:text-4xl font-semibold tracking-tight leading-tight">
+                  {activeCase.title}
+                </h3>
+                <p className="text-sm text-black/65 leading-relaxed">
+                  {activeCase.description}
+                </p>
+                <div className="pt-1 flex items-center gap-4 font-mono text-xs text-black/80">
+                  <span>⏱ {activeCase.turnaround}</span>
+                  <span>·</span>
+                  <span className="text-emerald-700 font-semibold">{activeCase.savings}</span>
+                </div>
+              </div>
+              <a
+                href="#project"
+                onClick={() => soundEngine.playClick()}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#111111] text-white hover:bg-black/80 font-mono text-xs w-fit shrink-0 transition-colors"
+              >
+                <span>Request a shoot capsule</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </a>
+            </div>
+
+            <div className="bg-[#F5F5F5] rounded-[28px] p-5 sm:p-8">
               <div className="flex flex-wrap gap-2 mb-5">
                 {beforeAfterCases.map((c, idx) => (
                   <button
@@ -219,7 +246,7 @@ export default function FeaturedGalleryV31({ activeTrack, onSelectTrack }) {
                 </div>
 
                 <div className="md:col-span-4 flex flex-col items-center">
-                  <div className="w-full max-w-[190px] rounded-2xl overflow-hidden bg-black shadow-md">
+                  <div className="w-full max-w-[220px] rounded-2xl overflow-hidden bg-black shadow-md">
                     <video
                       key={activeCase.videoUrl}
                       src={activeCase.videoUrl}
@@ -235,31 +262,6 @@ export default function FeaturedGalleryV31({ activeTrack, onSelectTrack }) {
                   </span>
                 </div>
               </div>
-            </div>
-
-            <div className="lg:col-span-4 space-y-4">
-              <span className="font-mono text-xs text-black/45 block">
-                01 · AI Campaign Production
-              </span>
-              <h3 className="font-inter text-2xl sm:text-3xl font-semibold tracking-tight">
-                {activeCase.title}
-              </h3>
-              <p className="text-sm text-black/65 leading-relaxed">
-                {activeCase.description}
-              </p>
-              <div className="pt-2 flex items-center gap-4 font-mono text-xs text-black/80">
-                <span>⏱ {activeCase.turnaround}</span>
-                <span>·</span>
-                <span className="text-emerald-700 font-semibold">{activeCase.savings}</span>
-              </div>
-              <a
-                href="#project"
-                onClick={() => soundEngine.playClick()}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#111111] text-white hover:bg-black/80 font-mono text-xs transition-colors"
-              >
-                <span>Request a shoot capsule</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </a>
             </div>
           </div>
 
