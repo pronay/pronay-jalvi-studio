@@ -4,26 +4,61 @@ import {
   ArrowRight,
   Zap,
   Film,
-  MessageSquareWarning,
   FileSpreadsheet,
-  ClockAlert,
   Sparkles,
   ShoppingBag,
   MessageCircle,
   Loader2,
   CheckCircle2,
-  ArrowRightCircle
+  ArrowRightCircle,
+  Mail,
+  PhoneMissed,
+  RotateCcw,
+  Mic
 } from 'lucide-react';
 import { beforeAfterCases } from '../../data/portfolioData';
 import { soundEngine } from '../../v2/utils/soundEngine';
 
-const initialBoardItems = [
-  { id: 'b1', label: 'Bridal Lehenga Shoot · Surat', meta: '48h Capsule', stage: 0, accent: '#FF5D3A' },
-  { id: 'b2', label: '24 Exhibition Stall Leads', meta: 'WhatsApp Follow-up', stage: 1, accent: '#3B82F6' },
-  { id: 'b3', label: 'Jewellery Reel Campaign', meta: 'Delivered to Client', stage: 2, accent: '#10B981' }
+const initialUnifiedItems = [
+  {
+    id: 'u1',
+    channel: 'WhatsApp',
+    channelBg: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30',
+    title: '24 Exhibition Stall Leads · Send Catalog',
+    owner: 'Riya · Sales',
+    stage: 0
+  },
+  {
+    id: 'u2',
+    channel: 'Excel',
+    channelBg: 'bg-teal-500/15 text-teal-300 border-teal-400/30',
+    title: 'Bridal Order SKU-04 Dispatch Sheet',
+    owner: 'Karan · Fulfillment',
+    stage: 1
+  },
+  {
+    id: 'u3',
+    channel: 'Gmail',
+    channelBg: 'bg-rose-500/15 text-rose-300 border-rose-400/30',
+    title: 'Vendor Invoice & Fabric Sample Approval',
+    owner: 'Pronay · Studio',
+    stage: 1
+  },
+  {
+    id: 'u4',
+    channel: 'Phone',
+    channelBg: 'bg-amber-500/15 text-amber-300 border-amber-400/30',
+    title: 'Callback: +91 98204 •••12 (Courier / Client)',
+    owner: 'Ops Desk',
+    stage: 2
+  }
 ];
 
-const stageNames = ['Incoming Brief', 'In Production', 'Delivered ✓'];
+const rowStages = [
+  { label: 'Needs Owner', pill: 'bg-amber-500/20 text-amber-300 border-amber-400/30' },
+  { label: 'In Progress', pill: 'bg-sky-500/20 text-sky-300 border-sky-400/30' },
+  { label: 'Resolved ✓', pill: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30' }
+];
 
 export default function FeaturedGalleryV31({ activeTrack, onSelectTrack }) {
   // Showcase 01: AI Shoots & Before/After
@@ -32,9 +67,9 @@ export default function FeaturedGalleryV31({ activeTrack, onSelectTrack }) {
   const sliderRef = useRef(null);
   const [dragging, setDragging] = useState(false);
 
-  // Showcase 02: Visual Ops Chaos <-> Organized Cockpit
-  const [opsView, setOpsView] = useState('system'); // 'chaos' | 'system'
-  const [boardItems, setBoardItems] = useState(initialBoardItems);
+  // Showcase 02: 4-App Chaos <-> One Calm Unified Workspace
+  const [opsView, setOpsView] = useState('chaos'); // 'chaos' | 'system'
+  const [unifiedItems, setUnifiedItems] = useState(initialUnifiedItems);
 
   // Showcase 03: Live Interactive Bag Test on Side-by-Side Right Frame
   const [bagCount, setBagCount] = useState(1);
@@ -54,9 +89,9 @@ export default function FeaturedGalleryV31({ activeTrack, onSelectTrack }) {
     setSliderPos(Math.round((x / rect.width) * 100));
   };
 
-  const advanceCard = (id) => {
+  const advanceUnifiedRow = (id) => {
     soundEngine.playStamp();
-    setBoardItems((prev) =>
+    setUnifiedItems((prev) =>
       prev.map((item) =>
         item.id === id ? { ...item, stage: (item.stage + 1) % 3 } : item
       )
@@ -229,7 +264,7 @@ export default function FeaturedGalleryV31({ activeTrack, onSelectTrack }) {
           </div>
 
           {/* ==========================================================
-              SHOWCASE 02: VISUAL OPS COCKPIT (CHAOS -> ORDER KANBAN APP)
+              SHOWCASE 02: 4-TOOL MESSY DESK -> ONE CALM WORKSPACE
              ========================================================== */}
           <div id="showcase-ops" ref={workRefs.product} className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             <div className="lg:col-span-4 order-2 lg:order-1 space-y-4">
@@ -237,10 +272,10 @@ export default function FeaturedGalleryV31({ activeTrack, onSelectTrack }) {
                 02 · Custom Operations Software
               </span>
               <h3 className="font-inter text-2xl sm:text-3xl font-semibold tracking-tight">
-                Replace WhatsApp &amp; Excel chaos with one calm workspace.
+                Turn buried chats, sheets, emails &amp; calls into one calm workspace.
               </h3>
               <p className="text-sm text-black/65 leading-relaxed">
-                Toggle between Monday-morning mess and a real lightweight tracking app tailored to how your team works—or tap any card inside the board to advance its status live.
+                Most teams juggle WhatsApp voice notes, broken Excel files, long Gmail CC threads, and missed phone calls. Flip the switch to unify all four channels—then tap any row to update it live.
               </p>
               <div className="pt-2 flex flex-wrap gap-2">
                 <button
@@ -251,11 +286,11 @@ export default function FeaturedGalleryV31({ activeTrack, onSelectTrack }) {
                   }}
                   className={`px-4 py-2 rounded-full font-mono text-xs transition-all cursor-pointer ${
                     opsView === 'chaos'
-                      ? 'bg-[#FF5D3A] text-white font-semibold'
+                      ? 'bg-[#FF5D3A] text-white font-semibold shadow-sm'
                       : 'bg-[#F5F5F5] text-black/70 hover:bg-black/10'
                   }`}
                 >
-                  Before: Messy Chats
+                  1. 4-App Mess
                 </button>
                 <button
                   type="button"
@@ -265,63 +300,192 @@ export default function FeaturedGalleryV31({ activeTrack, onSelectTrack }) {
                   }}
                   className={`px-4 py-2 rounded-full font-mono text-xs transition-all cursor-pointer flex items-center gap-1.5 ${
                     opsView === 'system'
-                      ? 'bg-black text-white font-semibold'
+                      ? 'bg-[#111111] text-white font-semibold shadow-sm'
                       : 'bg-[#F5F5F5] text-black/70 hover:bg-black/10'
                   }`}
                 >
                   <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>After: Custom Ops App</span>
+                  <span>2. One Calm System</span>
                 </button>
               </div>
             </div>
 
-            {/* Live Simulated macOS Ops Cockpit Frame */}
-            <div className="lg:col-span-8 order-1 lg:order-2 rounded-[28px] overflow-hidden bg-[#101114] text-white border border-black/15 shadow-2xl">
-              {/* macOS Window Header */}
-              <div className="flex items-center justify-between px-5 py-3.5 bg-[#18191E] border-b border-white/10">
-                <div className="flex items-center gap-1.5">
-                  <span className="w-3 h-3 rounded-full bg-[#FF5F57]"></span>
-                  <span className="w-3 h-3 rounded-full bg-[#FEBC2E]"></span>
-                  <span className="w-3 h-3 rounded-full bg-[#28C840]"></span>
+            {/* Interactive Desk Pile <-> Unified V3.1 Paper/Ink Workspace */}
+            <div
+              className={`lg:col-span-8 order-1 lg:order-2 rounded-[28px] overflow-hidden border transition-all duration-500 ${
+                opsView === 'chaos'
+                  ? 'bg-[#F5F5F5] text-[#111111] border-black/10'
+                  : 'bg-[#111114] text-white border-black shadow-2xl'
+              }`}
+            >
+              {/* Clean Editorial Workspace Status Bar */}
+              <div
+                className={`flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 border-b transition-colors ${
+                  opsView === 'chaos'
+                    ? 'bg-[#ECEAE4] border-black/10'
+                    : 'bg-[#181A20] border-white/10'
+                }`}
+              >
+                <div className="flex items-center gap-2 font-mono text-[11px]">
+                  <span
+                    className={`w-2 h-2 rounded-full ${
+                      opsView === 'chaos' ? 'bg-red-500 animate-pulse' : 'bg-emerald-400'
+                    }`}
+                  />
+                  <span className={opsView === 'chaos' ? 'text-black/75 font-semibold' : 'text-white/85 font-semibold'}>
+                    {opsView === 'chaos'
+                      ? '4 Disconnected Tools · 19 Untracked Fires'
+                      : 'Unified Studio Ops · All 4 Channels Synced'}
+                  </span>
                 </div>
-                <span className="font-mono text-[11px] text-white/60">
-                  {opsView === 'chaos' ? '⚠ Unorganized WhatsApp & Sheets' : 'Studio Ops OS · Live Pipeline'}
-                </span>
-                <span className={`font-mono text-[10px] px-2.5 py-0.5 rounded-full ${
-                  opsView === 'chaos' ? 'bg-red-500/20 text-red-300' : 'bg-emerald-500/20 text-emerald-300'
-                }`}>
-                  {opsView === 'chaos' ? '14 Unread' : '0 Lost Leads'}
-                </span>
+
+                {/* Compact Inline Toggle */}
+                <div
+                  className={`inline-flex rounded-full p-0.5 font-mono text-[10px] ${
+                    opsView === 'chaos' ? 'bg-black/10' : 'bg-white/10'
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playClick();
+                      setOpsView('chaos');
+                    }}
+                    className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
+                      opsView === 'chaos' ? 'bg-[#FF5D3A] text-white font-bold' : 'text-white/60 hover:text-white'
+                    }`}
+                  >
+                    Mess (4)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playCoin();
+                      setOpsView('system');
+                    }}
+                    className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
+                      opsView === 'system' ? 'bg-emerald-400 text-black font-bold' : 'text-black/60 hover:text-black'
+                    }`}
+                  >
+                    Calm (1)
+                  </button>
+                </div>
               </div>
 
-              <div className="p-5 sm:p-7 min-h-[300px] flex flex-col justify-between">
+              <div className="p-4 sm:p-6 min-h-[340px] flex flex-col justify-between">
                 {opsView === 'chaos' ? (
-                  /* Scattered Visual Chaos Collage */
-                  <div className="relative py-4 grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
-                    <div className="p-4 rounded-xl bg-amber-300 text-black -rotate-2 shadow-lg space-y-1.5">
-                      <div className="flex items-center gap-1.5 font-mono text-[10px] font-bold">
-                        <MessageSquareWarning className="w-3.5 h-3.5 text-red-600" />
-                        <span>WHATSAPP VOICE NOTE · 11:42 PM</span>
+                  /* Tactile Overlapping 4-Tool Desk Chaos Collage */
+                  <div
+                    className="space-y-5"
+                    style={{
+                      backgroundImage: 'radial-gradient(rgba(17,17,17,0.08) 1px, transparent 1px)',
+                      backgroundSize: '18px 18px'
+                    }}
+                  >
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4 pt-2 pb-1">
+                      
+                      {/* 1. Mini WhatsApp */}
+                      <div className="relative bg-white rounded-2xl border border-black/15 shadow-md -rotate-1 hover:rotate-0 hover:z-20 transition-transform overflow-visible">
+                        <span className="absolute -top-2.5 right-3 px-2 py-0.5 rounded-full bg-red-600 text-white font-mono text-[9px] font-bold shadow">
+                          14 UNREAD
+                        </span>
+                        <div className="bg-[#075E54] text-white px-3 py-2 rounded-t-2xl flex items-center justify-between font-mono text-[10px]">
+                          <span className="flex items-center gap-1.5 font-semibold">
+                            <MessageCircle className="w-3.5 h-3.5 text-[#25D366]" /> WhatsApp · Bridal Group
+                          </span>
+                          <span className="opacity-75">11:42 PM</span>
+                        </div>
+                        <div className="p-3 bg-[#EFEAE2] rounded-b-2xl space-y-2">
+                          <div className="bg-[#DCF8C6] text-[#111111] p-2.5 rounded-xl rounded-tl-none shadow-sm space-y-1.5">
+                            <div className="flex items-center gap-2">
+                              <span className="w-5 h-5 rounded-full bg-[#128C7E] text-white flex items-center justify-center shrink-0">
+                                <Mic className="w-3 h-3" />
+                              </span>
+                              <div className="flex items-center gap-0.5 flex-1">
+                                {[3, 5, 2, 6, 4, 3, 6, 5, 2, 4, 3, 5].map((h, i) => (
+                                  <span
+                                    key={i}
+                                    className="w-1 rounded-full bg-[#075E54]/55"
+                                    style={{ height: `${h * 2.5}px` }}
+                                  />
+                                ))}
+                              </div>
+                              <span className="font-mono text-[9px] text-black/60">0:48</span>
+                            </div>
+                            <p className="text-[11px] leading-snug font-medium">
+                              “24 Surat exhibition buyers asked for catalog!! Did anyone send pricing?”
+                            </p>
+                          </div>
+                        </div>
                       </div>
-                      <p className="text-xs font-medium">“Did someone follow up with those 24 stall enquiries from Sunday’s exhibition??”</p>
+
+                      {/* 2. Mini Excel */}
+                      <div className="relative bg-white rounded-2xl border border-red-400/50 shadow-md rotate-2 hover:rotate-0 hover:z-20 transition-transform sm:translate-y-2">
+                        <span className="absolute -top-2.5 right-3 px-2 py-0.5 rounded-full bg-amber-300 text-black font-mono text-[9px] font-bold border border-black/15 shadow">
+                          Which version?!
+                        </span>
+                        <div className="bg-[#1D6F42] text-white px-3 py-2 rounded-t-2xl flex items-center justify-between font-mono text-[10px]">
+                          <span className="flex items-center gap-1.5 font-semibold truncate">
+                            <FileSpreadsheet className="w-3.5 h-3.5" /> Orders_FINAL_v4_NEW.xlsx
+                          </span>
+                          <span className="text-red-200 font-bold">#REF!</span>
+                        </div>
+                        <div className="p-2.5 font-mono text-[10px]">
+                          <div className="grid grid-cols-3 border border-black/15 rounded-lg overflow-hidden text-center">
+                            <span className="bg-black/5 p-1.5 font-bold border-b border-r border-black/10">SKU</span>
+                            <span className="bg-black/5 p-1.5 font-bold border-b border-r border-black/10">Owner</span>
+                            <span className="bg-black/5 p-1.5 font-bold border-b border-black/10">Total</span>
+                            <span className="p-1.5 border-b border-r border-black/10 text-black/80">SKU-04</span>
+                            <span className="p-1.5 border-b border-r border-black/10 bg-amber-100 text-amber-800 font-semibold">???</span>
+                            <span className="p-1.5 border-b border-black/10 bg-red-100 text-red-700 font-bold">#REF!</span>
+                            <span className="p-1.5 border-r border-black/10 text-black/50">SKU-09</span>
+                            <span className="p-1.5 border-r border-black/10 text-black/50">Dupe</span>
+                            <span className="p-1.5 text-red-600">Unsaved</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* 3. Mini Gmail */}
+                      <div className="relative bg-white rounded-2xl border border-black/15 border-t-[3px] border-t-[#EA4335] shadow-md rotate-1 hover:rotate-0 hover:z-20 transition-transform p-3 space-y-1.5">
+                        <div className="flex items-center justify-between font-mono text-[10px]">
+                          <span className="flex items-center gap-1.5 font-bold text-[#EA4335]">
+                            <Mail className="w-3.5 h-3.5" /> Gmail · 9 CC replies
+                          </span>
+                          <span className="px-1.5 py-0.5 rounded bg-red-100 text-red-700 font-bold text-[9px]">
+                            2d stale
+                          </span>
+                        </div>
+                        <p className="text-xs font-semibold text-black leading-tight">
+                          Fwd: Re: Urgent vendor invoice &amp; fabric sample approval
+                        </p>
+                        <p className="text-[11px] text-black/60 leading-snug">
+                          “Thought you approved this on Tuesday—production is paused without sign-off.”
+                        </p>
+                      </div>
+
+                      {/* 4. Mini Phone Missed Calls */}
+                      <div className="relative bg-[#18191F] text-white rounded-2xl border border-red-500/40 shadow-lg -rotate-2 hover:rotate-0 hover:z-20 transition-transform p-3.5 space-y-2 sm:translate-y-1">
+                        <div className="flex items-center justify-between font-mono text-[10px]">
+                          <span className="flex items-center gap-1.5 text-red-400 font-bold">
+                            <PhoneMissed className="w-3.5 h-3.5" /> 3 MISSED CALLS
+                          </span>
+                          <span className="text-white/45">6:14 PM</span>
+                        </div>
+                        <div>
+                          <p className="font-mono text-xs font-semibold text-white">
+                            +91 98204 •••12
+                          </p>
+                          <p className="text-[11px] text-white/65 mt-0.5">
+                            Unknown caller: Courier pickup or bridal client? Zero callback log.
+                          </p>
+                        </div>
+                      </div>
                     </div>
 
-                    <div className="p-4 rounded-xl bg-white/10 border border-red-400/40 rotate-2 shadow-lg space-y-2">
-                      <div className="flex items-center justify-between font-mono text-[10px] text-red-300">
-                        <span className="flex items-center gap-1"><FileSpreadsheet className="w-3.5 h-3.5" /> orders_FINAL_v4.xlsx</span>
-                        <span>#REF!</span>
-                      </div>
-                      <div className="grid grid-cols-3 gap-1 font-mono text-[10px] text-white/60">
-                        <span className="bg-white/5 p-1 rounded">Sku_04</span>
-                        <span className="bg-red-500/20 p-1 rounded text-red-300">Missing?</span>
-                        <span className="bg-white/5 p-1 rounded">Delayed</span>
-                      </div>
-                    </div>
-
-                    <div className="sm:col-span-2 p-3.5 rounded-xl bg-red-500/15 border border-red-400/30 flex items-center justify-between">
-                      <span className="flex items-center gap-2 font-mono text-xs text-red-200">
-                        <ClockAlert className="w-4 h-4 text-red-400" />
-                        <span>No single owner sees what is pending, in-progress, or shipped.</span>
+                    {/* Chaos Footer Call-to-Action */}
+                    <div className="p-3.5 rounded-2xl bg-[#FAF8F4] border border-black/15 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <span className="font-mono text-[11px] text-black/75">
+                        Nobody sees the full picture across 4 separate apps.
                       </span>
                       <button
                         type="button"
@@ -329,63 +493,76 @@ export default function FeaturedGalleryV31({ activeTrack, onSelectTrack }) {
                           soundEngine.playCoin();
                           setOpsView('system');
                         }}
-                        className="px-3 py-1.5 rounded-full bg-white text-black font-mono text-[11px] font-bold shrink-0 cursor-pointer"
+                        className="px-4 py-2 rounded-full bg-[#111111] hover:bg-emerald-400 hover:text-black text-white font-mono text-[11px] font-bold flex items-center justify-center gap-1.5 shrink-0 cursor-pointer transition-colors"
                       >
-                        Organize →
+                        <Sparkles className="w-3.5 h-3.5" />
+                        <span>Unify 4 Apps into 1 System →</span>
                       </button>
                     </div>
                   </div>
                 ) : (
-                  /* Clean 3-Column Live Kanban Board */
+                  /* Unified Calm Single-Screen Ops Workspace (Those Exact 4 Items Synced) */
                   <div className="space-y-4">
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                      {stageNames.map((colName, stageIdx) => {
-                        const colItems = boardItems.filter((item) => item.stage === stageIdx);
+                    <div className="grid grid-cols-12 px-3 pb-2 border-b border-white/10 font-mono text-[10px] uppercase tracking-wider text-white/45">
+                      <span className="col-span-3 sm:col-span-2">Source</span>
+                      <span className="col-span-5 sm:col-span-7">Task &amp; Owner</span>
+                      <span className="col-span-4 sm:col-span-3 text-right">Live Stage</span>
+                    </div>
+
+                    <div className="space-y-2.5">
+                      {unifiedItems.map((item) => {
+                        const stageInfo = rowStages[item.stage];
                         return (
-                          <div key={colName} className="space-y-2.5 min-h-[130px] p-3 rounded-xl bg-white/[0.04] border border-white/[0.06]">
-                            <div className="flex items-center justify-between pb-2 border-b border-white/10 font-mono text-[10px] text-white/65 uppercase tracking-wider">
-                              <span>{colName}</span>
-                              <span className="px-1.5 py-0.5 rounded bg-white/10 text-white">{colItems.length}</span>
-                            </div>
-                            {colItems.map((item) => (
-                              <button
-                                key={item.id}
-                                type="button"
-                                onClick={() => advanceCard(item.id)}
-                                className="w-full text-left p-3 rounded-xl bg-[#1A1C23] hover:bg-[#232630] border border-white/10 transition-all cursor-pointer group"
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => advanceUnifiedRow(item.id)}
+                            className="w-full text-left grid grid-cols-12 items-center gap-2 p-3 rounded-2xl bg-[#1A1C23] hover:bg-[#232630] border border-white/10 transition-all cursor-pointer group"
+                          >
+                            <div className="col-span-3 sm:col-span-2">
+                              <span
+                                className={`inline-block px-2 py-0.5 rounded-md border font-mono text-[10px] font-semibold ${item.channelBg}`}
                               >
-                                <div className="flex items-center justify-between gap-2 mb-1.5">
-                                  <span
-                                    className="w-2 h-2 rounded-full shrink-0"
-                                    style={{ backgroundColor: item.accent }}
-                                  />
-                                  <span className="font-mono text-[9px] text-white/45 group-hover:text-emerald-300">
-                                    Tap to move →
-                                  </span>
-                                </div>
-                                <p className="text-xs font-medium text-white leading-snug mb-1">
-                                  {item.label}
-                                </p>
-                                <span className="font-mono text-[10px] text-white/55">
-                                  {item.meta}
-                                </span>
-                              </button>
-                            ))}
-                            {colItems.length === 0 && (
-                              <p className="py-5 text-center font-mono text-[10px] text-white/30">
-                                Stage clear
+                                {item.channel}
+                              </span>
+                            </div>
+
+                            <div className="col-span-5 sm:col-span-7 min-w-0">
+                              <p className="text-xs sm:text-sm font-medium text-white truncate">
+                                {item.title}
                               </p>
-                            )}
-                          </div>
+                              <span className="font-mono text-[10px] text-white/50 block">
+                                Owner: {item.owner}
+                              </span>
+                            </div>
+
+                            <div className="col-span-4 sm:col-span-3 flex justify-end">
+                              <span
+                                className={`px-2.5 py-1 rounded-full border font-mono text-[10px] font-semibold whitespace-nowrap group-hover:scale-105 transition-transform ${stageInfo.pill}`}
+                              >
+                                {stageInfo.label}
+                              </span>
+                            </div>
+                          </button>
                         );
                       })}
                     </div>
 
-                    <div className="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 font-mono text-[11px] text-white/60">
+                    <div className="pt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 font-mono text-[11px] text-white/60">
                       <span className="flex items-center gap-1.5 text-emerald-400">
-                        <CheckCircle2 className="w-3.5 h-3.5" /> Tap any card to move it across stages live
+                        <CheckCircle2 className="w-3.5 h-3.5" /> Tap any row to update stage live
                       </span>
-                      <span>Zero spreadsheets · Built around your workflow</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          soundEngine.playClick();
+                          setOpsView('chaos');
+                        }}
+                        className="inline-flex items-center gap-1 text-white/65 hover:text-white cursor-pointer"
+                      >
+                        <RotateCcw className="w-3 h-3" />
+                        <span>Replay 4-App Mess</span>
+                      </button>
                     </div>
                   </div>
                 )}
