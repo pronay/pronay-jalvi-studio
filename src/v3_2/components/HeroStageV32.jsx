@@ -367,18 +367,18 @@ function SwirlMorphAvatarStage({ personaIdx, liteMode, onCycleNext }) {
     const marketerHand = new THREE.Group();
     const megaphoneGroup = new THREE.Group();
     const hornCone = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.17, 0.055, 0.36, 24),
+      new THREE.CylinderGeometry(0.17, 0.05, 0.36, 24),
       new THREE.MeshStandardMaterial({ color: 0xf43f5e, roughness: 0.32, metalness: 0.25 })
     );
+    hornCone.rotation.z = -Math.PI / 2;
     const hornRim = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.022, 12, 24), chromeMat);
-    hornRim.rotation.x = Math.PI / 2;
-    hornRim.position.y = 0.18;
-    const hornHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.16, 12), goldMat);
-    hornHandle.position.set(0, -0.05, -0.1);
-    hornHandle.rotation.x = 0.45;
+    hornRim.rotation.y = Math.PI / 2;
+    hornRim.position.x = 0.18;
+    const hornHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.16, 12), goldMat);
+    hornHandle.position.set(-0.04, -0.13, 0);
     megaphoneGroup.add(hornCone, hornRim, hornHandle);
-    megaphoneGroup.position.set(0.2, -0.24, 0.48);
-    megaphoneGroup.rotation.set(Math.PI * 0.42, 0, -0.25);
+    megaphoneGroup.position.set(0.24, -0.18, 0.48);
+    megaphoneGroup.rotation.set(0.16, -0.45, 0.26);
 
     const growthBarMat = new THREE.MeshStandardMaterial({
       color: 0xfbbf24,
