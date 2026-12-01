@@ -34,7 +34,8 @@ function createCurvedCardGeometry(width, height, radius = 4.6) {
     pos.setX(i, Math.sin(theta) * radius);
     pos.setZ(i, (Math.cos(theta) - 1) * radius);
   }
-  pos.computeVertexNormals();
+  pos.needsUpdate = true;
+  geo.computeVertexNormals();
   return geo;
 }
 
@@ -552,7 +553,14 @@ export default function CurvedCreativeGalleryV32({ liteMode, onNavigateSection }
     const cardW = 1.95;
     const cardH = 2.52;
     const spacingRad = 0.56;
-    const cardGeo = createCurvedCardGeometry(cardW, cardH, radius);
+    let cardGeo;
+    try {
+      cardGeo = createCurvedCardGeometry(cardW, cardH, radius);
+    } catch {
+      renderer.dispose();
+      setWebglFailed(true);
+      return;
+    }
 
     const textures = [];
     const meshes = CASES.map((item, idx) => {
@@ -631,10 +639,10 @@ export default function CurvedCreativeGalleryV32({ liteMode, onNavigateSection }
     resizeObserver.observe(container);
 
     let animId;
-    const clock = new THREE.Clock();
+    const startMs = performance.now();
     const animate = () => {
       animId = requestAnimationFrame(animate);
-      const t = clock.getElapsedTime();
+      const t = (performance.now() - startMs) / 1000;
 
       currentFloatRef.current += (targetFloatRef.current - currentFloatRef.current) * 0.1;
       const centerFloat = currentFloatRef.current;
