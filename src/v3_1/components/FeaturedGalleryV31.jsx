@@ -266,18 +266,20 @@ export default function FeaturedGalleryV31({ activeTrack, onSelectTrack }) {
           {/* ==========================================================
               SHOWCASE 02: 4-TOOL MESSY DESK -> ONE CALM WORKSPACE
              ========================================================== */}
-          <div id="showcase-ops" ref={workRefs.product} className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            <div className="lg:col-span-4 order-2 lg:order-1 space-y-4">
-              <span className="font-mono text-xs text-black/45 block">
-                02 · Custom Operations Software
-              </span>
-              <h3 className="font-inter text-2xl sm:text-3xl font-semibold tracking-tight">
-                Turn buried chats, sheets, emails &amp; calls into one calm workspace.
-              </h3>
-              <p className="text-sm text-black/65 leading-relaxed">
-                Most teams juggle WhatsApp voice notes, broken Excel files, long Gmail CC threads, and missed phone calls. Flip the switch to unify all four channels—then tap any row to update it live.
-              </p>
-              <div className="pt-2 flex flex-wrap gap-2">
+          <div id="showcase-ops" ref={workRefs.product} className="space-y-8">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+              <div className="max-w-2xl space-y-3">
+                <span className="font-mono text-xs text-black/45 block">
+                  02 · Custom Operations Software
+                </span>
+                <h3 className="font-inter text-2xl sm:text-4xl font-semibold tracking-tight leading-tight">
+                  Turn buried chats, sheets, emails &amp; calls into one calm workspace.
+                </h3>
+                <p className="text-sm text-black/65 leading-relaxed">
+                  Most teams juggle WhatsApp voice notes, broken Excel files, long Gmail CC threads, and missed phone calls. Flip the switch to unify all four channels—then tap any row to update it live.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={() => {
@@ -312,7 +314,7 @@ export default function FeaturedGalleryV31({ activeTrack, onSelectTrack }) {
 
             {/* Interactive Desk Pile <-> Unified V3.1 Paper/Ink Workspace */}
             <div
-              className={`lg:col-span-8 order-1 lg:order-2 rounded-[28px] overflow-hidden border transition-all duration-500 ${
+              className={`rounded-[28px] overflow-hidden border transition-all duration-500 ${
                 opsView === 'chaos'
                   ? 'bg-[#F5F5F5] text-[#111111] border-black/10'
                   : 'bg-[#111114] text-white border-black shadow-2xl'
