@@ -86,12 +86,17 @@ function drawCoverImageToCanvas(ctx, img, w, h) {
   ctx.strokeRect(2, 2, w - 4, h - 4);
 }
 
-function FullCaseExperienceOverlay({ initialIdx, onClose, onBookShoot }) {
+function FullCaseExperienceOverlay({ initialIdx, onClose, onBookShoot, onMediaAudioChange }) {
   const [caseIdx, setCaseIdx] = useState(initialIdx);
   const [sliderPos, setSliderPos] = useState(50);
   const [dragging, setDragging] = useState(false);
   const [videoMuted, setVideoMuted] = useState(true);
   const [scrollProg, setScrollProg] = useState(0);
+
+  useEffect(() => {
+    onMediaAudioChange?.(!videoMuted);
+    return () => onMediaAudioChange?.(false);
+  }, [videoMuted, onMediaAudioChange]);
 
   const scrollContainerRef = useRef(null);
   const sliderRef = useRef(null);
@@ -233,6 +238,12 @@ function FullCaseExperienceOverlay({ initialIdx, onClose, onBookShoot }) {
                 muted={videoMuted}
                 controls
                 playsInline
+                onVolumeChange={(e) => {
+                  const isMutedNow = e.currentTarget.muted || e.currentTarget.volume === 0;
+                  if (isMutedNow !== videoMuted) {
+                    setVideoMuted(isMutedNow);
+                  }
+                }}
                 className="w-full h-auto block"
               />
               <button
@@ -466,7 +477,8 @@ export default function CurvedCreativeGalleryV33({
   liteMode,
   onNavigateSection,
   activeTrack = 'brand',
-  onSelectTrack
+  onSelectTrack,
+  onMediaAudioChange
 }) {
   const mountRef = useRef(null);
   const targetFloatRef = useRef(0);
@@ -905,6 +917,7 @@ export default function CurvedCreativeGalleryV33({
           initialIdx={openCaseIdx}
           onClose={() => setOpenCaseIdx(null)}
           onBookShoot={handleBookFromCase}
+          onMediaAudioChange={onMediaAudioChange}
         />
       )}
     </>

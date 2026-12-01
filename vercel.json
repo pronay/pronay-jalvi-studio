@@ -12,6 +12,9 @@
     { "source": "/v3-2", "destination": "/index.html" },
     { "source": "/v3.3", "destination": "/index.html" },
     { "source": "/v3.3/(.*)", "destination": "/index.html" },
-    { "source": "/v3-3", "destination": "/index.html" }
+    { "source": "/v3-3", "destination": "/index.html" },
+    { "source": "/v3.4", "destination": "/index.html" },
+    { "source": "/v3.4/(.*)", "destination": "/index.html" },
+    { "source": "/v3-4", "destination": "/index.html" }
   ]
 }
