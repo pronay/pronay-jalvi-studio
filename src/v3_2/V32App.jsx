@@ -7,6 +7,7 @@ import FeaturedGalleryV31 from '../v3_1/components/FeaturedGalleryV31';
 import DitherChessTrackRecordV31 from '../v3_1/components/DitherChessTrackRecordV31';
 import ServicesPhysicsSectionV32 from './components/ServicesPhysicsSectionV32';
 import ProjectDispatchFooterV31 from '../v3_1/components/ProjectDispatchFooterV31';
+import StudioStackGameV32 from './components/StudioStackGameV32';
 import PageNavigatorV31 from '../v3_1/components/PageNavigatorV31';
 import { soundEngine } from '../v2/utils/soundEngine';
 
@@ -236,13 +237,15 @@ export default function V32App() {
         onNavigateSection={navigateToSection}
       />
 
-      {/* Studio Brief Pass + Closing FAQ & Dialer */}
+      {/* Brief Form + Studio Stack Mini-Game & Closing FAQ / Dialer */}
       <ProjectDispatchFooterV31
         liteMode={liteMode}
         onToggleLiteMode={() => setLiteMode((m) => !m)}
         liveTime={liveTime}
         versionText="Version 3.2"
         isV32={true}
+        projectSubtitle="Send your project brief on WhatsApp or Email—or play a quick round of Studio Stack on the right."
+        customRightPanel={<StudioStackGameV32 liteMode={liteMode} />}
       />
 
       <div className="h-20 sm:h-16 bg-[#070709]" aria-hidden="true" />

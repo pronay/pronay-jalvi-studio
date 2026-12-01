@@ -125,7 +125,9 @@ export default function ProjectDispatchFooterV31({
   onToggleLiteMode,
   liveTime,
   versionText = 'Version 3.1',
-  isV32 = false
+  isV32 = false,
+  customRightPanel = null,
+  projectSubtitle = 'Tell me what you’re navigating—and watch your live Studio Brief Pass stamp on the right.'
 }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -195,7 +197,7 @@ ${notes || 'Looking forward to discussing this project with you!'}`;
                   Start a project
                 </h2>
                 <p className="text-sm text-black/55">
-                  Tell me what you’re navigating—and watch your live Studio Brief Pass stamp on the right.
+                  {projectSubtitle}
                 </p>
               </div>
 
@@ -313,16 +315,18 @@ ${notes || 'Looking forward to discussing this project with you!'}`;
               </form>
             </div>
 
-            {/* Right 6 Cols: Sleek Live Architectural Studio Brief Pass */}
+            {/* Right 6 Cols: Custom Panel (e.g. V3.2 Studio Stack Game) or Live Studio Brief Pass */}
             <div className="lg:col-span-6">
-              <LiveStudioDispatchPass
-                name={name}
-                company={company}
-                selectedScopes={selectedScopes}
-                budget={budget}
-                dispatched={dispatched}
-                liteMode={liteMode}
-              />
+              {customRightPanel || (
+                <LiveStudioDispatchPass
+                  name={name}
+                  company={company}
+                  selectedScopes={selectedScopes}
+                  budget={budget}
+                  dispatched={dispatched}
+                  liteMode={liteMode}
+                />
+              )}
             </div>
 
           </div>
