@@ -18,7 +18,7 @@ import { soundEngine } from '../../v2/utils/soundEngine';
 const initialUnifiedItems = [
   {
     id: 'u1',
-    channel: 'Chat Lead',
+    channel: 'Chat',
     channelBg: 'bg-emerald-50 text-emerald-700 border-emerald-200',
     title: '24 Exhibition Stall Leads · Send Catalog',
     owner: 'Riya · Sales',
@@ -26,7 +26,7 @@ const initialUnifiedItems = [
   },
   {
     id: 'u2',
-    channel: 'Orders Sheet',
+    channel: 'Sheets',
     channelBg: 'bg-teal-50 text-teal-700 border-teal-200',
     title: 'Bridal Order SKU-04 Dispatch Sheet',
     owner: 'Karan · Fulfillment',
@@ -34,7 +34,7 @@ const initialUnifiedItems = [
   },
   {
     id: 'u3',
-    channel: 'Email CC',
+    channel: 'Email',
     channelBg: 'bg-rose-50 text-rose-700 border-rose-200',
     title: 'Vendor Invoice & Fabric Sample Sign-off',
     owner: 'Pronay · Studio',
@@ -42,7 +42,7 @@ const initialUnifiedItems = [
   },
   {
     id: 'u4',
-    channel: 'Callback Log',
+    channel: 'Calls',
     channelBg: 'bg-amber-50 text-amber-800 border-amber-200',
     title: 'Return Call: +91 98204 •••12 (Courier / Client)',
     owner: 'Ops Desk',
@@ -479,10 +479,10 @@ export default function WorkShowcaseV33({ liteMode = false }) {
                     opacity: 'var(--uo)',
                     pointerEvents: isUnified ? 'auto' : 'none'
                   }}
-                  className="absolute inset-0 z-20 p-3.5 sm:p-6 bg-white flex flex-col justify-between"
+                  className="absolute inset-0 z-20 p-3.5 sm:p-6 bg-white flex flex-col justify-start space-y-3 sm:space-y-4 overflow-y-auto"
                 >
-                  <div className="space-y-3">
-                    <div className="grid grid-cols-12 px-3 pb-2 border-b border-black/10 font-mono text-[10px] uppercase tracking-wider text-black/45">
+                  <div className="space-y-2.5 sm:space-y-3">
+                    <div className="grid grid-cols-12 px-2.5 sm:px-3 pb-2 border-b border-black/10 font-mono text-[10px] uppercase tracking-wider text-black/45">
                       <span className="col-span-3 sm:col-span-2">Source</span>
                       <span className="col-span-5 sm:col-span-7">Task &amp; Owner</span>
                       <span className="col-span-4 sm:col-span-3 text-right">Live Stage</span>
@@ -504,7 +504,7 @@ export default function WorkShowcaseV33({ liteMode = false }) {
                           >
                             <div className="col-span-3 sm:col-span-2">
                               <span
-                                className={`inline-block px-2 py-0.5 rounded-md border font-mono text-[10px] font-semibold ${item.channelBg}`}
+                                className={`inline-block px-2 py-0.5 rounded-md border font-mono text-[10px] font-semibold whitespace-nowrap ${item.channelBg}`}
                               >
                                 {item.channel}
                               </span>

@@ -8,7 +8,7 @@ import DitherChessTrackRecordV33 from './components/DitherChessTrackRecordV33';
 import ServicesPhysicsSectionV33 from './components/ServicesPhysicsSectionV33';
 import ProjectDispatchFooterV33 from './components/ProjectDispatchFooterV33';
 import StudioStackGameV32 from '../v3_2/components/StudioStackGameV32';
-import PageNavigatorV31 from '../v3_1/components/PageNavigatorV31';
+import PageNavigatorV33 from './components/PageNavigatorV33';
 import { soundEngine } from '../v2/utils/soundEngine';
 
 const V33_CHAPTERS = [
@@ -232,7 +232,7 @@ export default function V33App() {
 
       <div className="h-20 sm:h-16 bg-[#070709]" aria-hidden="true" />
 
-      <PageNavigatorV31
+      <PageNavigatorV33
         onNavigateSection={navigateToSection}
         chapters={V33_CHAPTERS}
       />
