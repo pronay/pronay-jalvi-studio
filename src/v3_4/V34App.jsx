@@ -4,6 +4,7 @@ import HeroStageV34 from './components/HeroStageV34';
 import EditorialManifestoV33 from '../v3_3/components/EditorialManifestoV33';
 import CurvedCreativeGalleryV34 from './components/CurvedCreativeGalleryV34';
 import WorkShowcaseV34 from './components/WorkShowcaseV34';
+import PacChompDividerV34 from './components/PacChompDividerV34';
 import DitherChessTrackRecordV34 from './components/DitherChessTrackRecordV34';
 import ServicesPhysicsSectionV34 from './components/ServicesPhysicsSectionV34';
 import ProjectDispatchFooterV34 from './components/ProjectDispatchFooterV34';
@@ -262,6 +263,8 @@ export default function V34App() {
       />
 
       <WorkShowcaseV34 />
+
+      <PacChompDividerV34 liteMode={liteMode} />
 
       <DitherChessTrackRecordV34 liteMode={liteMode} />
 

@@ -117,7 +117,7 @@ export default function WorkShowcaseV34() {
   const isUnified = opsView === 'system';
 
   return (
-    <section className="overflow-x-hidden bg-white text-[#111111] pt-10 sm:pt-14 pb-0 sm:pb-32">
+    <section className="overflow-x-hidden bg-white text-[#111111] pt-10 sm:pt-14 pb-0">
       <div className="max-w-6xl mx-auto px-5 sm:px-10 space-y-24 sm:space-y-32">
 
         {/* ==========================================================
@@ -576,8 +576,8 @@ export default function WorkShowcaseV34() {
               </div>
             </div>
 
-            {/* RIGHT: CONVERSION ARCHITECTURE — Edge-to-edge full bleed dark band continuing cleanly into Chessboard on mobile */}
-            <div className="-mx-5 sm:mx-0 rounded-none sm:rounded-[26px] bg-gradient-to-b from-[#111114] via-[#111114] to-[#0C0C0E] sm:bg-none sm:bg-[#111114] text-white border-t border-b-0 sm:border border-black px-4 pt-6 pb-10 sm:p-6 flex flex-col justify-between sm:shadow-2xl">
+            {/* RIGHT: CONVERSION ARCHITECTURE — Edge-to-edge full bleed dark band ending cleanly before the white Pac-Chomp break */}
+            <div className="-mx-5 sm:mx-0 rounded-none sm:rounded-[26px] bg-[#111114] text-white border-y sm:border border-black px-4 py-6 sm:p-6 flex flex-col justify-between sm:shadow-2xl">
               <div>
                 <div className="flex items-center justify-between gap-2 mb-3.5 sm:mb-4">
                   <span className="font-mono text-xs font-semibold text-white">
