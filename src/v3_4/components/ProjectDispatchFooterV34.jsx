@@ -512,26 +512,34 @@ export default function ProjectDispatchFooterV34({
           </div>
 
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 pb-12 border-b border-white/10">
-            <div>
-              <p className="font-inter text-xl sm:text-2xl font-semibold tracking-tight mb-3">
-                Visuals, Web &amp; Systems by{' '}
-                <span className="font-instrument italic font-normal">{v34Profile.name}.</span>
-              </p>
-              <div className="flex flex-wrap items-center gap-5 font-mono text-xs text-white/55">
-                <span>{v34Profile.location} {liveTime}</span>
+            <div className="space-y-4">
+              <div>
+                <p className="font-inter text-2xl sm:text-3xl font-semibold tracking-[-0.025em] text-white/80 leading-snug">
+                  Visuals, Web &amp; Systems
+                </p>
+                <p className="font-instrument italic font-normal text-[40px] sm:text-5xl text-white leading-[1.06] tracking-[-0.01em] whitespace-nowrap mt-0.5">
+                  by {v34Profile.name}.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 font-mono text-xs text-white/60">
+                <span className="inline-flex items-center gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                  <span>{v34Profile.location} {liveTime}</span>
+                </span>
+                <span className="text-white/30">·</span>
                 <span>Direct brief replies within 24h</span>
               </div>
             </div>
 
-            <div className="flex flex-wrap gap-5 font-mono text-xs text-white/60">
-              <a href="#work" className="hover:text-white">Work</a>
-              <a href="#chessboard" className="hover:text-white">Experience</a>
-              <a href="#services" className="hover:text-white">Services</a>
-              <a href="#project" className="hover:text-white">Contact</a>
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-x-8 gap-y-3 font-mono text-sm sm:text-xs text-white/70 pt-1 md:pt-0">
+              <a href="#work" className="hover:text-white transition-colors">Work</a>
+              <a href="#chessboard" className="hover:text-white transition-colors">Experience</a>
+              <a href="#services" className="hover:text-white transition-colors">Services</a>
+              <a href="#project" className="hover:text-white transition-colors">Contact</a>
             </div>
           </div>
 
-          <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-[11px] text-white/45">
+          <div className="pt-6 sm:pt-8 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 font-mono text-[11px] text-white/45">
             <span>© 2027 Pronay Jalvi</span>
             <button
               type="button"
