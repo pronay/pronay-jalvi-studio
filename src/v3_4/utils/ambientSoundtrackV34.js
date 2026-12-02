@@ -140,12 +140,19 @@ class AmbientSoundtrackV34 {
     );
   }
 
-  setDuck(shouldDuck) {
-    this.ducked = Boolean(shouldDuck);
+  setDuck(levelOrBool) {
+    let targetGain = 1.0;
+    if (typeof levelOrBool === 'number') {
+      targetGain = Math.max(0.05, Math.min(1.0, levelOrBool));
+      this.ducked = targetGain < 0.99;
+    } else {
+      this.ducked = Boolean(levelOrBool);
+      targetGain = this.ducked ? 0.16 : 1.0;
+    }
     if (!this.ctx || !this.duckGain) return;
     const now = this.ctx.currentTime;
     this.duckGain.gain.cancelScheduledValues(now);
-    this.duckGain.gain.setTargetAtTime(this.ducked ? 0.16 : 1.0, now, 0.2);
+    this.duckGain.gain.setTargetAtTime(targetGain, now, 0.2);
   }
 
   stop() {

@@ -18,6 +18,7 @@ import {
   v34Faqs
 } from '../data/v34Data';
 import { soundEngine } from '../../v2/utils/soundEngine';
+import StudioGameBoyV34 from './StudioGameBoyV34';
 
 const COOLDOWN_MS = 45000;
 const COOLDOWN_STORAGE_KEY = 'pj_v34_last_submit_at';
@@ -44,7 +45,7 @@ export default function ProjectDispatchFooterV34({
   liteMode,
   onToggleLiteMode,
   liveTime,
-  rightPanel
+  onArcadePlayingChange
 }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -202,18 +203,16 @@ export default function ProjectDispatchFooterV34({
   return (
     <>
       <section id="project" className="bg-white text-[#111111] py-20 sm:py-28 border-t border-black/10">
-        <div className="max-w-6xl mx-auto px-5 sm:px-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-
-            <div className="lg:col-span-6 space-y-7">
-              <div>
-                <h2 className="font-inter text-4xl sm:text-5xl font-semibold tracking-[-0.03em] mb-2">
-                  Start a project
-                </h2>
-                <p className="text-sm text-black/55">
-                  Send your brief straight into the studio queue for a direct 24-hour reply—or play a round of Studio Stack on the right.
-                </p>
-              </div>
+        <div className="max-w-2xl mx-auto px-5 sm:px-10">
+          <div className="space-y-7">
+            <div>
+              <h2 className="font-inter text-4xl sm:text-5xl font-semibold tracking-[-0.03em] mb-2">
+                Start a project
+              </h2>
+              <p className="text-sm text-black/55">
+                Send your brief straight into the studio queue—we review scope and reply directly within 24 hours.
+              </p>
+            </div>
 
               {receipt ? (
                 <div
@@ -444,12 +443,6 @@ export default function ProjectDispatchFooterV34({
                   </div>
                 </form>
               )}
-            </div>
-
-            <div className="lg:col-span-6">
-              {rightPanel}
-            </div>
-
           </div>
         </div>
       </section>
@@ -457,7 +450,7 @@ export default function ProjectDispatchFooterV34({
       <footer className="bg-[#050506] text-white pt-24 pb-12">
         <div className="max-w-6xl mx-auto px-5 sm:px-10">
 
-          <div className="text-center pb-20 mb-20 border-b border-white/10">
+          <div className="text-center pb-14 sm:pb-16 border-b border-white/10">
             <span className="font-mono text-xs text-white/45 block mb-3">
               Got a bottleneck?
             </span>
@@ -472,6 +465,10 @@ export default function ProjectDispatchFooterV34({
                 <span>{v34Profile.availability}</span>
               </span>
             </div>
+          </div>
+
+          <div className="py-10 sm:py-12 mb-12 sm:mb-16">
+            <StudioGameBoyV34 onPlayingChange={onArcadePlayingChange} />
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 pb-20 mb-14 border-b border-white/10">

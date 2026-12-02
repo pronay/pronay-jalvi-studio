@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Play, X, RotateCcw, Smartphone, Sparkles, ArrowUpRight } from 'lucide-react';
+import { RotateCcw, Smartphone, Sparkles, ArrowUpRight } from 'lucide-react';
 import { v34Services, v34OfferingsPile } from '../data/v34Data';
+import { soundEngine } from '../../v2/utils/soundEngine';
 export function ServiceShapeIcon({ shape, color }) {
   if (shape === 'burst') {
     return (
@@ -44,160 +45,6 @@ export function ServiceShapeIcon({ shape, color }) {
     </svg>
   );
 }
-
-export function RallyGameModal({ onClose }) {
-  const canvasRef = useRef(null);
-  const [scores, setScores] = useState({ you: 0, ai: 0 });
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    let animId;
-    const w = 680;
-    const h = 380;
-    const paddleH = 74;
-    const paddleW = 10;
-    let playerY = h / 2 - paddleH / 2;
-    let aiY = h / 2 - paddleH / 2;
-    let ball = { x: w / 2, y: h / 2, vx: 4.8, vy: 3.1, r: 7 };
-    let scoreYou = 0;
-    let scoreAi = 0;
-
-    const movePaddle = (clientY) => {
-      const r = canvas.getBoundingClientRect();
-      const relY = ((clientY - r.top) / r.height) * h;
-      playerY = Math.max(8, Math.min(h - paddleH - 8, relY - paddleH / 2));
-    };
-    const onPointerMove = (e) => movePaddle(e.clientY);
-    const onTouchMove = (e) => {
-      if (e.touches[0]) movePaddle(e.touches[0].clientY);
-    };
-    canvas.addEventListener('pointermove', onPointerMove);
-    canvas.addEventListener('touchmove', onTouchMove, { passive: true });
-
-    const resetBall = (dir = 1) => {
-      ball.x = w / 2;
-      ball.y = h / 2;
-      ball.vx = dir * 4.8;
-      ball.vy = (Math.random() > 0.5 ? 1 : -1) * (2.6 + Math.random() * 1.5);
-    };
-
-    const tick = () => {
-      animId = requestAnimationFrame(tick);
-      ball.x += ball.vx;
-      ball.y += ball.vy;
-      if (ball.y - ball.r < 0 || ball.y + ball.r > h) {
-        ball.vy *= -1;
-        soundEngine.playPongHit(0.8);
-      }
-      const aiCenter = aiY + paddleH / 2;
-      if (aiCenter < ball.y - 10) aiY += 3.9;
-      else if (aiCenter > ball.y + 10) aiY -= 3.9;
-      aiY = Math.max(8, Math.min(h - paddleH - 8, aiY));
-
-      if (
-        ball.x - ball.r <= 24 + paddleW &&
-        ball.x - ball.r >= 20 &&
-        ball.y >= playerY &&
-        ball.y <= playerY + paddleH &&
-        ball.vx < 0
-      ) {
-        ball.vx = Math.min(9.5, Math.abs(ball.vx) * 1.06);
-        ball.vy = ((ball.y - (playerY + paddleH / 2)) / (paddleH / 2)) * 5.2;
-        soundEngine.playPongHit(1.15);
-      }
-      if (
-        ball.x + ball.r >= w - 24 - paddleW &&
-        ball.x + ball.r <= w - 20 &&
-        ball.y >= aiY &&
-        ball.y <= aiY + paddleH &&
-        ball.vx > 0
-      ) {
-        ball.vx = -Math.min(9.5, Math.abs(ball.vx) * 1.06);
-        ball.vy = ((ball.y - (aiY + paddleH / 2)) / (paddleH / 2)) * 5.2;
-        soundEngine.playPongHit(0.95);
-      }
-      if (ball.x < 0) {
-        scoreAi += 1;
-        setScores({ you: scoreYou, ai: scoreAi });
-        soundEngine.playClick();
-        resetBall(1);
-      } else if (ball.x > w) {
-        scoreYou += 1;
-        setScores({ you: scoreYou, ai: scoreAi });
-        soundEngine.playCoin();
-        resetBall(-1);
-      }
-
-      ctx.fillStyle = '#09090B';
-      ctx.fillRect(0, 0, w, h);
-      ctx.strokeStyle = 'rgba(255,255,255,0.18)';
-      ctx.setLineDash([8, 8]);
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(w / 2, 0);
-      ctx.lineTo(w / 2, h);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      ctx.fillStyle = '#0066FF';
-      ctx.beginPath();
-      ctx.roundRect(24, playerY, paddleW, paddleH, 5);
-      ctx.fill();
-
-      ctx.fillStyle = '#FF5D3A';
-      ctx.beginPath();
-      ctx.roundRect(w - 24 - paddleW, aiY, paddleW, paddleH, 5);
-      ctx.fill();
-
-      ctx.fillStyle = '#C8FFE8';
-      ctx.beginPath();
-      ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
-      ctx.fill();
-    };
-    tick();
-
-    return () => {
-      cancelAnimationFrame(animId);
-      canvas.removeEventListener('pointermove', onPointerMove);
-      canvas.removeEventListener('touchmove', onTouchMove);
-    };
-  }, []);
-
-  return (
-    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="w-full max-w-2xl rounded-2xl overflow-hidden bg-[#111114] border border-white/15 shadow-2xl">
-        <div className="flex items-center justify-between px-4 py-3 bg-[#1A1A1F] border-b border-white/10">
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                soundEngine.playClick();
-                onClose();
-              }}
-              className="w-3.5 h-3.5 rounded-full bg-[#FF5F57] hover:brightness-110 cursor-pointer"
-              aria-label="Close Rally"
-            />
-            <span className="w-3.5 h-3.5 rounded-full bg-[#FEBC2E]"></span>
-            <span className="w-3.5 h-3.5 rounded-full bg-[#28C840]"></span>
-          </div>
-          <span className="font-mono text-xs text-white/75">
-            You <strong className="text-blue-400">{scores.you}</strong> – <strong className="text-orange-400">{scores.ai}</strong> Pronay Bot
-          </span>
-          <button type="button" onClick={() => { soundEngine.playClick(); onClose(); }} className="text-white/60 hover:text-white cursor-pointer">
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-        <canvas ref={canvasRef} width={680} height={380} className="w-full h-auto block cursor-none touch-none" />
-        <div className="px-4 py-2.5 bg-[#09090B] text-center font-mono text-[11px] text-white/50">
-          Move your cursor or finger vertically on the court to control the blue paddle.
-        </div>
-      </div>
-    </div>
-  );
-}
-import { soundEngine } from '../../v2/utils/soundEngine';
 
 function computeGyroGravity(betaDeg, gammaDeg, screenAngle) {
   const G = 0.36;
@@ -739,54 +586,26 @@ function TiltPhysicsOfferingsPile({ liteMode, onBookOffering }) {
 }
 
 export default function ServicesPhysicsSectionV34({ liteMode, onNavigateSection }) {
-  const [gameOpen, setGameOpen] = useState(false);
-
   return (
     <section id="services" className="bg-white text-[#111111] py-20 sm:py-28 border-t border-black/10">
       <div className="max-w-6xl mx-auto px-5 sm:px-10">
 
-        <div className="text-center pb-20 mb-20 border-b border-black/10">
-          <div className="relative inline-block mb-6">
-            <h2 className="font-inter text-3xl sm:text-5xl font-semibold tracking-[-0.03em] text-[#111111]">
-              Want to test quick reflexes?
+        <div className="mb-12">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+            <h2 className="font-inter text-3xl sm:text-5xl font-semibold tracking-[-0.03em]">
+              Everything it takes to{' '}
+              <span className="bg-gradient-to-r from-[#2548FF] via-[#0E9F6E] to-[#FF5D3A] bg-clip-text text-transparent">
+                ship cleanly.
+              </span>
             </h2>
-            <svg viewBox="0 0 88 38" className="hidden sm:block w-20 h-9 absolute -top-6 -right-12 rotate-6 pointer-events-none drop-shadow-sm">
-              <rect x="4" y="28" width="80" height="6" rx="3" fill="#2563EB" />
-              <rect x="8" y="6" width="72" height="22" fill="white" stroke="#CBD5E1" strokeWidth="1.5" />
-              <line x1="8" y1="6" x2="8" y2="32" stroke="#1E293B" strokeWidth="3" strokeLinecap="round" />
-              <line x1="80" y1="6" x2="80" y2="32" stroke="#1E293B" strokeWidth="3" strokeLinecap="round" />
-              <line x1="20" y1="7" x2="20" y2="27" stroke="#E2E8F0" strokeWidth="1" />
-              <line x1="36" y1="7" x2="36" y2="27" stroke="#E2E8F0" strokeWidth="1" />
-              <line x1="52" y1="7" x2="52" y2="27" stroke="#E2E8F0" strokeWidth="1" />
-              <line x1="68" y1="7" x2="68" y2="27" stroke="#E2E8F0" strokeWidth="1" />
-            </svg>
-          </div>
-
-          <div className="flex items-center justify-center gap-3">
-            <a href="#work" onClick={() => soundEngine.playClick()} className="px-5 py-2.5 rounded-full bg-[#111111] text-white font-inter text-xs sm:text-sm font-medium hover:bg-black/80 transition-colors">
+            <a
+              href="#work"
+              onClick={() => soundEngine.playClick()}
+              className="px-4 py-2 rounded-full bg-[#F5F5F5] hover:bg-[#111111] hover:text-white text-[#111111] font-mono text-xs font-medium inline-flex items-center gap-1.5 transition-colors w-fit shrink-0"
+            >
               Back to Work ↑
             </a>
-            <button
-              type="button"
-              onClick={() => {
-                soundEngine.playCoin();
-                setGameOpen(true);
-              }}
-              className="px-5 py-2.5 rounded-full bg-[#0066FF] hover:bg-[#0052CC] text-white font-inter text-xs sm:text-sm font-medium inline-flex items-center gap-1.5 shadow-md cursor-pointer transition-colors"
-            >
-              <Play className="w-3.5 h-3.5 fill-current" />
-              <span>Play Rally</span>
-            </button>
           </div>
-        </div>
-
-        <div className="mb-12">
-          <h2 className="font-inter text-3xl sm:text-5xl font-semibold tracking-[-0.03em] mb-12">
-            Everything it takes to{' '}
-            <span className="bg-gradient-to-r from-[#2548FF] via-[#0E9F6E] to-[#FF5D3A] bg-clip-text text-transparent">
-              ship cleanly.
-            </span>
-          </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
             {v34Services.map((srv) => (
@@ -818,8 +637,6 @@ export default function ServicesPhysicsSectionV34({ liteMode, onNavigateSection 
           }}
         />
       </div>
-
-      {gameOpen && <RallyGameModal onClose={() => setGameOpen(false)} />}
     </section>
   );
 }

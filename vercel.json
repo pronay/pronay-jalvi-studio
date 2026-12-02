@@ -1,5 +1,11 @@
 {
+  "redirects": [
+    { "source": "/v3.4", "destination": "/", "permanent": false },
+    { "source": "/v3-4", "destination": "/", "permanent": false }
+  ],
   "rewrites": [
+    { "source": "/old", "destination": "/index.html" },
+    { "source": "/old/(.*)", "destination": "/index.html" },
     { "source": "/v2", "destination": "/index.html" },
     { "source": "/v2/(.*)", "destination": "/index.html" },
     { "source": "/v3", "destination": "/index.html" },
@@ -12,9 +18,6 @@
     { "source": "/v3-2", "destination": "/index.html" },
     { "source": "/v3.3", "destination": "/index.html" },
     { "source": "/v3.3/(.*)", "destination": "/index.html" },
-    { "source": "/v3-3", "destination": "/index.html" },
-    { "source": "/v3.4", "destination": "/index.html" },
-    { "source": "/v3.4/(.*)", "destination": "/index.html" },
-    { "source": "/v3-4", "destination": "/index.html" }
+    { "source": "/v3-3", "destination": "/index.html" }
   ]
 }

@@ -9,7 +9,6 @@ import DitherChessTrackRecordV34 from './components/DitherChessTrackRecordV34';
 import ServicesPhysicsSectionV34 from './components/ServicesPhysicsSectionV34';
 import ProjectDispatchFooterV34 from './components/ProjectDispatchFooterV34';
 import PageNavigatorV33 from '../v3_3/components/PageNavigatorV33';
-import StudioStackGameV32 from '../v3_2/components/StudioStackGameV32';
 import GameLoaderIntroV34 from './components/GameLoaderIntroV34';
 import { soundEngine } from '../v2/utils/soundEngine';
 import { ambientSoundtrackV34 } from './utils/ambientSoundtrackV34';
@@ -23,7 +22,8 @@ const V34_CHAPTERS = [
   { id: 'showcase-web', num: '06', label: 'Conversion Web', tag: 'Architecture' },
   { id: 'chessboard', num: '07', label: 'Track Record', tag: 'Milestones' },
   { id: 'services', num: '08', label: 'Services', tag: 'Capabilities' },
-  { id: 'project', num: '09', label: 'Start Brief', tag: 'Direct Inquiry' }
+  { id: 'project', num: '09', label: 'Start Brief', tag: 'Direct Inquiry' },
+  { id: 'arcade', num: '10', label: 'Pocket Boy', tag: '6 Mini-Games' }
 ];
 
 export default function V34App() {
@@ -204,6 +204,10 @@ export default function V34App() {
     ambientSoundtrackV34.setDuck(playingVideoAudio);
   }, []);
 
+  const handleArcadePlayingChange = useCallback((isPlaying) => {
+    ambientSoundtrackV34.setDuck(isPlaying ? 0.58 : false);
+  }, []);
+
   return (
     <div
       onClick={handleAnchorDelegation}
@@ -277,7 +281,7 @@ export default function V34App() {
         liteMode={liteMode}
         onToggleLiteMode={() => setLiteMode((m) => !m)}
         liveTime={liveTime}
-        rightPanel={<StudioStackGameV32 liteMode={liteMode} />}
+        onArcadePlayingChange={handleArcadePlayingChange}
       />
 
       <div className="h-20 sm:h-16 bg-[#070709]" aria-hidden="true" />
