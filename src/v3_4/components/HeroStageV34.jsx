@@ -516,8 +516,8 @@ export default function HeroStageV34({
     <div className="bg-[#050506] text-white">
       {/* Clean Client-Facing Header */}
       <header className="sticky top-0 z-40 bg-[#050506]/85 backdrop-blur-md border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-5 sm:px-10 py-3.5 flex items-center justify-between gap-4">
-          <a href="#top" className="flex items-center gap-2.5 group">
+        <div className="max-w-7xl mx-auto px-4 sm:px-10 py-3.5 flex items-center justify-between gap-2 sm:gap-4">
+          <a href="#top" className="flex items-center gap-2.5 group min-w-0">
             <span className="w-7 h-7 rounded-full bg-white text-black font-mono text-xs font-bold flex items-center justify-center group-hover:scale-105 transition-transform">
               PJ
             </span>
@@ -531,7 +531,7 @@ export default function HeroStageV34({
             </div>
           </a>
 
-          <nav aria-label="Primary" className="hidden md:flex items-center gap-6 font-mono text-xs uppercase tracking-wider text-white/70">
+          <nav aria-label="Primary" className="hidden lg:flex items-center gap-6 font-mono text-xs uppercase tracking-wider text-white/70">
             <a href="#avatars" className="hover:text-white transition-colors">Services</a>
             <a href="#work" className="hover:text-white transition-colors">Demos</a>
             <a href="#chessboard" className="hover:text-white transition-colors">Experience</a>
@@ -539,7 +539,7 @@ export default function HeroStageV34({
             <a href="#services" className="hover:text-white transition-colors">Pricing</a>
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
               onClick={onToggleSound}
@@ -574,9 +574,9 @@ export default function HeroStageV34({
             <a
               href="#project"
               onClick={() => soundEngine.playClick()}
-              className="h-11 md:h-9 px-4 inline-flex items-center rounded-full bg-white text-black hover:bg-emerald-300 font-mono text-xs font-bold transition-colors whitespace-nowrap"
+              className="h-11 md:h-9 px-3 sm:px-4 inline-flex items-center rounded-full bg-white text-black hover:bg-emerald-300 font-mono text-xs font-bold transition-colors whitespace-nowrap"
             >
-              Start a brief →
+              Start a brief<span aria-hidden="true" className="hidden sm:inline">&nbsp;→</span>
             </a>
           </div>
         </div>

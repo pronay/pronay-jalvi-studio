@@ -48,7 +48,7 @@ const principlesV33 = [
     num: '04',
     title: 'Craft Without Agency Bloat.',
     body: 'Structured so young labels, exhibition stalls, and lean teams access luxury visuals and systems early in their growth.',
-    proof: 'Launch Capsules starting ₹18,500 ($240)',
+    proof: 'Launch capsules from ₹18,500+',
     storyRole: 'Boutique & Early-Founder Advisory',
     storyDetail:
       'After advising early founders across jewellery, sustainable apparel, FMCG, and agri-tech, I engineered a lean 48-hour AI campaign format without ₹1L+ production overhead.',

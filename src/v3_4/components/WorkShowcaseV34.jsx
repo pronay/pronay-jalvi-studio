@@ -67,13 +67,13 @@ const SERVICE_BOTTLENECKS = [
     id: 'visuals',
     pill: 'Low Ad CTR',
     outcome: '6 Campaign Stills + 1 Uncropped 9:16 Reel in 48h',
-    floor: '₹18,500 ($240)'
+    floor: '₹18,500+'
   },
   {
     id: 'cro',
     pill: 'Site Drop-off',
     outcome: 'Objection-First Storefront + Express Direct Flow',
-    floor: '₹45k Launch Sprint'
+    floor: '₹45k+ Launch Sprint'
   },
   {
     id: 'ops',
