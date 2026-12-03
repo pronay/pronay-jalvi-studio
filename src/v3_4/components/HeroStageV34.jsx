@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { Volume2, VolumeX, ArrowDown, ArrowRight, Accessibility, RotateCw, Palette } from 'lucide-react';
 import { v34Profile, v34Services } from '../data/v34Data';
 import { prefillBrief } from '../utils/briefPrefillV34';
+import { buildVoxelPersona, voxelMeshes, HEAD_OFFSET_Y } from '../avatar/voxelPronayV34';
 // Tile 1 Canvas: Animated Pixelated Iridescent Mosaic "P"
 export function PixelMosaicP({ liteMode }) {
   const canvasRef = useRef(null);
@@ -175,11 +176,6 @@ function SwirlMorphAvatarStage({ personaIdx, targetSpinUnitsRef, onSyncVisualIdx
       metalness: 0.9,
       roughness: 0.12
     });
-    const skinMat = new THREE.MeshStandardMaterial({
-      color: 0xc58962,
-      roughness: 0.42,
-      metalness: 0.06
-    });
     const goldMat = new THREE.MeshStandardMaterial({
       color: 0xf6c667,
       metalness: 0.85,
@@ -227,224 +223,30 @@ function SwirlMorphAvatarStage({ personaIdx, targetSpinUnitsRef, onSyncVisualIdx
     const characterRig = new THREE.Group();
     worldGroup.add(characterRig);
 
-    [-0.18, 0.18].forEach((x) => {
-      const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.115, 0.34, 8, 16), outfitMat);
-      leg.position.set(x, 0.3, 0);
-      const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.13, 0.38), chromeMat);
-      shoe.position.set(x, 0.06, 0.05);
-      characterRig.add(leg, shoe);
+    // Voxel likeness of Pronay, one outfit + prop set per role.
+    const VOXEL = 0.056;
+    const voxelGeo = new THREE.BoxGeometry(VOXEL * 0.97, VOXEL * 0.97, VOXEL * 0.97);
+    const voxelMat = new THREE.MeshStandardMaterial({ roughness: 0.62, metalness: 0.04 });
+    const voxelGlowMat = new THREE.MeshBasicMaterial({ toneMapped: false });
+    const personaGroups = [];
+    const personaHeads = [];
+    HERO_PERSONAS_V34.forEach((persona) => {
+      const { body, head } = buildVoxelPersona(persona.id);
+      const group = new THREE.Group();
+      voxelMeshes(body, voxelGeo, voxelMat, voxelGlowMat, VOXEL).forEach((m) => group.add(m));
+      const headPivot = new THREE.Group();
+      headPivot.position.y = HEAD_OFFSET_Y * VOXEL;
+      voxelMeshes(head, voxelGeo, voxelMat, voxelGlowMat, VOXEL).forEach((m) => headPivot.add(m));
+      group.add(headPivot);
+      characterRig.add(group);
+      personaGroups.push(group);
+      personaHeads.push(headPivot);
     });
-
-    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.27, 0.74, 28), outfitMat);
-    torso.position.y = 0.92;
-    const chestAccent = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.62, 0.07), auraMat);
-    chestAccent.position.set(0, 0.92, 0.26);
-    characterRig.add(torso, chestAccent);
-
-    const leftArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.095, 0.4, 8, 14), outfitMat);
-    leftArm.position.set(-0.4, 0.93, 0.04);
-    leftArm.rotation.z = 0.22;
-    characterRig.add(leftArm);
-
-    const rightArmGroup = new THREE.Group();
-    rightArmGroup.position.set(0.4, 1.18, 0.04);
-    const rightArmMesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.095, 0.4, 8, 14), outfitMat);
-    rightArmMesh.position.set(0.08, -0.2, 0.18);
-    rightArmMesh.rotation.z = -0.45;
-    rightArmMesh.rotation.x = -0.7;
-    rightArmGroup.add(rightArmMesh);
-    characterRig.add(rightArmGroup);
-
-    const headGroup = new THREE.Group();
-    headGroup.position.set(0, 1.65, 0);
-    characterRig.add(headGroup);
-
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.4, 32, 32), skinMat);
-    const baseHairMat = new THREE.MeshStandardMaterial({ color: 0x1b1c22, roughness: 0.6 });
-    const hair = new THREE.Mesh(
-      new THREE.SphereGeometry(0.425, 28, 24, 0, Math.PI * 2, 0, Math.PI * 0.56),
-      baseHairMat
-    );
-    hair.rotation.x = -0.25;
-    hair.position.set(0, 0.04, -0.04);
-    headGroup.add(head, hair);
-
-    [-0.135, 0.135].forEach((gx) => {
-      const glass = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.016, 10, 24), chromeMat);
-      glass.position.set(gx, 0.04, 0.41);
-      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.034, 12, 12), baseHairMat);
-      eye.position.set(gx, 0.04, 0.385);
-      headGroup.add(glass, eye);
-    });
-    const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.016, 0.016), chromeMat);
-    bridge.position.set(0, 0.05, 0.41);
-    headGroup.add(bridge);
-
-    const personaHeadGroups = [];
-    const personaHandGroups = [];
-
-    // 0: ARTIST (Beret + Palette & Brush)
-    const artistHead = new THREE.Group();
-    const beret = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.46, 0.38, 0.16, 28),
-      new THREE.MeshStandardMaterial({ color: 0xff5d3a, roughness: 0.5 })
-    );
-    beret.position.set(0.06, 0.38, -0.02);
-    beret.rotation.z = -0.22;
-    const beretStem = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.03, 0.03, 0.1, 10),
-      new THREE.MeshStandardMaterial({ color: 0x111114 })
-    );
-    beretStem.position.set(0.08, 0.48, -0.02);
-    artistHead.add(beret, beretStem);
-
-    const artistHand = new THREE.Group();
-    const paletteBoard = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.32, 0.32, 0.04, 24),
-      new THREE.MeshStandardMaterial({ color: 0xd9a066, roughness: 0.45 })
-    );
-    paletteBoard.position.set(0.18, -0.34, 0.46);
-    paletteBoard.rotation.x = 0.65;
-    artistHand.add(paletteBoard);
-    [
-      [0xff5d3a, -0.14, 0.08],
-      [0x34d399, 0.02, 0.14],
-      [0x3b82f6, 0.15, 0.04],
-      [0xfbbf24, -0.06, -0.12]
-    ].forEach(([col, dx, dz]) => {
-      const dab = new THREE.Mesh(
-        new THREE.SphereGeometry(0.055, 12, 12),
-        new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.25 })
-      );
-      dab.position.set(0.18 + dx, -0.31, 0.46 + dz);
-      artistHand.add(dab);
-    });
-    const brushHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.03, 0.56, 12), goldMat);
-    brushHandle.position.set(0.26, -0.18, 0.52);
-    brushHandle.rotation.z = -0.5;
-    brushHandle.rotation.x = 0.3;
-    artistHand.add(brushHandle);
-    headGroup.add(artistHead);
-    rightArmGroup.add(artistHand);
-    personaHeadGroups.push(artistHead);
-    personaHandGroups.push(artistHand);
-
-    // 1: ENGINEER (Studio Headphones + Glowing Laptop)
-    const engineerHead = new THREE.Group();
-    const band = new THREE.Mesh(
-      new THREE.TorusGeometry(0.46, 0.045, 12, 32, Math.PI),
-      chromeMat
-    );
-    band.position.set(0, 0.14, 0);
-    engineerHead.add(band);
-    [-0.44, 0.44].forEach((hx) => {
-      const earCup = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.14, 0.14, 0.11, 20),
-        new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x2548ff, emissiveIntensity: 0.35 })
-      );
-      earCup.rotation.z = Math.PI / 2;
-      earCup.position.set(hx, 0.08, 0);
-      engineerHead.add(earCup);
-    });
-
-    const engineerHand = new THREE.Group();
-    const laptopBase = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.04, 0.34), chromeMat);
-    laptopBase.position.set(0.15, -0.36, 0.48);
-    const laptopScreen = new THREE.Mesh(
-      new THREE.BoxGeometry(0.46, 0.32, 0.03),
-      new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0ea5e9, emissiveIntensity: 0.6 })
-    );
-    laptopScreen.position.set(0.15, -0.2, 0.32);
-    laptopScreen.rotation.x = -0.24;
-    engineerHand.add(laptopBase, laptopScreen);
-    headGroup.add(engineerHead);
-    rightArmGroup.add(engineerHand);
-    personaHeadGroups.push(engineerHead);
-    personaHandGroups.push(engineerHand);
-
-    // 2: OPERATOR (Comms Headset + Operations Board & Gear)
-    const orchestratorHead = new THREE.Group();
-    const opBand = new THREE.Mesh(
-      new THREE.TorusGeometry(0.44, 0.03, 10, 28, Math.PI * 0.72),
-      chromeMat
-    );
-    opBand.position.set(0, 0.13, 0);
-    opBand.rotation.z = 0.4;
-    const opCup = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.11, 0.11, 0.09, 18),
-      new THREE.MeshStandardMaterial({ color: 0x818cf8, emissive: 0x6366f1, emissiveIntensity: 0.45 })
-    );
-    opCup.rotation.z = Math.PI / 2;
-    opCup.position.set(-0.43, 0.06, 0);
-    const micBoom = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.32, 8), chromeMat);
-    micBoom.position.set(-0.34, -0.04, 0.19);
-    micBoom.rotation.x = Math.PI * 0.42;
-    micBoom.rotation.z = -0.35;
-    orchestratorHead.add(opBand, opCup, micBoom);
-
-    const orchestratorHand = new THREE.Group();
-    const clipboard = new THREE.Mesh(
-      new THREE.BoxGeometry(0.36, 0.48, 0.04),
-      new THREE.MeshStandardMaterial({ color: 0x1e2030, roughness: 0.35 })
-    );
-    clipboard.position.set(0.16, -0.22, 0.48);
-    clipboard.rotation.y = -0.25;
-    orchestratorHand.add(clipboard);
-    [0.06, -0.05, -0.16].forEach((ry) => {
-      const statusPill = new THREE.Mesh(
-        new THREE.BoxGeometry(0.24, 0.055, 0.05),
-        new THREE.MeshStandardMaterial({ color: 0x818cf8, emissive: 0x818cf8, emissiveIntensity: 0.4 })
-      );
-      statusPill.position.set(0.16, -0.22 + ry, 0.5);
-      statusPill.rotation.y = -0.25;
-      orchestratorHand.add(statusPill);
-    });
-    const opsGear = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.035, 8, 16), goldMat);
-    opsGear.position.set(0.34, -0.02, 0.54);
-    orchestratorHand.add(opsGear);
-    headGroup.add(orchestratorHead);
-    rightArmGroup.add(orchestratorHand);
-    personaHeadGroups.push(orchestratorHead);
-    personaHandGroups.push(orchestratorHand);
-
-    // 3: STRATEGIST (Emerald Halo Crown + Crystal Compass Prism)
-    const navigatorHead = new THREE.Group();
-    const haloCrown = new THREE.Mesh(
-      new THREE.TorusGeometry(0.46, 0.025, 14, 48),
-      new THREE.MeshStandardMaterial({ color: 0x34d399, emissive: 0x34d399, emissiveIntensity: 0.65 })
-    );
-    haloCrown.rotation.x = Math.PI * 0.48;
-    haloCrown.position.set(0, 0.52, 0);
-    navigatorHead.add(haloCrown);
-
-    const navigatorHand = new THREE.Group();
-    const crystalOrb = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.22, 0),
-      new THREE.MeshStandardMaterial({
-        color: 0x34d399,
-        emissive: 0x10b981,
-        emissiveIntensity: 0.5,
-        metalness: 0.75,
-        roughness: 0.1
-      })
-    );
-    crystalOrb.position.set(0.18, -0.18, 0.5);
-    const crystalOrbit = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.018, 12, 42), goldMat);
-    crystalOrbit.position.set(0.18, -0.18, 0.5);
-    crystalOrbit.rotation.x = 1.1;
-    navigatorHand.add(crystalOrb, crystalOrbit);
-    headGroup.add(navigatorHead);
-    rightArmGroup.add(navigatorHand);
-    personaHeadGroups.push(navigatorHead);
-    personaHandGroups.push(navigatorHand);
 
     const applyVisualPersona = (idx) => {
       activeVisualIdxRef.current = idx;
       const p = HERO_PERSONAS_V34[idx] || HERO_PERSONAS_V34[0];
-      personaHeadGroups.forEach((grp, i) => {
-        grp.visible = i === idx;
-      });
-      personaHandGroups.forEach((grp, i) => {
+      personaGroups.forEach((grp, i) => {
         grp.visible = i === idx;
       });
       outfitMat.color.setHex(p.outfitNum);
@@ -524,7 +326,10 @@ function SwirlMorphAvatarStage({ personaIdx, targetSpinUnitsRef, onSyncVisualIdx
       if (!liteMode) {
         worldGroup.rotation.y += (pointer.x * 0.28 - worldGroup.rotation.y) * 0.06;
         worldGroup.rotation.x += (-pointer.y * 0.1 - worldGroup.rotation.x) * 0.06;
-        headGroup.rotation.y += (pointer.x * 0.35 - headGroup.rotation.y) * 0.1;
+        personaHeads.forEach((h) => {
+          h.rotation.y += (pointer.x * 0.35 - h.rotation.y) * 0.1;
+          h.rotation.x += (-pointer.y * 0.12 - h.rotation.x) * 0.1;
+        });
         characterRig.position.y = Math.sin(t * 2.1) * 0.035;
         pedestalOuter.rotation.z = t * 0.32;
 
@@ -560,9 +365,6 @@ function SwirlMorphAvatarStage({ personaIdx, targetSpinUnitsRef, onSyncVisualIdx
         swirlRingMat.opacity = 0.24;
       }
 
-      crystalOrb.rotation.y = t * 1.2;
-      crystalOrbit.rotation.z = t * 1.6;
-      opsGear.rotation.z = t * 1.4;
       orbiters.forEach((m, idx) => {
         const ang = t * 0.65 + (idx * Math.PI * 2) / 3;
         m.position.set(
