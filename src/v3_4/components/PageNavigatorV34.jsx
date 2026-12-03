@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { justClamped } from '../utils/scrollGateV34';
 import { ChevronUp, ChevronDown, ArrowUp, List, X } from 'lucide-react';
 import { soundEngine } from '../../v2/utils/soundEngine';
 
@@ -20,7 +21,9 @@ export default function PageNavigatorV34({ onNavigateSection, chapters }) {
       rafId = null;
       const y = window.scrollY;
       const delta = y - lastY;
-      if (Math.abs(delta) > 6) {
+      if (justClamped()) {
+        lastY = y;
+      } else if (Math.abs(delta) > 6) {
         setTucked(delta > 0 && y > 120);
         lastY = y;
       }

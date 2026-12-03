@@ -245,3 +245,14 @@ section[id],
 .pj-lite .reveal {
   animation: none !important;
 }
+
+/* Exactly one visible screen tall (ignores the browser bars, so nothing hides behind them). */
+.pj-fullvh {
+  height: 100vh;
+  height: 100svh;
+}
+/* Hero roles runway on phones: one screen for the pinned stage + 4 role stops of 0.62 screens each. */
+.pj-runway {
+  height: calc(100vh * 3.48);
+  height: calc(100svh * 3.48);
+}

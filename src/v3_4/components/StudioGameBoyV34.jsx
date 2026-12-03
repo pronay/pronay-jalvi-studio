@@ -1,11 +1,13 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useViewportV34 } from '../utils/useViewportV34';
 import {
   ChevronUp,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   Trophy,
-  Gamepad2
+  Gamepad2,
+  Smartphone
 } from 'lucide-react';
 import {
   OLED_W,
@@ -39,6 +41,34 @@ function writeSavedBests(bests) {
 
 export default function StudioGameBoyV34({ onPlayingChange }) {
   const consoleRef = useRef(null);
+
+  // Phones & tablets (portrait): the arcade fills exactly one screen and the console scales to fit.
+  // Sideways phones can't fit a vertical console, so they get a "turn upright" note instead.
+  const { compact, landscapePhone } = useViewportV34();
+  const playAreaRef = useRef(null);
+  const [fitScale, setFitScale] = useState(1);
+  const [tooSmall, setTooSmall] = useState(false);
+  const fs = compact && !landscapePhone && !tooSmall;
+
+  useEffect(() => {
+    setTooSmall(false);
+  }, [compact, landscapePhone]);
+
+  useLayoutEffect(() => {
+    if (!fs) return undefined;
+    const area = playAreaRef.current;
+    const unit = consoleRef.current;
+    if (!area || !unit) return undefined;
+    const fit = () => {
+      const s = Math.min(1.2, (area.clientWidth - 8) / unit.offsetWidth, (area.clientHeight - 8) / unit.offsetHeight);
+      if (s < 0.68) setTooSmall(true); // too cramped to play: fall back to the normal layout
+      else setFitScale(s);
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(area);
+    return () => ro.disconnect();
+  }, [fs]);
   const canvasRef = useRef(null);
 
   const [cartId, setCartId] = useState('stack');
@@ -250,28 +280,46 @@ export default function StudioGameBoyV34({ onPlayingChange }) {
   };
 
   return (
-    <div id="arcade" className="pt-4 pb-16 sm:py-20 border-b border-white/10">
-      <div className="max-w-5xl mx-auto">
-        <div className="text-center mb-8 sm:mb-12 space-y-2.5">
+    <div
+      id="arcade"
+      data-settle={fs ? 'both' : undefined}
+      className={fs ? 'pj-fullvh flex flex-col pt-4 pb-3' : 'pt-4 pb-16 sm:py-20 border-b border-white/10'}
+    >
+      <div className={fs ? 'max-w-5xl w-full mx-auto flex flex-col flex-1 min-h-0' : 'max-w-5xl mx-auto'}>
+        <div className={fs ? 'text-center mb-3 space-y-1.5' : 'text-center mb-8 sm:mb-12 space-y-2.5'}>
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-400/10 border border-emerald-400/25 font-mono text-[11px] uppercase tracking-[0.2em] text-emerald-300">
             <Gamepad2 className="w-3.5 h-3.5" />
             <span>Bonus · 6 games I built for this page</span>
           </span>
-          <h3 className="font-inter text-2xl sm:text-4xl font-semibold tracking-tight text-white">
+          <h3
+            className={`font-inter font-semibold tracking-tight text-white ${
+              fs ? 'text-xl sm:text-3xl' : 'text-2xl sm:text-4xl'
+            }`}
+          >
             Still browsing?{' '}
             <span className="font-instrument italic font-normal text-white/85">
               Pick a cartridge.
             </span>
           </h3>
           <p className="font-mono text-xs text-white/65">
-            Also a demo of the interactive work I do. Tap a game, then press START or A.
+            {fs ? 'Tap a game, then press START or A.' : 'Also a demo of the interactive work I do. Tap a game, then press START or A.'}
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-          {/* Cartridge Shelf (Compact scroll/wrap pill grid on mobile, interactive deck on desktop) */}
-          <div className="lg:col-span-5 space-y-4 order-1">
-            <div className="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-2 gap-2">
+        <div
+          className={
+            fs ? 'flex flex-col flex-1 min-h-0 gap-3' : 'grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center'
+          }
+        >
+          {/* Cartridge shelf: one swipeable row on full-screen phones, a grid elsewhere */}
+          <div className={fs ? 'order-1' : 'lg:col-span-5 space-y-4 order-1'}>
+            <div
+              className={
+                fs
+                  ? 'flex gap-2 overflow-x-auto -mx-5 px-5 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
+                  : 'grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-2 gap-2'
+              }
+            >
               {ARCADE_CARTRIDGES.map((c) => {
                 const active = c.id === cartId;
                 const best = bests[c.id] || 0;
@@ -281,6 +329,8 @@ export default function StudioGameBoyV34({ onPlayingChange }) {
                     type="button"
                     onClick={() => selectCartridge(c.id)}
                     className={`group text-left p-2.5 sm:p-3 rounded-xl border transition-all cursor-pointer ${
+                      fs ? 'shrink-0 w-[92px]' : ''
+                    } ${
                       active
                         ? 'bg-white text-[#111111] border-white shadow-[0_10px_28px_rgba(200,255,232,0.16)]'
                         : 'bg-white/[0.04] text-white/80 border-white/10 hover:bg-white/[0.09] hover:border-white/25'
@@ -329,14 +379,36 @@ export default function StudioGameBoyV34({ onPlayingChange }) {
           </div>
 
           {/* Warm stone-grey handheld console (original studio design) */}
-          <div className="lg:col-span-7 flex justify-center order-2">
+          <div
+            ref={playAreaRef}
+            className={fs ? 'order-2 relative flex-1 min-h-0' : 'lg:col-span-7 flex justify-center order-2'}
+          >
+            {compact && landscapePhone && (
+              <div className="w-full max-w-sm rounded-2xl border border-white/15 bg-white/[0.04] p-6 text-center space-y-2">
+                <Smartphone className="w-6 h-6 mx-auto text-emerald-300" />
+                <p className="font-inter text-sm font-semibold text-white">Turn your phone upright to play</p>
+                <p className="font-mono text-[11px] text-white/60">The console is built for portrait.</p>
+              </div>
+            )}
             <div
+              hidden={compact && landscapePhone}
+              style={
+                fs
+                  ? {
+                      position: 'absolute',
+                      left: '50%',
+                      top: '50%',
+                      maxWidth: 'none',
+                      transform: `translate(-50%, -50%) scale(${fitScale})`
+                    }
+                  : undefined
+              }
               ref={consoleRef}
               tabIndex={0}
               onKeyDown={handleKeyDown}
               onKeyUp={handleKeyUp}
               aria-label="Studio Pocket Handheld Console"
-              className="relative w-full max-w-[354px] sm:max-w-[372px] rounded-tl-[20px] rounded-tr-[20px] rounded-bl-[20px] rounded-br-[54px] bg-gradient-to-b from-[#E5E3DB] via-[#DCDAD0] to-[#CECBBF] p-4 sm:p-5 pb-7 shadow-[0_28px_70px_rgba(0,0,0,0.72),inset_0_2px_2px_rgba(255,255,255,0.85),inset_0_-4px_8px_rgba(0,0,0,0.16)] border border-white/30 select-none focus:outline-none focus:ring-2 focus:ring-emerald-400/70 touch-pan-y"
+              className="relative w-[354px] max-w-full sm:w-[372px] rounded-tl-[20px] rounded-tr-[20px] rounded-bl-[20px] rounded-br-[54px] bg-gradient-to-b from-[#E5E3DB] via-[#DCDAD0] to-[#CECBBF] p-4 sm:p-5 pb-7 shadow-[0_28px_70px_rgba(0,0,0,0.72),inset_0_2px_2px_rgba(255,255,255,0.85),inset_0_-4px_8px_rgba(0,0,0,0.16)] border border-white/30 select-none focus:outline-none focus:ring-2 focus:ring-emerald-400/70 touch-pan-y"
             >
               {/* Top molded groove + power ridge */}
               <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-black/15 px-1">

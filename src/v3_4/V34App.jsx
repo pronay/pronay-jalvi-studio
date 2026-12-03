@@ -11,6 +11,7 @@ import ProjectDispatchFooterV34 from './components/ProjectDispatchFooterV34';
 import PageNavigatorV34 from './components/PageNavigatorV34';
 import { soundEngine } from '../v2/utils/soundEngine';
 import { ambientSoundtrackV34 } from './utils/ambientSoundtrackV34';
+import { scrollGate, bypassScrollGate, glideTo } from './utils/scrollGateV34';
 
 const V34_CHAPTERS = [
   { id: 'top', num: '01', label: 'Intro', tag: 'Start here' },
@@ -88,6 +89,7 @@ export default function V34App() {
       touchMultiplier: 1.05
     });
     lenisRef.current = lenis;
+    scrollGate.lenis = lenis;
     let rafId;
     const raf = (time) => {
       lenis.raf(time);
@@ -98,6 +100,51 @@ export default function V34App() {
       cancelAnimationFrame(rafId);
       lenis.destroy();
       lenisRef.current = null;
+      scrollGate.lenis = null;
+    };
+  }, [liteMode]);
+
+  // Phones: when you stop scrolling close to a full-screen area (the roles or the Game Boy),
+  // the page eases the rest of the way so it fills the screen exactly. Never mid-gesture.
+  useEffect(() => {
+    if (liteMode) return undefined;
+    const mq = window.matchMedia('(max-width: 1023px)');
+    let timer = null;
+    let touching = false;
+    const settle = () => {
+      if (!mq.matches || touching || performance.now() < scrollGate.bypassUntil) return;
+      const vh = window.innerHeight;
+      for (const el of document.querySelectorAll('[data-settle]')) {
+        const top = el.getBoundingClientRect().top;
+        const entering = top > 2 && top < vh * 0.35;
+        const leaving = el.dataset.settle === 'both' && top < -2 && top > -vh * 0.3;
+        if (entering || leaving) {
+          glideTo(window.scrollY + top, 0.5);
+          return;
+        }
+      }
+    };
+    const later = (ms) => {
+      clearTimeout(timer);
+      timer = setTimeout(settle, ms);
+    };
+    const onScroll = () => !touching && later(180);
+    const onTouchStart = () => {
+      touching = true;
+      clearTimeout(timer);
+    };
+    const onTouchEnd = () => {
+      touching = false;
+      later(260);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchend', onTouchEnd, { passive: true });
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('touchend', onTouchEnd);
     };
   }, [liteMode]);
 
@@ -113,12 +160,15 @@ export default function V34App() {
       const targetY = Math.max(0, rawY - (rawY < window.scrollY ? headerH + 8 : 16));
       const dist = Math.abs(targetY - window.scrollY);
 
+      const duration = Math.min(1.6, 0.7 + dist / 9000);
+      bypassScrollGate(duration * 1000 + 500);
       if (liteMode || !lenisRef.current) {
         window.scrollTo({ top: targetY, behavior: liteMode ? 'auto' : 'smooth' });
         return;
       }
       lenisRef.current.scrollTo(targetY, {
-        duration: Math.min(1.6, 0.7 + dist / 9000),
+        duration,
+        force: true,
         easing: (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
       });
     },

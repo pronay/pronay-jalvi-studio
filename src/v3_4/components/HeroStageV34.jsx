@@ -1,8 +1,10 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { Volume2, VolumeX, ArrowDown, ArrowRight, Accessibility, Palette } from 'lucide-react';
+import { Volume2, VolumeX, ArrowDown, ArrowRight, Accessibility, Palette, ChevronsUp } from 'lucide-react';
 import { v34Profile, v34Services } from '../data/v34Data';
 import { prefillBrief } from '../utils/briefPrefillV34';
+import { scrollGate, justClamped, jumpTo, glideTo } from '../utils/scrollGateV34';
+import { useViewportV34 } from '../utils/useViewportV34';
 import { createVoxelRig, buildOrbitProps, voxelMeshes } from '../avatar/voxelPronayV34';
 // Tile 1 Canvas: Animated Pixelated Iridescent Mosaic "P"
 export function PixelMosaicP({ liteMode }) {
@@ -97,13 +99,25 @@ const PERSONA_3D = {
   strategy: { tab: 'Strategy', track: 'product', accentHex: '#34D399', accentNum: 0x34d399, rimNum: 0xa78bfa, outfitNum: 0x162621 }
 };
 
+// Scroll distance per role on phones, as a share of the screen height (matches .pj-runway).
+const ROLE_ZONE = 0.62;
+
+// Where the three role props float: left of the body, right of the body, beside the head.
+const PROP_SPOTS = [
+  [-1.12, 1.2, 0.25],
+  [1.12, 0.9, 0.3],
+  [0.98, 2.0, -0.15]
+];
+
 export const HERO_PERSONAS_V34 = v34Services.map((srv) => ({
   ...srv,
   badge: srv.title,
   ...PERSONA_3D[srv.id]
 }));
 
-function SwirlMorphAvatarStage({ personaIdx, targetSpinUnitsRef, onSyncVisualIdx, liteMode, onCycleNext }) {
+function SwirlMorphAvatarStage({ personaIdx, targetSpinUnitsRef, onSyncVisualIdx, liteMode, onCycleNext, fill = false }) {
+  const fillRef = useRef(fill);
+  fillRef.current = fill;
   // Kept in a ref so a new callback never tears down and rebuilds the WebGL scene.
   const cycleNextRef = useRef(onCycleNext);
   cycleNextRef.current = onCycleNext;
@@ -151,8 +165,16 @@ function SwirlMorphAvatarStage({ personaIdx, targetSpinUnitsRef, onSyncVisualIdx
     const camera = new THREE.PerspectiveCamera(34, w / h, 0.1, 100);
     const updateCam = (cw, ch) => {
       const aspect = cw / Math.max(1, ch);
-      camera.position.set(0, 1.32, aspect < 0.9 ? 6.0 : 5.25);
-      camera.lookAt(0, 0.95, 0);
+      if (fillRef.current) {
+        // Phones: pull back just enough that the figure and its props fit whatever space the stage has.
+        const tanHalf = Math.tan(THREE.MathUtils.degToRad(17));
+        const dist = Math.max(1.42 / tanHalf, 1.5 / (tanHalf * aspect), 4.4);
+        camera.position.set(0, 1.3, dist);
+        camera.lookAt(0, 1.08, 0);
+      } else {
+        camera.position.set(0, 1.32, aspect < 0.9 ? 6.0 : 5.25);
+        camera.lookAt(0, 0.95, 0);
+      }
     };
     updateCam(w, h);
 
@@ -174,49 +196,78 @@ function SwirlMorphAvatarStage({ personaIdx, targetSpinUnitsRef, onSyncVisualIdx
     const worldGroup = new THREE.Group();
     scene.add(worldGroup);
 
-    const chromeMat = new THREE.MeshStandardMaterial({
-      color: 0xf4f5f7,
-      metalness: 0.9,
-      roughness: 0.12
-    });
-    const outfitMat = new THREE.MeshStandardMaterial({
-      color: HERO_PERSONAS_V34[0].outfitNum,
-      metalness: 0.3,
-      roughness: 0.42
-    });
-    const auraMat = new THREE.MeshStandardMaterial({
-      color: HERO_PERSONAS_V34[0].accentNum,
-      emissive: HERO_PERSONAS_V34[0].accentNum,
-      emissiveIntensity: 0.45,
-      metalness: 0.65,
-      roughness: 0.2
-    });
+    // Stage: a soft spotlight from above, a pool of light on the floor and a contact shadow.
+    const accent0 = HERO_PERSONAS_V34[0].accentNum;
+    const radialTexture = (inner, outer) => {
+      const c = document.createElement('canvas');
+      c.width = c.height = 128;
+      const g = c.getContext('2d');
+      const grd = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+      grd.addColorStop(0, inner);
+      grd.addColorStop(1, outer);
+      g.fillStyle = grd;
+      g.fillRect(0, 0, 128, 128);
+      return new THREE.CanvasTexture(c);
+    };
 
-    const pedestalOuter = new THREE.Mesh(
-      new THREE.TorusGeometry(1.42, 0.055, 20, 72),
-      chromeMat
-    );
-    pedestalOuter.rotation.x = Math.PI * 0.48;
-    pedestalOuter.position.y = -0.02;
-    worldGroup.add(pedestalOuter);
-
-    const pedestalDisc = new THREE.Mesh(
-      new THREE.CylinderGeometry(1.32, 1.38, 0.11, 48),
-      outfitMat
-    );
-    pedestalDisc.position.y = -0.08;
-    worldGroup.add(pedestalDisc);
-
-    const swirlRingMat = new THREE.MeshBasicMaterial({
-      color: HERO_PERSONAS_V34[0].accentNum,
+    const poolMat = new THREE.MeshBasicMaterial({
+      map: radialTexture('rgba(255,255,255,1)', 'rgba(255,255,255,0)'),
+      color: accent0,
       transparent: true,
-      opacity: 0.24,
+      opacity: 0.5,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      toneMapped: false
+    });
+    const pool = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 3.4), poolMat);
+    pool.rotation.x = -Math.PI / 2;
+    worldGroup.add(pool);
+
+    const shadowMat = new THREE.MeshBasicMaterial({
+      map: radialTexture('rgba(0,0,0,0.9)', 'rgba(0,0,0,0)'),
+      transparent: true,
+      opacity: 0.75,
+      depthWrite: false
+    });
+    const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.6), shadowMat);
+    shadow.rotation.x = -Math.PI / 2;
+    shadow.position.y = 0.004;
+    worldGroup.add(shadow);
+
+    // Light shaft: brightest near the source, fading toward the floor and at its edges.
+    const beamMat = new THREE.ShaderMaterial({
+      uniforms: { uColor: { value: new THREE.Color(accent0) }, uOpacity: { value: 0.2 } },
+      vertexShader: `
+        varying float vH;
+        varying float vFacing;
+        void main() {
+          vH = uv.y;
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          vFacing = abs(dot(normalize(normalMatrix * normal), normalize(-mv.xyz)));
+          gl_Position = projectionMatrix * mv;
+        }`,
+      fragmentShader: `
+        uniform vec3 uColor;
+        uniform float uOpacity;
+        varying float vH;
+        varying float vFacing;
+        void main() {
+          float a = uOpacity * (0.15 + 0.85 * pow(vH, 1.2)) * pow(vFacing, 1.6);
+          gl_FragColor = vec4(uColor * a, a);
+        }`,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
       side: THREE.DoubleSide
     });
-    const swirlRing = new THREE.Mesh(new THREE.RingGeometry(1.48, 1.66, 64), swirlRingMat);
-    swirlRing.rotation.x = -Math.PI * 0.48;
-    swirlRing.position.y = 0.01;
-    worldGroup.add(swirlRing);
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 1.3, 3.8, 48, 1, true), beamMat);
+    beam.position.y = 1.9;
+    worldGroup.add(beam);
+
+    const topLight = new THREE.SpotLight(0xfff4e0, 16, 12, 0.48, 0.7, 2);
+    topLight.position.set(0, 4.4, 0.9);
+    topLight.target.position.set(0, 0.9, 0);
+    scene.add(topLight, topLight.target);
 
     const characterRig = new THREE.Group();
     worldGroup.add(characterRig);
@@ -237,7 +288,7 @@ function SwirlMorphAvatarStage({ personaIdx, targetSpinUnitsRef, onSyncVisualIdx
       return rig;
     });
 
-    // Three small role props orbit the figure (one set per role).
+    // Three small role props float in fixed spots beside the figure (one set per role).
     const PROP_VOXEL = 0.045;
     const propGeo = new THREE.BoxGeometry(PROP_VOXEL * 0.96, PROP_VOXEL * 0.96, PROP_VOXEL * 0.96);
     const orbiters = [0, 1, 2].map(() => {
@@ -264,12 +315,10 @@ function SwirlMorphAvatarStage({ personaIdx, targetSpinUnitsRef, onSyncVisualIdx
       });
       orbitSets.forEach((set, i) => set.forEach((prop) => (prop.visible = i === idx)));
       if (changed) rigs[idx].wave(clock);
-      outfitMat.color.setHex(p.outfitNum);
-      auraMat.color.setHex(p.accentNum);
-      auraMat.emissive.setHex(p.accentNum);
+      poolMat.color.setHex(p.accentNum);
+      beamMat.uniforms.uColor.value.setHex(p.accentNum);
       rimLight.color.setHex(p.accentNum);
       accentSpot.color.setHex(p.rimNum);
-      swirlRingMat.color.setHex(p.accentNum);
     };
 
     applyVisualPersonaRef.current = applyVisualPersona;
@@ -313,6 +362,7 @@ function SwirlMorphAvatarStage({ personaIdx, targetSpinUnitsRef, onSyncVisualIdx
     visibilityObserver.observe(container);
 
     let animId;
+    let lastVisCheck = 0;
     let prevNow = performance.now();
     const startMs = prevNow;
 
@@ -320,7 +370,12 @@ function SwirlMorphAvatarStage({ personaIdx, targetSpinUnitsRef, onSyncVisualIdx
       animId = requestAnimationFrame(animate);
       if (!onScreen) {
         prevNow = now;
-        return;
+        // Observers can miss a jump into a pinned stage, so re-check the real position now and then.
+        if (now - lastVisCheck < 400) return;
+        lastVisCheck = now;
+        const r = container.getBoundingClientRect();
+        if (r.bottom < -120 || r.top > window.innerHeight + 120) return;
+        onScreen = true;
       }
       const dt = Math.min(0.05, Math.max(0.002, (now - prevNow) / 1000));
       prevNow = now;
@@ -336,8 +391,12 @@ function SwirlMorphAvatarStage({ personaIdx, targetSpinUnitsRef, onSyncVisualIdx
           rig.head.rotation.x += (-pointer.y * 0.12 - rig.head.rotation.x) * 0.1;
           rig.update(t);
         }
-        characterRig.position.y = Math.sin(t * 2.1) * 0.035;
-        pedestalOuter.rotation.z = t * 0.32;
+        // Gentle hover; the floor shadow tightens and fades as the figure rises.
+        const hover = 0.14 + Math.sin(t * 1.7) * 0.06;
+        characterRig.position.y = hover;
+        const lift = (hover - 0.08) / 0.12;
+        shadow.scale.setScalar(1.05 - lift * 0.22);
+        shadowMat.opacity = 0.78 - lift * 0.26;
 
         // Smooth continuous scroll-coupled swirl capped so a fast swipe never skips roles
         const targetUnits = targetSpinUnitsRef.current;
@@ -360,27 +419,23 @@ function SwirlMorphAvatarStage({ personaIdx, targetSpinUnitsRef, onSyncVisualIdx
           syncCallbackRef.current?.(roundedIdx);
         }
 
+        // The spotlight flares while the figure spins to the next role.
         const velFactor = Math.min(1, Math.abs(targetSpinUnitsRef.current - u) * 2.2);
-        swirlRing.scale.setScalar(1 + velFactor * 0.26);
-        swirlRingMat.opacity = 0.22 + velFactor * 0.48;
+        beamMat.uniforms.uOpacity.value = 0.2 + velFactor * 0.32;
+        poolMat.opacity = 0.5 + velFactor * 0.3;
         characterRig.scale.setScalar(1 - velFactor * 0.045);
       } else {
         characterRig.rotation.y = 0;
+        characterRig.position.y = 0.12;
         characterRig.scale.setScalar(1);
-        swirlRing.scale.setScalar(1);
-        swirlRingMat.opacity = 0.24;
       }
 
-      // Phones get a tighter, lower orbit so props never cross the face.
-      const compact = camera.aspect < 0.9;
-      const rx = compact ? 1.3 : 1.68;
-      const rz = compact ? 0.6 : 0.85;
-      const baseY = compact ? 0.55 : 0.95;
+      const bob = liteMode ? 0 : 1;
       orbiters.forEach((m, idx) => {
-        const ang = t * 0.65 + (idx * Math.PI * 2) / 3;
-        m.position.set(Math.cos(ang) * rx, baseY + Math.sin(t * 1.8 + idx) * 0.16, Math.sin(ang) * rz);
-        m.rotation.y = Math.sin(t * 0.9 + idx) * 0.6;
-        m.rotation.z = Math.sin(t * 1.3 + idx) * 0.15;
+        const [x, y, z] = PROP_SPOTS[idx];
+        m.position.set(x, y + Math.sin(t * 1.4 + idx * 2.1) * 0.08 * bob, z);
+        m.rotation.y = Math.sin(t * 0.8 + idx) * 0.5 * bob;
+        m.rotation.z = Math.sin(t * 1.1 + idx) * 0.12 * bob;
       });
 
       renderer.render(scene, camera);
@@ -398,7 +453,10 @@ function SwirlMorphAvatarStage({ personaIdx, targetSpinUnitsRef, onSyncVisualIdx
         if (o.geometry) o.geometry.dispose();
         if (o.material) {
           if (Array.isArray(o.material)) o.material.forEach((m) => m.dispose());
-          else o.material.dispose();
+          else {
+            o.material.map?.dispose();
+            o.material.dispose();
+          }
         }
       });
       renderer.dispose();
@@ -418,9 +476,13 @@ function SwirlMorphAvatarStage({ personaIdx, targetSpinUnitsRef, onSyncVisualIdx
   }
 
   return (
-    <div className="relative w-full h-[320px] sm:h-[420px] lg:h-[490px] flex items-center justify-center">
+    <div
+      className={`relative w-full flex items-center justify-center ${
+        fill ? 'h-full' : 'h-[320px] sm:h-[420px] lg:h-[490px]'
+      }`}
+    >
       <div
-        className="absolute inset-8 rounded-full blur-[90px] opacity-25 pointer-events-none transition-colors duration-500"
+        className="absolute inset-8 rounded-full blur-[90px] opacity-20 pointer-events-none transition-colors duration-500"
         style={{ backgroundColor: activePersona.accentHex }}
       />
 
@@ -448,6 +510,7 @@ export default function HeroStageV34({
   const manualSpinRef = useRef({ active: false, scrollY: 0 });
   const [bezierOffset, setBezierOffset] = useState({ x: 0, y: 0 });
   const [personaIdx, setPersonaIdx] = useState(0);
+  const { compact, landscapePhone } = useViewportV34();
 
   const handleSyncVisualIdx = useCallback(
     (idx) => {
@@ -471,7 +534,7 @@ export default function HeroStageV34({
   );
 
   useEffect(() => {
-    if (liteMode) return;
+    if (liteMode || compact) return;
     let rafId = null;
 
     const updatePersonaOnScroll = () => {
@@ -509,7 +572,134 @@ export default function HeroStageV34({
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', handleScroll);
     };
-  }, [liteMode]);
+  }, [liteMode, compact]);
+
+  // ---- Phones & tablets: full-screen roles, one role per swipe -----------------------------
+  // The stage pins to fill the screen. Each role arrives, waves and starts its action; extra
+  // scrolling is absorbed (invisibly, since the stage is pinned) until it has had its moment.
+  const stageRef = useRef(null);
+  const copyRef = useRef(null);
+  const gateRef = useRef({ role: 0, readyAt: 0, inside: false });
+  const [fitsScreen, setFitsScreen] = useState(true);
+  const [hintSeen, setHintSeen] = useState(false);
+  const pinned = compact && !liteMode && fitsScreen;
+
+  useEffect(() => {
+    if (personaIdx > 0) setHintSeen(true);
+  }, [personaIdx]);
+
+  // Odd screens (big font settings, tiny or folded displays): if the copy can't fit next to a
+  // decent-sized figure, fall back to normal scrolling so nothing is ever cut off.
+  useEffect(() => {
+    setFitsScreen(true);
+  }, [compact, landscapePhone]);
+  useLayoutEffect(() => {
+    if (!pinned) return;
+    const stage = stageRef.current;
+    const copy = copyRef.current;
+    if (!stage || !copy) return;
+    const room = landscapePhone ? stage.offsetHeight - 16 : stage.offsetHeight * 0.64;
+    if (copy.offsetHeight > room) setFitsScreen(false);
+  }, [pinned, landscapePhone]);
+
+  useEffect(() => {
+    if (!pinned) return undefined;
+    const runway = avatarRunwayRef.current;
+    const stage = stageRef.current;
+    if (!runway || !stage) return undefined;
+    const N = HERO_PERSONAS_V34.length;
+    const DWELL = 1500; // ms each role gets before the next swipe can move on
+    const coarse = window.matchMedia('(pointer: coarse)').matches;
+    const g = gateRef.current;
+    let zone = Math.max(1, Math.round(stage.offsetHeight * ROLE_ZONE));
+    const runwayTop = () => runway.getBoundingClientRect().top + window.scrollY;
+    let lastOff = window.scrollY - runwayTop();
+    let pulsing = false;
+
+    const hold = (top, off) => {
+      scrollGate.lastClampAt = performance.now();
+      jumpTo(top + off);
+      if (coarse && !pulsing) {
+        // Stops a fling outright on touch screens; invisible because the stage is pinned.
+        pulsing = true;
+        const html = document.documentElement;
+        html.style.overflow = 'hidden';
+        setTimeout(() => {
+          html.style.overflow = '';
+          pulsing = false;
+        }, 90);
+      }
+    };
+
+    const onScroll = () => {
+      const now = performance.now();
+      const top = runwayTop();
+      const off = window.scrollY - top;
+      const fromAbove = lastOff < 0;
+      lastOff = off;
+      const posRole = Math.max(0, Math.min(N - 1, Math.floor((off + zone / 2) / zone)));
+      const released = g.role === N - 1 && now >= g.readyAt;
+
+      if (now < scrollGate.bypassUntil) {
+        // Menu jumps, dot taps and settling glide straight through.
+        if (!g.inside || posRole !== g.role) g.readyAt = now + DWELL;
+        g.role = posRole;
+        g.inside = off >= 0 && off <= N * zone;
+      } else if (off < 0) {
+        g.role = 0;
+        g.inside = false;
+      } else if (off > N * zone && !(g.inside && !released)) {
+        g.role = N - 1;
+        g.inside = false;
+      } else {
+        if (!g.inside) {
+          g.inside = true;
+          g.role = fromAbove ? 0 : posRole;
+          g.readyAt = now + DWELL;
+        }
+        if (posRole < g.role) {
+          g.role = posRole; // going back up is never held
+          g.readyAt = now + 500;
+        } else if (posRole > g.role && now >= g.readyAt) {
+          g.role += 1; // one role per swipe, however hard the swipe
+          g.readyAt = now + DWELL;
+        }
+        const limit = g.role * zone + zone / 2 - 2;
+        const lastAndReady = g.role === N - 1 && now >= g.readyAt;
+        if (off > limit && !lastAndReady) hold(top, limit);
+      }
+      targetSpinUnitsRef.current = g.role;
+    };
+    const onResize = () => {
+      zone = Math.max(1, Math.round(stage.offsetHeight * ROLE_ZONE));
+    };
+
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onResize);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onResize);
+      document.documentElement.style.overflow = '';
+    };
+  }, [pinned]);
+
+  const pickRole = useCallback(
+    (idx) => {
+      const N = HERO_PERSONAS_V34.length;
+      const i = ((idx % N) + N) % N;
+      const runway = avatarRunwayRef.current;
+      const stage = stageRef.current;
+      if (pinned && runway && stage) {
+        soundEngine.playStamp();
+        const top = runway.getBoundingClientRect().top + window.scrollY;
+        glideTo(top + i * Math.round(stage.offsetHeight * ROLE_ZONE), 0.7);
+      } else {
+        selectPersona(i);
+      }
+    },
+    [pinned, selectPersona]
+  );
 
   // Header slides away while you scroll down and comes back as soon as you scroll up.
   const headerRef = useRef(null);
@@ -526,6 +716,10 @@ export default function HeroStageV34({
       raf = null;
       const y = window.scrollY;
       const dy = y - lastY;
+      if (justClamped()) {
+        lastY = y;
+        return;
+      }
       if (y < 80 || el.contains(document.activeElement)) setHeaderHidden(false);
       else if (dy > 6) setHeaderHidden(true);
       else if (dy < -6) setHeaderHidden(false);
@@ -543,6 +737,104 @@ export default function HeroStageV34({
   }, []);
 
   const activePersona = HERO_PERSONAS_V34[personaIdx] || HERO_PERSONAS_V34[0];
+
+  const renderStage = (fill) => (
+    <SwirlMorphAvatarStage
+      personaIdx={personaIdx}
+      targetSpinUnitsRef={targetSpinUnitsRef}
+      onSyncVisualIdx={handleSyncVisualIdx}
+      liteMode={liteMode}
+      fill={fill}
+      onCycleNext={() => pickRole(personaIdx + 1)}
+    />
+  );
+
+  // Four small dots: where you are in the roles, and a way to jump between them.
+  const roleDots = (
+    <div className="flex items-center -my-3" role="group" aria-label="Choose a role">
+      {HERO_PERSONAS_V34.map((p, i) => {
+        const on = i === personaIdx;
+        return (
+          <button
+            key={p.id}
+            type="button"
+            onClick={() => pickRole(i)}
+            aria-label={`Show the ${p.role}`}
+            aria-current={on ? 'step' : undefined}
+            className="h-11 w-7 flex items-center justify-center cursor-pointer group"
+          >
+            <span
+              className={`block h-1.5 rounded-full transition-all duration-300 ${
+                on ? 'w-5' : 'w-1.5 bg-white/30 group-hover:bg-white/60'
+              }`}
+              style={on ? { backgroundColor: p.accentHex } : undefined}
+            />
+          </button>
+        );
+      })}
+    </div>
+  );
+
+  // Role copy for phones and tablets: fixed line counts so the figure never jumps between roles.
+  const renderCopy = (side) => (
+    <div className={side ? 'text-left space-y-2' : 'text-center space-y-2.5 [@media(max-height:700px)]:space-y-2'}>
+      <div className={`flex items-center gap-2 ${side ? '' : 'justify-center'}`}>
+        <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-white/60">What I do</span>
+        {roleDots}
+      </div>
+      <div>
+        <h2
+          className={`font-instrument font-normal text-white leading-none ${
+            side ? 'text-3xl' : 'text-[2.4rem] [@media(max-height:700px)]:text-[2rem]'
+          }`}
+        >
+          The{' '}
+          <span className="italic transition-colors duration-300" style={{ color: activePersona.accentHex }}>
+            {activePersona.role}.
+          </span>
+        </h2>
+        <span className="font-mono text-xs font-semibold mt-1.5 block" style={{ color: activePersona.accentHex }}>
+          {activePersona.title}
+        </span>
+      </div>
+      <p
+        className={`text-sm text-white/80 leading-normal max-w-md ${
+          side
+            ? 'line-clamp-2 min-h-[3em]'
+            : 'mx-auto line-clamp-3 min-h-[4.5em] [@media(max-height:700px)]:line-clamp-2 [@media(max-height:700px)]:min-h-[3em]'
+        }`}
+      >
+        {activePersona.summary}
+      </p>
+      <p className="font-mono text-xs text-white/70 truncate">
+        <span className="text-white font-semibold">{activePersona.price}</span>
+        <span className="text-white/60"> · </span>
+        {activePersona.priceNote}
+      </p>
+      <div className={`flex gap-2.5 ${side ? '' : 'justify-center'}`}>
+        <a
+          href={`#${activePersona.demo.target}`}
+          aria-label={activePersona.demo.label}
+          onClick={() => soundEngine.playClick()}
+          className="h-11 px-4 inline-flex items-center gap-1.5 rounded-full border border-white/25 text-white hover:bg-white/10 font-mono text-xs transition-colors whitespace-nowrap"
+        >
+          <span>See the demo</span>
+          <ArrowDown className="w-3.5 h-3.5" />
+        </a>
+        <a
+          href="#project"
+          onClick={() => {
+            soundEngine.playClick();
+            prefillBrief({ scope: activePersona.scope, budgetId: activePersona.budgetId });
+          }}
+          className="h-11 px-4 inline-flex items-center gap-1.5 rounded-full bg-white text-black hover:bg-emerald-300 font-mono text-xs font-bold transition-colors whitespace-nowrap"
+        >
+          <span>Brief this</span>
+          <ArrowRight className="w-3.5 h-3.5" />
+        </a>
+      </div>
+    </div>
+  );
 
   return (
     <div className="bg-[#050506] text-white">
@@ -717,87 +1009,130 @@ export default function HeroStageV34({
         </div>
       </section>
 
-      {/* Beat 2: Swirl-Morph 3D Stage (Zero pills, zero floating head badge, crisp non-text step dots) */}
-      <section
-        ref={avatarRunwayRef}
-        id="avatars"
-        className={`relative border-t border-white/10 overflow-x-clip ${
-          liteMode ? 'py-12' : 'min-h-[280vh]'
-        }`}
-      >
-        <div
-          className={`${
-            liteMode ? '' : 'sticky top-12 min-h-[calc(100vh-3rem)]'
-          } max-w-6xl mx-auto px-5 sm:px-10 py-8 sm:py-12 flex flex-col justify-center`}
+      {pinned ? (
+        /* Beat 2 (phones & tablets): full-screen stage, one role per swipe */
+        <section
+          ref={avatarRunwayRef}
+          id="avatars"
+          data-settle="enter"
+          className="relative pj-runway border-t border-white/10"
         >
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
-            <div className="lg:col-span-7 w-full">
-              <SwirlMorphAvatarStage
-                personaIdx={personaIdx}
-                targetSpinUnitsRef={targetSpinUnitsRef}
-                onSyncVisualIdx={handleSyncVisualIdx}
-                liteMode={liteMode}
-                onCycleNext={() => selectPersona(personaIdx + 1)}
-              />
+          <div
+            ref={stageRef}
+            className={`sticky top-0 pj-fullvh overflow-hidden flex ${
+              landscapePhone ? 'flex-row items-center' : 'flex-col'
+            }`}
+          >
+            <div className={`relative min-h-0 ${landscapePhone ? 'w-1/2 h-full' : 'flex-1 w-full'}`}>
+              {renderStage(true)}
+              {!hintSeen && personaIdx === 0 && (
+                <div aria-hidden="true" className="absolute bottom-1 inset-x-0 flex justify-center pointer-events-none">
+                  <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-white/60 animate-pulse">
+                    <ChevronsUp className="w-3.5 h-3.5" />
+                    Swipe for the next role
+                  </span>
+                </div>
+              )}
             </div>
-
-            <div className="lg:col-span-5 flex flex-col items-center lg:items-start text-center lg:text-left space-y-5">
-              <div>
-                <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-white/60 block mb-2">
-                  What I do · {personaIdx + 1} of {HERO_PERSONAS_V34.length}
-                </span>
-                <h2 className="font-instrument text-4xl sm:text-5xl font-normal text-white leading-tight">
-                  The{' '}
+            <div
+              ref={copyRef}
+              className={`shrink-0 ${
+                landscapePhone ? 'w-1/2 pl-2 pr-6' : 'w-full px-5 pt-1 pb-[max(1.25rem,env(safe-area-inset-bottom))]'
+              }`}
+            >
+              {renderCopy(landscapePhone)}
+            </div>
+          </div>
+        </section>
+      ) : compact ? (
+        /* Beat 2 (phones, reduced motion or screens too small to pin): a simple block, dots switch roles */
+        <section ref={avatarRunwayRef} id="avatars" className="relative border-t border-white/10 py-10">
+          <div className="max-w-xl mx-auto px-5">
+            <div className="h-[340px]">{renderStage(true)}</div>
+            <div className="mt-4">{renderCopy(false)}</div>
+          </div>
+        </section>
+      ) : (
+        /* Beat 2 (desktop): sticky stage, roles follow the scroll */
+        <section
+          ref={avatarRunwayRef}
+          id="avatars"
+          className={`relative border-t border-white/10 overflow-x-clip ${
+            liteMode ? 'py-12' : 'min-h-[280vh]'
+          }`}
+        >
+          <div
+            className={`${
+              liteMode ? '' : 'sticky top-12 min-h-[calc(100vh-3rem)]'
+            } max-w-6xl mx-auto px-5 sm:px-10 py-8 sm:py-12 flex flex-col justify-center`}
+          >
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
+              <div className="lg:col-span-7 w-full">
+                {renderStage(false)}
+              </div>
+  
+              <div className="lg:col-span-5 flex flex-col items-center lg:items-start text-center lg:text-left space-y-5">
+                <div>
+                  <div className="flex items-center gap-2 mb-2 justify-center lg:justify-start">
+                    <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-white/60">
+                      What I do
+                    </span>
+                    {roleDots}
+                  </div>
+                  <h2 className="font-instrument text-4xl sm:text-5xl font-normal text-white leading-tight">
+                    The{' '}
+                    <span
+                      className="italic transition-colors duration-300"
+                      style={{ color: activePersona.accentHex }}
+                    >
+                      {activePersona.role}.
+                    </span>
+                  </h2>
                   <span
-                    className="italic transition-colors duration-300"
+                    className="font-mono text-xs font-semibold mt-1 block"
                     style={{ color: activePersona.accentHex }}
                   >
-                    {activePersona.role}.
+                    {activePersona.title}
                   </span>
-                </h2>
-                <span
-                  className="font-mono text-xs font-semibold mt-1 block"
-                  style={{ color: activePersona.accentHex }}
-                >
-                  {activePersona.title}
-                </span>
-              </div>
-
-              <p className="text-sm sm:text-base text-white/80 leading-relaxed max-w-md min-h-[72px]">
-                {activePersona.summary}
-              </p>
-
-              <p className="font-mono text-xs text-white/70">
-                <span className="text-white font-semibold">{activePersona.price}</span>
-                <span className="text-white/60"> · </span>
-                {activePersona.priceNote}
-              </p>
-
-              <div className="flex flex-wrap justify-center lg:justify-start gap-2.5">
-                <a
-                  href={`#${activePersona.demo.target}`}
-                  onClick={() => soundEngine.playClick()}
-                  className="h-11 px-4 inline-flex items-center gap-1.5 rounded-full border border-white/25 text-white hover:bg-white/10 font-mono text-xs transition-colors"
-                >
-                  <span>{activePersona.demo.label}</span>
-                  <ArrowDown className="w-3.5 h-3.5" />
-                </a>
-                <a
-                  href="#project"
-                  onClick={() => {
-                    soundEngine.playClick();
-                    prefillBrief({ scope: activePersona.scope, budgetId: activePersona.budgetId });
-                  }}
-                  className="h-11 px-4 inline-flex items-center gap-1.5 rounded-full bg-white text-black hover:bg-emerald-300 font-mono text-xs font-bold transition-colors"
-                >
-                  <span>Brief this</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </a>
+                </div>
+  
+                <p className="text-sm sm:text-base text-white/80 leading-relaxed max-w-md min-h-[72px]">
+                  {activePersona.summary}
+                </p>
+  
+                <p className="font-mono text-xs text-white/70">
+                  <span className="text-white font-semibold">{activePersona.price}</span>
+                  <span className="text-white/60"> · </span>
+                  {activePersona.priceNote}
+                </p>
+  
+                <div className="flex flex-wrap justify-center lg:justify-start gap-2.5">
+                  <a
+                    href={`#${activePersona.demo.target}`}
+                    aria-label={activePersona.demo.label}
+                    onClick={() => soundEngine.playClick()}
+                    className="h-11 px-4 inline-flex items-center gap-1.5 rounded-full border border-white/25 text-white hover:bg-white/10 font-mono text-xs transition-colors"
+                  >
+                    <span>See the demo</span>
+                    <ArrowDown className="w-3.5 h-3.5" />
+                  </a>
+                  <a
+                    href="#project"
+                    onClick={() => {
+                      soundEngine.playClick();
+                      prefillBrief({ scope: activePersona.scope, budgetId: activePersona.budgetId });
+                    }}
+                    className="h-11 px-4 inline-flex items-center gap-1.5 rounded-full bg-white text-black hover:bg-emerald-300 font-mono text-xs font-bold transition-colors"
+                  >
+                    <span>Brief this</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </a>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
     </div>
   );
 }

@@ -230,7 +230,7 @@ export const v34Services = [
       'Packaging & visual identity'
     ],
     price: '₹18,500+',
-    priceNote: 'Boutique capsule: 6 stills + 1 reel in 48h',
+    priceNote: '6 stills + 1 reel in 48h',
     scope: 'AI shoots & brand visuals',
     budgetId: 'boutique',
     demo: { target: 'atelier-envelope', label: 'Try the AI shoot demo' }
@@ -251,7 +251,7 @@ export const v34Services = [
       'Fast mobile product pages'
     ],
     price: '₹45,000+',
-    priceNote: 'Launch sprint · final quote after scoping',
+    priceNote: 'quoted after scoping',
     scope: 'Website or storefront',
     budgetId: 'sprint',
     demo: { target: 'showcase-web', label: 'Try the storefront demo' }
@@ -272,7 +272,7 @@ export const v34Services = [
       'Spreadsheet-to-app rebuilds'
     ],
     price: '₹70,000+',
-    priceNote: 'Product / ops build, scoped on our first call',
+    priceNote: 'scoped on our first call',
     scope: 'Ops system or AI tool',
     budgetId: 'mvp',
     demo: { target: 'showcase-ops', label: 'Try the ops app demo' }
@@ -293,7 +293,7 @@ export const v34Services = [
       'Fractional or founding PM roles'
     ],
     price: 'Custom or monthly',
-    priceNote: 'One-off audits or an ongoing advisory retainer',
+    priceNote: 'audits or retainers',
     scope: 'Product strategy / PM role',
     budgetId: 'custom',
     demo: { target: 'manifesto', label: 'See how I work' }
