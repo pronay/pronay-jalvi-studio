@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { Volume2, VolumeX, ArrowDown, ArrowRight, Accessibility, RotateCw, Palette } from 'lucide-react';
 import { v34Profile, v34Services } from '../data/v34Data';
 import { prefillBrief } from '../utils/briefPrefillV34';
-import { buildVoxelPersona, voxelMeshes, HEAD_OFFSET_Y } from '../avatar/voxelPronayV34';
+import { createVoxelRig, buildOrbitProps, voxelMeshes } from '../avatar/voxelPronayV34';
 // Tile 1 Canvas: Animated Pixelated Iridescent Mosaic "P"
 export function PixelMosaicP({ liteMode }) {
   const canvasRef = useRef(null);
@@ -176,11 +176,6 @@ function SwirlMorphAvatarStage({ personaIdx, targetSpinUnitsRef, onSyncVisualIdx
       metalness: 0.9,
       roughness: 0.12
     });
-    const goldMat = new THREE.MeshStandardMaterial({
-      color: 0xf6c667,
-      metalness: 0.85,
-      roughness: 0.18
-    });
     const outfitMat = new THREE.MeshStandardMaterial({
       color: HERO_PERSONAS_V34[0].outfitNum,
       metalness: 0.3,
@@ -228,27 +223,44 @@ function SwirlMorphAvatarStage({ personaIdx, targetSpinUnitsRef, onSyncVisualIdx
     const voxelGeo = new THREE.BoxGeometry(VOXEL * 0.97, VOXEL * 0.97, VOXEL * 0.97);
     const voxelMat = new THREE.MeshStandardMaterial({ roughness: 0.62, metalness: 0.04 });
     const voxelGlowMat = new THREE.MeshBasicMaterial({ toneMapped: false });
-    const personaGroups = [];
-    const personaHeads = [];
-    HERO_PERSONAS_V34.forEach((persona) => {
-      const { body, head } = buildVoxelPersona(persona.id);
-      const group = new THREE.Group();
-      voxelMeshes(body, voxelGeo, voxelMat, voxelGlowMat, VOXEL).forEach((m) => group.add(m));
-      const headPivot = new THREE.Group();
-      headPivot.position.y = HEAD_OFFSET_Y * VOXEL;
-      voxelMeshes(head, voxelGeo, voxelMat, voxelGlowMat, VOXEL).forEach((m) => headPivot.add(m));
-      group.add(headPivot);
-      characterRig.add(group);
-      personaGroups.push(group);
-      personaHeads.push(headPivot);
+    const rigs = HERO_PERSONAS_V34.map((persona) => {
+      const rig = createVoxelRig(persona.id, {
+        geometry: voxelGeo,
+        litMaterial: voxelMat,
+        glowMaterial: voxelGlowMat,
+        size: VOXEL
+      });
+      characterRig.add(rig.group);
+      return rig;
     });
+
+    // Three small role props orbit the figure (one set per role).
+    const PROP_VOXEL = 0.045;
+    const propGeo = new THREE.BoxGeometry(PROP_VOXEL * 0.96, PROP_VOXEL * 0.96, PROP_VOXEL * 0.96);
+    const orbiters = [0, 1, 2].map(() => {
+      const slot = new THREE.Group();
+      worldGroup.add(slot);
+      return slot;
+    });
+    const orbitSets = HERO_PERSONAS_V34.map((persona) =>
+      buildOrbitProps(persona.id, persona.accentNum).map(({ grid, pivot }, i) => {
+        const prop = new THREE.Group();
+        voxelMeshes(grid, propGeo, voxelMat, voxelGlowMat, PROP_VOXEL, pivot).forEach((m) => prop.add(m));
+        orbiters[i].add(prop);
+        return prop;
+      })
+    );
+    let clock = 0;
 
     const applyVisualPersona = (idx) => {
       activeVisualIdxRef.current = idx;
       const p = HERO_PERSONAS_V34[idx] || HERO_PERSONAS_V34[0];
-      personaGroups.forEach((grp, i) => {
-        grp.visible = i === idx;
+      const changed = rigs[idx] && !rigs[idx].group.visible;
+      rigs.forEach((rig, i) => {
+        rig.group.visible = i === idx;
       });
+      orbitSets.forEach((set, i) => set.forEach((prop) => (prop.visible = i === idx)));
+      if (changed) rigs[idx].wave(clock);
       outfitMat.color.setHex(p.outfitNum);
       auraMat.color.setHex(p.accentNum);
       auraMat.emissive.setHex(p.accentNum);
@@ -260,18 +272,6 @@ function SwirlMorphAvatarStage({ personaIdx, targetSpinUnitsRef, onSyncVisualIdx
     applyVisualPersonaRef.current = applyVisualPersona;
     applyVisualPersona(activeVisualIdxRef.current);
 
-    const orbiters = [0, 1, 2].map((i) => {
-      const mesh = new THREE.Mesh(
-        i === 0
-          ? new THREE.OctahedronGeometry(0.14)
-          : i === 1
-            ? new THREE.TorusGeometry(0.11, 0.035, 10, 24)
-            : new THREE.BoxGeometry(0.16, 0.16, 0.16),
-        i === 1 ? goldMat : auraMat
-      );
-      worldGroup.add(mesh);
-      return mesh;
-    });
 
     const pointer = new THREE.Vector2(0, 0);
     const onPointerMove = (e) => {
@@ -322,14 +322,17 @@ function SwirlMorphAvatarStage({ personaIdx, targetSpinUnitsRef, onSyncVisualIdx
       const dt = Math.min(0.05, Math.max(0.002, (now - prevNow) / 1000));
       prevNow = now;
       const t = (now - startMs) / 1000;
+      clock = t;
 
       if (!liteMode) {
         worldGroup.rotation.y += (pointer.x * 0.28 - worldGroup.rotation.y) * 0.06;
         worldGroup.rotation.x += (-pointer.y * 0.1 - worldGroup.rotation.x) * 0.06;
-        personaHeads.forEach((h) => {
-          h.rotation.y += (pointer.x * 0.35 - h.rotation.y) * 0.1;
-          h.rotation.x += (-pointer.y * 0.12 - h.rotation.x) * 0.1;
-        });
+        const rig = rigs[activeVisualIdxRef.current];
+        if (rig) {
+          rig.head.rotation.y += (pointer.x * 0.35 - rig.head.rotation.y) * 0.1;
+          rig.head.rotation.x += (-pointer.y * 0.12 - rig.head.rotation.x) * 0.1;
+          rig.update(t);
+        }
         characterRig.position.y = Math.sin(t * 2.1) * 0.035;
         pedestalOuter.rotation.z = t * 0.32;
 
@@ -365,15 +368,16 @@ function SwirlMorphAvatarStage({ personaIdx, targetSpinUnitsRef, onSyncVisualIdx
         swirlRingMat.opacity = 0.24;
       }
 
+      // Phones get a tighter, lower orbit so props never cross the face.
+      const compact = camera.aspect < 0.9;
+      const rx = compact ? 1.3 : 1.68;
+      const rz = compact ? 0.6 : 0.85;
+      const baseY = compact ? 0.55 : 0.95;
       orbiters.forEach((m, idx) => {
         const ang = t * 0.65 + (idx * Math.PI * 2) / 3;
-        m.position.set(
-          Math.cos(ang) * 1.68,
-          0.95 + Math.sin(t * 1.8 + idx) * 0.22,
-          Math.sin(ang) * 0.85
-        );
-        m.rotation.x = t * 0.7;
-        m.rotation.y = t * 0.9;
+        m.position.set(Math.cos(ang) * rx, baseY + Math.sin(t * 1.8 + idx) * 0.16, Math.sin(ang) * rz);
+        m.rotation.y = Math.sin(t * 0.9 + idx) * 0.6;
+        m.rotation.z = Math.sin(t * 1.3 + idx) * 0.15;
       });
 
       renderer.render(scene, camera);
