@@ -136,7 +136,7 @@ export default function PageNavigatorV34({ onNavigateSection, chapters }) {
               </button>
             </div>
 
-            <div className="grid grid-cols-1 gap-1 max-h-[52vh] overflow-y-auto">
+            <div data-lenis-prevent className="grid grid-cols-1 gap-1 max-h-[52vh] overflow-y-auto overscroll-contain">
               {chapters.map((ch, idx) => {
                 const isActive = idx === activeIdx;
                 return (

@@ -24,13 +24,6 @@ const V34_CHAPTERS = [
   { id: 'arcade', num: '09', label: 'Pocket Boy', tag: 'Bonus games' }
 ];
 
-// Demo anchors inside chapter 03, used for the jump-transition label.
-const V34_SUB_ANCHORS = {
-  'atelier-envelope': { num: '03', label: 'AI shoot demo' },
-  'showcase-ops': { num: '03', label: 'Ops app demo' },
-  'showcase-web': { num: '03', label: 'Storefront demo' }
-};
-
 const prefersReducedMotion = () => {
   try {
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -45,14 +38,8 @@ export default function V34App() {
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [liteMode, setLiteMode] = useState(prefersReducedMotion);
   const [liveTime, setLiveTime] = useState('');
-  const [transitionVeil, setTransitionVeil] = useState({
-    active: false,
-    num: '',
-    label: ''
-  });
 
   const lenisRef = useRef(null);
-  const navTimersRef = useRef([]);
 
   useEffect(() => {
     soundEngine.setEnabled(false);
@@ -115,65 +102,27 @@ export default function V34App() {
     };
   }, [liteMode]);
 
-  useEffect(() => {
-    return () => {
-      navTimersRef.current.forEach(clearTimeout);
-    };
-  }, []);
-
+  // One continuous glide to any section: no overlay, no jump cut.
+  // Lands just below the sticky header; long trips take a little longer.
   const navigateToSection = useCallback(
     (targetId) => {
-      navTimersRef.current.forEach(clearTimeout);
-      navTimersRef.current = [];
-
       const targetEl = targetId === 'top' ? null : document.getElementById(targetId);
       if (targetId !== 'top' && !targetEl) return;
-
-      const startY = window.scrollY;
+      const headerH = document.querySelector('header')?.getBoundingClientRect().height || 64;
       const targetY =
         targetId === 'top'
           ? 0
-          : Math.max(0, targetEl.getBoundingClientRect().top + window.scrollY - 24);
-      const dist = Math.abs(targetY - startY);
-      const chapter =
-        V34_CHAPTERS.find((c) => c.id === targetId) || V34_SUB_ANCHORS[targetId] || null;
+          : Math.max(0, targetEl.getBoundingClientRect().top + window.scrollY - headerH - 8);
+      const dist = Math.abs(targetY - window.scrollY);
 
-      if (liteMode || dist < 900) {
-        if (!liteMode && lenisRef.current) {
-          lenisRef.current.scrollTo(targetY, { duration: 0.65 });
-        } else {
-          window.scrollTo({ top: targetY, behavior: 'auto' });
-        }
+      if (liteMode || !lenisRef.current) {
+        window.scrollTo({ top: targetY, behavior: liteMode ? 'auto' : 'smooth' });
         return;
       }
-
-      const goingDown = targetY > startY;
-      const settleOriginY = goingDown ? Math.max(0, targetY - 44) : targetY + 44;
-
-      setTransitionVeil({
-        active: true,
-        num: chapter?.num || '→',
-        label: chapter?.label || 'Navigating'
+      lenisRef.current.scrollTo(targetY, {
+        duration: Math.min(1.6, 0.7 + dist / 9000),
+        easing: (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
       });
-
-      const t1 = setTimeout(() => {
-        if (lenisRef.current) {
-          lenisRef.current.scrollTo(settleOriginY, { immediate: true });
-        } else {
-          window.scrollTo(0, settleOriginY);
-        }
-      }, 170);
-
-      const t2 = setTimeout(() => {
-        if (lenisRef.current) {
-          lenisRef.current.scrollTo(targetY, { duration: 0.45 });
-        } else {
-          window.scrollTo({ top: targetY, behavior: 'smooth' });
-        }
-        setTransitionVeil((v) => ({ ...v, active: false }));
-      }, 215);
-
-      navTimersRef.current.push(t1, t2);
     },
     [liteMode]
   );
@@ -213,7 +162,7 @@ export default function V34App() {
   return (
     <div
       onClick={handleAnchorDelegation}
-      className="min-h-screen bg-[#050506] text-white font-inter antialiased selection:bg-[#2F80ED] selection:text-white"
+      className={`${liteMode ? 'pj-lite ' : ''}min-h-screen bg-[#050506] text-white font-inter antialiased selection:bg-[#2F80ED] selection:text-white`}
     >
       <div
         aria-hidden="true"
@@ -225,21 +174,6 @@ export default function V34App() {
             'linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0.55) 55%, rgba(0,0,0,0) 100%)'
         }}
       />
-
-      <div
-        aria-hidden="true"
-        className={`fixed inset-0 z-50 pointer-events-none flex items-center justify-center bg-[#09090C]/75 backdrop-blur-[8px] transition-opacity duration-300 ${
-          transitionVeil.active ? 'opacity-100' : 'opacity-0'
-        }`}
-      >
-        <div className="px-5 py-2.5 rounded-full bg-[#151519]/95 border border-white/15 shadow-2xl flex items-center gap-2.5">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-          <span className="font-mono text-xs text-white/55">{transitionVeil.num}</span>
-          <span className="font-inter text-sm font-medium text-white">
-            {transitionVeil.label}
-          </span>
-        </div>
-      </div>
 
       <HeroStageV34
         soundEnabled={soundEnabled}

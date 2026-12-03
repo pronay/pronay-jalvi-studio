@@ -128,7 +128,7 @@ export default function WorkShowcaseV34() {
             <span className="font-mono text-xs text-black/60 block">
               02 · Ops app demo
             </span>
-            <h3 className="font-inter text-2xl sm:text-4xl font-semibold tracking-tight leading-tight">
+            <h3 className="reveal font-inter text-2xl sm:text-4xl font-semibold tracking-tight leading-tight">
               Four scattered channels. One calm app.
             </h3>
             <p className="text-sm text-black/70 leading-relaxed">
@@ -423,7 +423,7 @@ export default function WorkShowcaseV34() {
               <span className="font-mono text-xs text-black/60 block">
                 03 · Storefront demo
               </span>
-              <h3 className="font-inter text-2xl sm:text-4xl font-semibold tracking-tight leading-tight">
+              <h3 className="reveal font-inter text-2xl sm:text-4xl font-semibold tracking-tight leading-tight">
                 A pretty template vs. a page built to convert
               </h3>
               <p className="text-sm text-black/70 leading-relaxed">

@@ -337,7 +337,7 @@ export default function DitherChessTrackRecordV34({ liteMode }) {
   }, [liteMode]);
 
   return (
-    <section id="chessboard" className="bg-[#0C0C0E] text-[#C8FFE8] border-y border-[#C8FFE8]/20 py-16 sm:py-24">
+    <section id="chessboard" className="relative z-10 -mt-10 sm:-mt-14 rounded-t-[28px] sm:rounded-t-[48px] bg-[#0C0C0E] text-[#C8FFE8] py-20 sm:py-28">
       <div className="max-w-6xl mx-auto px-5 sm:px-10">
 
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
@@ -345,7 +345,7 @@ export default function DitherChessTrackRecordV34({ liteMode }) {
             <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#C8FFE8]/60 block mb-2">
               Experience · interactive 3D board
             </span>
-            <h2 className="font-instrument text-4xl sm:text-5xl font-normal tracking-tight text-[#C8FFE8]">
+            <h2 className="reveal font-instrument text-4xl sm:text-5xl font-normal tracking-tight text-[#C8FFE8]">
               Every move on the board.
             </h2>
             <p className="font-mono text-xs text-[#C8FFE8]/65 mt-2">

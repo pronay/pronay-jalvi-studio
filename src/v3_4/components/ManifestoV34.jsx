@@ -209,7 +209,7 @@ export default function ManifestoV34({ liteMode }) {
   };
 
   return (
-    <section id="manifesto" className="bg-[#0B0B0D] text-white border-t border-white/15">
+    <section id="manifesto" className="bg-[#0B0B0D] text-white">
       <div className="max-w-5xl mx-auto px-5 sm:px-10 py-20 sm:py-28">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
           <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-white/60">

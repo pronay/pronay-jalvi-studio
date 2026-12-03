@@ -232,7 +232,7 @@ export default function ProjectDispatchFooterV34({
             <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-black/60 block mb-3">
               Before you brief me
             </span>
-            <h2 className="font-inter text-3xl sm:text-4xl font-semibold tracking-tight">
+            <h2 className="reveal font-inter text-3xl sm:text-4xl font-semibold tracking-tight">
               Questions, answered.
             </h2>
           </div>
@@ -280,7 +280,7 @@ export default function ProjectDispatchFooterV34({
         <div className="max-w-2xl mx-auto px-5 sm:px-10">
           <div className="space-y-7">
             <div>
-              <h2 className="font-inter text-4xl sm:text-5xl font-semibold tracking-[-0.03em] mb-2">
+              <h2 className="reveal font-inter text-4xl sm:text-5xl font-semibold tracking-[-0.03em] mb-2">
                 Start a brief
               </h2>
               <p className="text-sm sm:text-base text-black/70">
@@ -549,14 +549,14 @@ export default function ProjectDispatchFooterV34({
         </div>
       </section>
 
-      <footer className="bg-[#050506] text-white pt-24 pb-12">
+      <footer className="relative z-10 -mt-10 sm:-mt-14 rounded-t-[28px] sm:rounded-t-[48px] bg-[#050506] text-white pt-24 pb-12">
         <div className="max-w-6xl mx-auto px-5 sm:px-10">
 
           <div className="text-center pb-14 sm:pb-16 border-b border-white/10">
             <span className="font-mono text-xs text-white/60 block mb-3">
               Got a bottleneck?
             </span>
-            <h2 className="font-inter text-4xl sm:text-6xl lg:text-7xl font-semibold tracking-[-0.04em] mb-6">
+            <h2 className="reveal font-inter text-4xl sm:text-6xl lg:text-7xl font-semibold tracking-[-0.04em] mb-6">
               Let’s make it{' '}
               <span className="font-instrument italic font-normal">effortless.</span>
             </h2>

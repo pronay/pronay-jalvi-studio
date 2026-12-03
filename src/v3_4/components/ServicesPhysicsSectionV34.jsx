@@ -593,7 +593,7 @@ export default function ServicesPhysicsSectionV34({ liteMode, onNavigateSection 
   };
 
   return (
-    <section id="services" className="bg-white text-[#111111] py-20 sm:py-28 border-t border-black/10">
+    <section id="services" className="relative z-10 -mt-10 sm:-mt-14 rounded-t-[28px] sm:rounded-t-[48px] bg-white text-[#111111] py-20 sm:py-28">
       <div className="max-w-6xl mx-auto px-5 sm:px-10">
 
         <div className="mb-12">
@@ -601,7 +601,7 @@ export default function ServicesPhysicsSectionV34({ liteMode, onNavigateSection 
             <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-black/60 block mb-3">
               Services &amp; pricing
             </span>
-            <h2 className="font-inter text-3xl sm:text-5xl font-semibold tracking-[-0.03em]">
+            <h2 className="reveal font-inter text-3xl sm:text-5xl font-semibold tracking-[-0.03em]">
               Clear starting prices.{' '}
               <span className="bg-gradient-to-r from-[#2548FF] via-[#0E9F6E] to-[#FF5D3A] bg-clip-text text-transparent">
                 No agency bloat.
@@ -616,7 +616,7 @@ export default function ServicesPhysicsSectionV34({ liteMode, onNavigateSection 
             {v34Services.map((srv) => (
               <article
                 key={srv.id}
-                className="flex flex-col rounded-3xl border border-black/10 bg-[#FAFAFA] p-5 sm:p-6"
+                className="reveal flex flex-col rounded-3xl border border-black/10 bg-[#FAFAFA] p-5 sm:p-6"
               >
                 <ServiceShapeIcon shape={srv.shape} color={srv.iconColor} />
                 <h3 className="font-inter text-lg font-semibold text-[#111111] mt-4 mb-1.5">

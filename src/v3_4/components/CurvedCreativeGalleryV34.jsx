@@ -182,7 +182,8 @@ function FullCaseExperienceOverlay({ initialIdx, onClose, onBookShoot, onMediaAu
       role="dialog"
       aria-modal="true"
       aria-label={current.title}
-      className="fixed inset-0 z-50 bg-[#F4F2EE] text-[#111111] overflow-y-auto v32-overlay-enter"
+      data-lenis-prevent
+      className="fixed inset-0 z-50 bg-[#F4F2EE] text-[#111111] overflow-y-auto overscroll-contain v32-overlay-enter"
     >
       <header className="sticky top-0 z-30 bg-[#F4F2EE]/85 backdrop-blur-md border-b border-black/10">
         <div className="max-w-6xl mx-auto px-4 sm:px-10 py-3 sm:py-3.5 flex items-center justify-between gap-3">
@@ -779,7 +780,7 @@ export default function CurvedCreativeGalleryV34({
     <>
       <section
         id="work"
-        className="relative overflow-x-hidden bg-white text-[#111111] pt-20 sm:pt-28 pb-12 sm:pb-16 border-t border-black/10"
+        className="relative z-10 -mt-10 sm:-mt-14 rounded-t-[28px] sm:rounded-t-[48px] overflow-x-hidden bg-white text-[#111111] pt-20 sm:pt-28 pb-12 sm:pb-16"
       >
         <div className="max-w-6xl mx-auto px-5 sm:px-10">
 
@@ -789,7 +790,7 @@ export default function CurvedCreativeGalleryV34({
               <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-black/60 block mb-3">
                 Live demos · try before you hire
               </span>
-              <h2 className="font-inter text-4xl sm:text-5xl font-semibold tracking-[-0.03em] leading-tight">
+              <h2 className="reveal font-inter text-4xl sm:text-5xl font-semibold tracking-[-0.03em] leading-tight">
                 Don&rsquo;t read a portfolio.{' '}
                 <span className="font-instrument italic font-normal text-black/80">
                   Try the work.
