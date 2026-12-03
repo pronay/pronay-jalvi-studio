@@ -541,8 +541,9 @@ export default function CurvedCreativeGalleryV34({
     let raf = null;
     const update = () => {
       raf = null;
-      // The site header only pins through the hero; once it's gone, dock at the very top.
-      const top = Math.max(0, document.querySelector('header')?.getBoundingClientRect().bottom ?? 0);
+      // Dock under the header while it's showing, at the very top while it's tucked away.
+      const header = document.querySelector('header');
+      const top = header && header.dataset.hidden !== 'true' ? header.offsetHeight : 0;
       setHeaderBottom(Math.max(0, Math.round(top)));
       const line = top + window.innerHeight * 0.35;
       let current = DEMO_PILLS[0].id;

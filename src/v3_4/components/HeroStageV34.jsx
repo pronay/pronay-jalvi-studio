@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { Volume2, VolumeX, ArrowDown, ArrowRight, Accessibility, RotateCw, Palette } from 'lucide-react';
+import { Volume2, VolumeX, ArrowDown, ArrowRight, Accessibility, Palette } from 'lucide-react';
 import { v34Profile, v34Services } from '../data/v34Data';
 import { prefillBrief } from '../utils/briefPrefillV34';
 import { createVoxelRig, buildOrbitProps, voxelMeshes } from '../avatar/voxelPronayV34';
@@ -104,6 +104,9 @@ export const HERO_PERSONAS_V34 = v34Services.map((srv) => ({
 }));
 
 function SwirlMorphAvatarStage({ personaIdx, targetSpinUnitsRef, onSyncVisualIdx, liteMode, onCycleNext }) {
+  // Kept in a ref so a new callback never tears down and rebuilds the WebGL scene.
+  const cycleNextRef = useRef(onCycleNext);
+  cycleNextRef.current = onCycleNext;
   const mountRef = useRef(null);
   const activeVisualIdxRef = useRef(personaIdx);
   const applyVisualPersonaRef = useRef(null);
@@ -280,7 +283,7 @@ function SwirlMorphAvatarStage({ personaIdx, targetSpinUnitsRef, onSyncVisualIdx
       pointer.y = -((e.clientY - r.top) / r.height) * 2 + 1;
     };
     const onDomClick = () => {
-      onCycleNext?.();
+      cycleNextRef.current?.();
     };
 
     renderer.domElement.addEventListener('pointermove', onPointerMove);
@@ -400,7 +403,7 @@ function SwirlMorphAvatarStage({ personaIdx, targetSpinUnitsRef, onSyncVisualIdx
       });
       renderer.dispose();
     };
-  }, [liteMode, onCycleNext]);
+  }, [liteMode]);
 
   const activePersona = HERO_PERSONAS_V34[personaIdx] || HERO_PERSONAS_V34[0];
 
@@ -428,14 +431,6 @@ function SwirlMorphAvatarStage({ personaIdx, targetSpinUnitsRef, onSyncVisualIdx
         aria-label={`3D avatar of Pronay as the ${activePersona.role}`}
       />
 
-      <button
-        type="button"
-        onClick={onCycleNext}
-        className="absolute bottom-2 left-1/2 -translate-x-1/2 z-20 min-h-[44px] px-4 rounded-full bg-white/10 hover:bg-white hover:text-black backdrop-blur-md border border-white/20 text-xs font-mono text-white flex items-center gap-2 cursor-pointer transition-colors whitespace-nowrap"
-      >
-        <RotateCw className="w-3.5 h-3.5" />
-        <span>Next service</span>
-      </button>
     </div>
   );
 }
@@ -516,12 +511,50 @@ export default function HeroStageV34({
     };
   }, [liteMode]);
 
+  // Header slides away while you scroll down and comes back as soon as you scroll up.
+  const headerRef = useRef(null);
+  const [headerH, setHeaderH] = useState(72);
+  const [headerHidden, setHeaderHidden] = useState(false);
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el) return undefined;
+    const ro = new ResizeObserver(() => setHeaderH(el.offsetHeight));
+    ro.observe(el);
+    let lastY = window.scrollY;
+    let raf = null;
+    const update = () => {
+      raf = null;
+      const y = window.scrollY;
+      const dy = y - lastY;
+      if (y < 80 || el.contains(document.activeElement)) setHeaderHidden(false);
+      else if (dy > 6) setHeaderHidden(true);
+      else if (dy < -6) setHeaderHidden(false);
+      if (Math.abs(dy) > 6) lastY = y;
+    };
+    const onScroll = () => {
+      if (raf === null) raf = requestAnimationFrame(update);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      ro.disconnect();
+      if (raf !== null) cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, []);
+
   const activePersona = HERO_PERSONAS_V34[personaIdx] || HERO_PERSONAS_V34[0];
 
   return (
     <div className="bg-[#050506] text-white">
-      {/* Clean Client-Facing Header */}
-      <header className="sticky top-0 z-40 bg-[#050506]/85 backdrop-blur-md border-b border-white/10">
+      <div aria-hidden="true" style={{ height: headerH }} />
+      <header
+        ref={headerRef}
+        data-hidden={headerHidden ? 'true' : 'false'}
+        onFocus={() => setHeaderHidden(false)}
+        className={`fixed top-0 inset-x-0 z-40 bg-[#050506]/85 backdrop-blur-md border-b border-white/10 transition-transform duration-300 ease-out ${
+          headerHidden ? '-translate-y-full' : 'translate-y-0'
+        }`}
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-10 py-3.5 flex items-center justify-between gap-2 sm:gap-4">
           <a href="#top" className="flex items-center gap-2.5 group min-w-0">
             <span className="w-7 h-7 rounded-full bg-white text-black font-mono text-xs font-bold flex items-center justify-center group-hover:scale-105 transition-transform">
@@ -709,31 +742,6 @@ export default function HeroStageV34({
             </div>
 
             <div className="lg:col-span-5 flex flex-col items-center lg:items-start text-center lg:text-left space-y-5">
-              <div
-                className="grid grid-cols-2 sm:flex sm:flex-wrap justify-center lg:justify-start gap-2 w-full sm:w-auto"
-                role="tablist"
-                aria-label="Services"
-              >
-                {HERO_PERSONAS_V34.map((p, idx) => {
-                  const isSel = idx === personaIdx;
-                  return (
-                    <button
-                      key={p.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={isSel}
-                      onClick={() => selectPersona(idx)}
-                      className={`min-h-[44px] px-3.5 rounded-full border font-mono text-xs transition-colors cursor-pointer ${
-                        isSel ? 'text-black font-semibold' : 'border-white/20 text-white/75 hover:text-white hover:border-white/45'
-                      }`}
-                      style={isSel ? { backgroundColor: p.accentHex, borderColor: p.accentHex } : undefined}
-                    >
-                      {p.tab}
-                    </button>
-                  );
-                })}
-              </div>
-
               <div>
                 <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-white/60 block mb-2">
                   What I do · {personaIdx + 1} of {HERO_PERSONAS_V34.length}

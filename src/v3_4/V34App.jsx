@@ -102,16 +102,15 @@ export default function V34App() {
   }, [liteMode]);
 
   // One continuous glide to any section: no overlay, no jump cut.
-  // Lands just below the sticky header; long trips take a little longer.
+  // Long trips take a little longer.
   const navigateToSection = useCallback(
     (targetId) => {
       const targetEl = targetId === 'top' ? null : document.getElementById(targetId);
       if (targetId !== 'top' && !targetEl) return;
-      const headerH = document.querySelector('header')?.getBoundingClientRect().height || 64;
-      const targetY =
-        targetId === 'top'
-          ? 0
-          : Math.max(0, targetEl.getBoundingClientRect().top + window.scrollY - headerH - 8);
+      // Scrolling down tucks the header away, so only leave room for it when heading up.
+      const headerH = document.querySelector('header')?.offsetHeight || 64;
+      const rawY = targetId === 'top' ? 0 : targetEl.getBoundingClientRect().top + window.scrollY;
+      const targetY = Math.max(0, rawY - (rawY < window.scrollY ? headerH + 8 : 16));
       const dist = Math.abs(targetY - window.scrollY);
 
       if (liteMode || !lenisRef.current) {
