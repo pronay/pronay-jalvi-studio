@@ -193,3 +193,10 @@
 .v32-overlay-enter {
   animation: v32-overlay-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
+
+/* Respect the system "reduce motion" setting for native smooth scrolling. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+}

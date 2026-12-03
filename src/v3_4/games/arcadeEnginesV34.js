@@ -25,8 +25,8 @@ export const ARCADE_CARTRIDGES = [
   {
     id: 'tetris',
     num: '03',
-    short: 'Tetris',
-    title: 'PIXEL TETRIS',
+    short: 'Blocks',
+    title: 'PIXEL BLOCKS',
     tagline: 'Clear rows · Classic 7-bag',
     hint: '◄ ► Move · A/▲ Rotate · ▼ Soft · B Drop',
     accent: '#F5A623'
@@ -445,7 +445,7 @@ function renderRally(ctx, st) {
 }
 
 // ============================================================================
-// 3. PIXEL TETRIS (10x16 grid with Ghost Piece + 7-bag)
+// 3. PIXEL BLOCKS (10x16 grid with Ghost Piece + 7-bag)
 // ============================================================================
 const TETROMINOS = [
   { id: 'I', color: '#38BDF8', shape: [[1, 1, 1, 1]] },

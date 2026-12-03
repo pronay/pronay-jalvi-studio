@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { RotateCcw, Smartphone, Sparkles, ArrowUpRight } from 'lucide-react';
+import { RotateCcw, Smartphone, Sparkles, ArrowUpRight, ArrowRight } from 'lucide-react';
 import { v34Services, v34OfferingsPile } from '../data/v34Data';
 import { soundEngine } from '../../v2/utils/soundEngine';
+import { prefillBrief } from '../utils/briefPrefillV34';
 export function ServiceShapeIcon({ shape, color }) {
   if (shape === 'burst') {
     return (
@@ -482,29 +483,29 @@ function TiltPhysicsOfferingsPile({ liteMode, onBookOffering }) {
   return (
     <div className="mt-16">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-        <span className="font-mono text-[11px] text-black/60 flex items-center gap-1.5">
+        <span className="font-mono text-xs text-black/70 flex items-center gap-1.5">
           <Sparkles className="w-3.5 h-3.5 text-[#0066FF]" />
-          <span>Modular Capabilities · Drag, toss, or tilt phone to sort</span>
+          <span>Or mix &amp; match · drag, toss or tilt your phone</span>
         </span>
 
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={requestTiltPermission}
-            className={`px-3 py-1 rounded-full font-mono text-[11px] flex items-center gap-1.5 cursor-pointer transition-colors ${
+            className={`min-h-[44px] sm:min-h-[36px] px-3.5 rounded-full font-mono text-xs flex items-center gap-1.5 cursor-pointer transition-colors ${
               tiltStatus === 'active'
                 ? 'bg-emerald-100 text-emerald-800 font-semibold'
                 : 'bg-[#F5F5F5] hover:bg-black hover:text-white text-black/75'
             }`}
           >
             <Smartphone className="w-3 h-3" />
-            <span>{tiltStatus === 'active' ? 'Tilt Gravity Active' : 'Enable Phone Tilt'}</span>
+            <span>{tiltStatus === 'active' ? 'Tilt on' : 'Use phone tilt'}</span>
           </button>
 
           <button
             type="button"
             onClick={scatterAll}
-            className="px-3 py-1 rounded-full bg-[#F5F5F5] hover:bg-black hover:text-white font-mono text-[11px] text-black/75 transition-colors flex items-center gap-1 cursor-pointer"
+            className="min-h-[44px] sm:min-h-[36px] px-3.5 rounded-full bg-[#F5F5F5] hover:bg-black hover:text-white font-mono text-xs text-black/75 transition-colors flex items-center gap-1 cursor-pointer"
           >
             <RotateCcw className="w-3 h-3" />
             <span>Scatter</span>
@@ -567,17 +568,17 @@ function TiltPhysicsOfferingsPile({ liteMode, onBookOffering }) {
               type="button"
               onClick={() => {
                 soundEngine.playCoin();
-                onBookOffering?.();
+                onBookOffering?.(selectedOffering);
               }}
-              className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#111111] hover:bg-emerald-400 hover:text-black text-white font-mono text-[11px] font-bold shrink-0 cursor-pointer transition-colors w-fit"
+              className="inline-flex items-center gap-1 min-h-[44px] px-4 rounded-full bg-[#111111] hover:bg-emerald-400 hover:text-black text-white font-mono text-xs font-bold shrink-0 cursor-pointer transition-colors w-fit"
             >
-              <span>Request This</span>
+              <span>Add to brief</span>
               <ArrowUpRight className="w-3 h-3" />
             </button>
           </>
         ) : (
-          <span className="font-mono text-[11px] text-black/55">
-            Select any tile in the tray to inspect deliverable scope
+          <span className="font-mono text-xs text-black/70">
+            Tap a tile to see what&rsquo;s included
           </span>
         )}
       </div>
@@ -586,54 +587,90 @@ function TiltPhysicsOfferingsPile({ liteMode, onBookOffering }) {
 }
 
 export default function ServicesPhysicsSectionV34({ liteMode, onNavigateSection }) {
+  const goTo = (id) => {
+    if (onNavigateSection) onNavigateSection(id);
+    else document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+  };
+
   return (
     <section id="services" className="bg-white text-[#111111] py-20 sm:py-28 border-t border-black/10">
       <div className="max-w-6xl mx-auto px-5 sm:px-10">
 
         <div className="mb-12">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+          <div className="max-w-2xl mb-12">
+            <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-black/60 block mb-3">
+              Services &amp; pricing
+            </span>
             <h2 className="font-inter text-3xl sm:text-5xl font-semibold tracking-[-0.03em]">
-              Everything it takes to{' '}
+              Clear starting prices.{' '}
               <span className="bg-gradient-to-r from-[#2548FF] via-[#0E9F6E] to-[#FF5D3A] bg-clip-text text-transparent">
-                ship cleanly.
+                No agency bloat.
               </span>
             </h2>
-            <a
-              href="#work"
-              onClick={() => soundEngine.playClick()}
-              className="px-4 py-2 rounded-full bg-[#F5F5F5] hover:bg-[#111111] hover:text-white text-[#111111] font-mono text-xs font-medium inline-flex items-center gap-1.5 transition-colors w-fit shrink-0"
-            >
-              Back to Work ↑
-            </a>
+            <p className="text-sm sm:text-base text-black/70 mt-3 leading-relaxed">
+              Every project is scoped in my first reply, and you work with me directly from brief to launch.
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {v34Services.map((srv) => (
-              <div key={srv.id} className="space-y-4">
+              <article
+                key={srv.id}
+                className="flex flex-col rounded-3xl border border-black/10 bg-[#FAFAFA] p-5 sm:p-6"
+              >
                 <ServiceShapeIcon shape={srv.shape} color={srv.iconColor} />
-                <div className="pb-4 border-b border-black/10">
-                  <h3 className="font-inter text-lg font-semibold text-[#111111] mb-1.5">
-                    {srv.title}
-                  </h3>
-                  <p className="text-xs text-black/55 leading-relaxed min-h-[36px]">
-                    {srv.tagline}
-                  </p>
-                </div>
-                <ul className="space-y-2 text-xs text-black/75">
-                  {srv.items.map((item, i) => (
-                    <li key={i}>{item}</li>
+                <h3 className="font-inter text-lg font-semibold text-[#111111] mt-4 mb-1.5">
+                  {srv.title}
+                </h3>
+                <p className="text-sm text-black/70 leading-relaxed">{srv.tagline}</p>
+
+                <ul className="space-y-2 text-sm text-black/80 mt-4 pt-4 border-t border-black/10">
+                  {srv.items.map((item) => (
+                    <li key={item} className="flex gap-2">
+                      <span aria-hidden="true" style={{ color: srv.iconColor }}>•</span>
+                      <span>{item}</span>
+                    </li>
                   ))}
                 </ul>
-              </div>
+
+                <div className="mt-auto pt-5">
+                  <p className="font-inter text-base font-semibold text-[#111111]">{srv.price}</p>
+                  <p className="text-xs text-black/60 mb-4">{srv.priceNote}</p>
+                  <div className="flex flex-col gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playCoin();
+                        prefillBrief({ scope: srv.scope, budgetId: srv.budgetId });
+                        goTo('project');
+                      }}
+                      className="min-h-[44px] px-4 rounded-full bg-[#111111] hover:bg-emerald-400 hover:text-black text-white font-mono text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                    >
+                      <span>Brief this</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playClick();
+                        goTo(srv.demo.target);
+                      }}
+                      className="min-h-[44px] px-4 rounded-full border border-black/15 hover:bg-black/5 text-[#111111] font-mono text-xs inline-flex items-center justify-center cursor-pointer transition-colors"
+                    >
+                      {srv.demo.label}
+                    </button>
+                  </div>
+                </div>
+              </article>
             ))}
           </div>
         </div>
 
         <TiltPhysicsOfferingsPile
           liteMode={liteMode}
-          onBookOffering={() => {
-            if (onNavigateSection) onNavigateSection('project');
-            else document.getElementById('project')?.scrollIntoView({ behavior: 'smooth' });
+          onBookOffering={(offering) => {
+            prefillBrief({ scope: offering?.scope, budgetId: offering?.budgetId });
+            goTo('project');
           }}
         />
       </div>

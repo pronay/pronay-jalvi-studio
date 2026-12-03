@@ -283,10 +283,20 @@ export default function DitherChessTrackRecordV34({ liteMode }) {
     });
     resizeObserver.observe(container);
 
+    let onScreen = true;
+    const visibilityObserver = new IntersectionObserver(
+      ([entry]) => {
+        onScreen = entry.isIntersecting;
+      },
+      { rootMargin: '120px' }
+    );
+    visibilityObserver.observe(container);
+
     let animId;
     const clock = new THREE.Clock();
     const animate = () => {
       animId = requestAnimationFrame(animate);
+      if (!onScreen) return;
       const t = clock.getElapsedTime();
 
       boardRoot.rotation.y += (targetYaw + (liteMode ? 0 : Math.sin(t * 0.25) * 0.14) - boardRoot.rotation.y) * 0.07;
@@ -308,6 +318,7 @@ export default function DitherChessTrackRecordV34({ liteMode }) {
 
     return () => {
       cancelAnimationFrame(animId);
+      visibilityObserver.disconnect();
       resizeObserver.disconnect();
       dom.removeEventListener('pointerdown', onDown);
       window.removeEventListener('pointermove', onMove);
@@ -332,13 +343,13 @@ export default function DitherChessTrackRecordV34({ liteMode }) {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
           <div>
             <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#C8FFE8]/60 block mb-2">
-              CAREER TRACK RECORD · INTERACTIVE 3D BOARD
+              Experience · interactive 3D board
             </span>
             <h2 className="font-instrument text-4xl sm:text-5xl font-normal tracking-tight text-[#C8FFE8]">
               Every move on the board.
             </h2>
             <p className="font-mono text-xs text-[#C8FFE8]/65 mt-2">
-              Select a milestone button or spin the 3D board to inspect each chapter.
+              Pick a chapter below, or drag the board and tap a piece.
             </p>
           </div>
 
@@ -353,7 +364,8 @@ export default function DitherChessTrackRecordV34({ liteMode }) {
                     soundEngine.playChessKnock();
                     setSelectedPieceId((curr) => (curr === piece.id ? null : piece.id));
                   }}
-                  className={`px-3 py-1.5 border font-mono text-xs transition-colors cursor-pointer ${
+                  aria-pressed={isSel}
+                  className={`min-h-[44px] px-3.5 border font-mono text-xs transition-colors cursor-pointer ${
                     isSel
                       ? 'bg-[#C8FFE8] text-[#0C0C0E] border-[#C8FFE8] font-bold'
                       : 'bg-transparent text-[#C8FFE8]/80 border-[#C8FFE8]/35 hover:border-[#C8FFE8]'
@@ -375,8 +387,8 @@ export default function DitherChessTrackRecordV34({ liteMode }) {
             ) : (
               <div ref={mountRef} className="w-full h-[360px] sm:h-[450px]" />
             )}
-            <div className="absolute bottom-3 left-3 right-3 pointer-events-none font-mono text-[10px] bg-[#0C0C0E]/90 px-3 py-1.5 border border-[#C8FFE8]/30 text-[#C8FFE8] truncate">
-              {activeEntry ? `Selected: ${activeEntry.title} · Select piece to reset` : 'Drag board to rotate · Click any piece'}
+            <div className="absolute bottom-3 left-3 right-3 pointer-events-none font-mono text-[11px] bg-[#0C0C0E]/90 px-3 py-1.5 border border-[#C8FFE8]/30 text-[#C8FFE8] truncate">
+              {activeEntry ? `Selected: ${activeEntry.title} · tap again to reset` : 'Drag to rotate · tap any piece'}
             </div>
           </div>
 
@@ -393,9 +405,9 @@ export default function DitherChessTrackRecordV34({ liteMode }) {
                       soundEngine.playChessKnock();
                       setSelectedPieceId(null);
                     }}
-                    className="font-mono text-[11px] underline text-[#C8FFE8] hover:opacity-75 cursor-pointer"
+                    className="min-h-[44px] -my-3 font-mono text-xs underline text-[#C8FFE8] hover:opacity-75 cursor-pointer"
                   >
-                    Reset piece ↑
+                    Back to overview
                   </button>
                 </div>
 
@@ -424,10 +436,10 @@ export default function DitherChessTrackRecordV34({ liteMode }) {
             ) : (
               <div className="p-6 sm:p-8 border border-dashed border-[#C8FFE8]/30 space-y-4">
                 <p className="font-instrument text-3xl text-[#C8FFE8]">
-                  Seven years across enterprise agencies, startups, IT desks &amp; film sets.
+                  Since 2018: enterprise agencies, startups, IT desks &amp; film sets.
                 </p>
                 <p className="font-serif text-base text-[#C8FFE8]/75 leading-relaxed">
-                  Each piece on the board holds the metrics, operating lessons, and artifacts shipped during that stint—without repeating the manifesto above.
+                  Each piece holds one chapter of my career: the role, the numbers and what I learned that I now bring to your project.
                 </p>
                 <button
                   type="button"
@@ -435,7 +447,7 @@ export default function DitherChessTrackRecordV34({ liteMode }) {
                     soundEngine.playChessKnock();
                     setSelectedPieceId('queen');
                   }}
-                  className="px-4 py-2 border border-[#C8FFE8] bg-[#C8FFE8] text-[#0C0C0E] font-mono text-xs font-bold cursor-pointer hover:bg-transparent hover:text-[#C8FFE8] transition-colors"
+                  className="min-h-[44px] px-4 border border-[#C8FFE8] bg-[#C8FFE8] text-[#0C0C0E] font-mono text-xs font-bold cursor-pointer hover:bg-transparent hover:text-[#C8FFE8] transition-colors"
                 >
                   Start with OLIVER (HUL) →
                 </button>

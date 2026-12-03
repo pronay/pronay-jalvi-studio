@@ -253,9 +253,9 @@ export default function StudioGameBoyV34({ onPlayingChange }) {
     <div id="arcade" className="pt-4 pb-16 sm:py-20 border-b border-white/10">
       <div className="max-w-5xl mx-auto">
         <div className="text-center mb-8 sm:mb-12 space-y-2.5">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-400/10 border border-emerald-400/25 font-mono text-[10px] uppercase tracking-[0.2em] text-emerald-300">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-400/10 border border-emerald-400/25 font-mono text-[11px] uppercase tracking-[0.2em] text-emerald-300">
             <Gamepad2 className="w-3.5 h-3.5" />
-            <span>Studio Pocket · 6 Playable Cartridges</span>
+            <span>Bonus · 6 games I built for this page</span>
           </span>
           <h3 className="font-inter text-2xl sm:text-4xl font-semibold tracking-tight text-white">
             Still browsing?{' '}
@@ -263,8 +263,8 @@ export default function StudioGameBoyV34({ onPlayingChange }) {
               Pick a cartridge.
             </span>
           </h3>
-          <p className="font-mono text-[11px] text-white/50">
-            Tap a game below, press START or A—or scroll straight past anytime.
+          <p className="font-mono text-xs text-white/65">
+            Also a demo of the interactive work I do. Tap a game, then press START or A.
           </p>
         </div>
 
@@ -287,7 +287,7 @@ export default function StudioGameBoyV34({ onPlayingChange }) {
                     }`}
                   >
                     <div className="flex items-center justify-between gap-1 font-mono text-[10px] mb-1">
-                      <span className={active ? 'text-emerald-700 font-bold' : 'text-white/40'}>
+                      <span className={active ? 'text-emerald-700 font-bold' : 'text-white/60'}>
                         {c.num}
                       </span>
                       {best > 0 && (
@@ -306,7 +306,7 @@ export default function StudioGameBoyV34({ onPlayingChange }) {
                     </div>
                     <div
                       className={`hidden lg:block font-mono text-[10px] truncate mt-0.5 ${
-                        active ? 'text-black/60' : 'text-white/45'
+                        active ? 'text-black/60' : 'text-white/60'
                       }`}
                     >
                       {c.tagline}
@@ -322,13 +322,13 @@ export default function StudioGameBoyV34({ onPlayingChange }) {
                 <span className="text-white/55">Best: {currentBest}</span>
               </div>
               <p className="font-mono text-xs text-white/75">{activeCart.hint}</p>
-              <p className="font-mono text-[10px] text-white/40">
+              <p className="font-mono text-[10px] text-white/60">
                 Play via console buttons on right, or click inside unit to use keyboard arrows + A/B/Enter.
               </p>
             </div>
           </div>
 
-          {/* Authentic Classic Warm Stone-Grey DMG-01 Handheld Console */}
+          {/* Warm stone-grey handheld console (original studio design) */}
           <div className="lg:col-span-7 flex justify-center order-2">
             <div
               ref={consoleRef}
@@ -343,7 +343,7 @@ export default function StudioGameBoyV34({ onPlayingChange }) {
                 <span className="px-2 py-0.5 rounded-full bg-black/[0.06] font-mono text-[8px] tracking-[0.16em] text-black/55 uppercase">
                   ◂ OFF · ON ▸
                 </span>
-                <span className="font-mono text-[9px] text-black/45 tracking-wider font-semibold">
+                <span className="font-mono text-[9px] text-black/60 tracking-wider font-semibold">
                   {activeCart.num} · {activeCart.short.toUpperCase()}
                 </span>
               </div>
@@ -361,7 +361,7 @@ export default function StudioGameBoyV34({ onPlayingChange }) {
                     />
                     <span>BATTERY</span>
                   </span>
-                  <span className="hidden sm:inline truncate">DOT MATRIX WITH STUDIO SOUND</span>
+                  <span className="hidden sm:inline truncate">PJ STUDIO · 6 CARTRIDGES</span>
                   <span className="sm:hidden">SCORE {score}</span>
                 </div>
 
@@ -389,7 +389,7 @@ export default function StudioGameBoyV34({ onPlayingChange }) {
                 <span className="font-inter italic text-[15px] font-extrabold tracking-tight text-[#232D6B]">
                   POCKET BOY
                 </span>
-                <span className="font-mono text-[8px] font-bold text-[#232D6B]/70">DMG-06</span>
+                <span className="font-mono text-[8px] font-bold text-[#232D6B]/70">PJ-06</span>
               </div>
 
               {/* Lower Control Deck: Classic 4-Way Cross + Angled Magenta B / A */}

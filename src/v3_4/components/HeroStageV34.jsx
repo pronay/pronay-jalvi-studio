@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { Volume2, VolumeX, ArrowDown, Accessibility, RotateCw, Palette } from 'lucide-react';
-import { v34Profile } from '../data/v34Data';
+import { Volume2, VolumeX, ArrowDown, ArrowRight, Accessibility, RotateCw, Palette } from 'lucide-react';
+import { v34Profile, v34Services } from '../data/v34Data';
+import { prefillBrief } from '../utils/briefPrefillV34';
 // Tile 1 Canvas: Animated Pixelated Iridescent Mosaic "P"
 export function PixelMosaicP({ liteMode }) {
   const canvasRef = useRef(null);
@@ -87,74 +88,19 @@ export function PixelMosaicP({ liteMode }) {
 }
 import { soundEngine } from '../../v2/utils/soundEngine';
 
-export const HERO_PERSONAS_V34 = [
-  {
-    id: 'artist',
-    role: 'Artist',
-    badge: 'Brand Worlds & AI Editorial',
-    summary: 'Turning raw product samples into cohesive campaign imagery, tactile packaging, and distinct brand systems.',
-    track: 'brand',
-    accentHex: '#FF5D3A',
-    accentNum: 0xff5d3a,
-    rimNum: 0xf5a623,
-    outfitNum: 0x3a2321
-  },
-  {
-    id: 'marketer',
-    role: 'Marketer',
-    badge: '10+ HUL Campaigns & Launch Hooks',
-    summary: 'Packaging scroll-stopping campaign angles, YouTube & social distribution, and ad funnels that convert.',
-    track: 'brand',
-    accentHex: '#F43F5E',
-    accentNum: 0xf43f5e,
-    rimNum: 0xfbbf24,
-    outfitNum: 0x1c191d
-  },
-  {
-    id: 'engineer',
-    role: 'Engineer',
-    badge: 'B.E. Engineering · 3D Web & Code',
-    summary: 'Shipping interactive Three.js experiences, fast React apps, and storefronts engineered for speed.',
-    track: 'web',
-    accentHex: '#38BDF8',
-    accentNum: 0x38bdf8,
-    rimNum: 0x2548ff,
-    outfitNum: 0x1b2436
-  },
-  {
-    id: 'orchestrator',
-    role: 'Orchestrator',
-    badge: 'IT Workflows & Team Systems',
-    summary: 'Unifying disconnected tools, ticketing handoffs, and client follow-ups into single-screen calm software.',
-    track: 'product',
-    accentHex: '#818CF8',
-    accentNum: 0x818cf8,
-    rimNum: 0x38bdf8,
-    outfitNum: 0x1f2136
-  },
-  {
-    id: 'founder',
-    role: 'Founder',
-    badge: 'Consumer GTM & Unit Economics',
-    summary: 'Structuring storefront conversion paths, marketplace margins, and lean budgets built for real P&L.',
-    track: 'product',
-    accentHex: '#F59E0B',
-    accentNum: 0xf59e0b,
-    rimNum: 0x10b981,
-    outfitNum: 0x27231a
-  },
-  {
-    id: 'navigator',
-    role: 'Navigator',
-    badge: 'Certified PM · Buyer Discovery',
-    summary: 'Diagnosing product-market friction early so teams build compounding value instead of guesswork.',
-    track: 'product',
-    accentHex: '#34D399',
-    accentNum: 0x34d399,
-    rimNum: 0xa78bfa,
-    outfitNum: 0x162621
-  }
-];
+// 3D look per service; copy, prices and demo links come from v34Services.
+const PERSONA_3D = {
+  brand: { tab: 'AI shoots', track: 'brand', accentHex: '#FF5D3A', accentNum: 0xff5d3a, rimNum: 0xf5a623, outfitNum: 0x3a2321 },
+  web: { tab: 'Web & 3D', track: 'web', accentHex: '#38BDF8', accentNum: 0x38bdf8, rimNum: 0x2548ff, outfitNum: 0x1b2436 },
+  product: { tab: 'Ops tools', track: 'product', accentHex: '#818CF8', accentNum: 0x818cf8, rimNum: 0x38bdf8, outfitNum: 0x1f2136 },
+  strategy: { tab: 'Strategy', track: 'product', accentHex: '#34D399', accentNum: 0x34d399, rimNum: 0xa78bfa, outfitNum: 0x162621 }
+};
+
+export const HERO_PERSONAS_V34 = v34Services.map((srv) => ({
+  ...srv,
+  badge: srv.title,
+  ...PERSONA_3D[srv.id]
+}));
 
 function SwirlMorphAvatarStage({ personaIdx, targetSpinUnitsRef, onSyncVisualIdx, liteMode, onCycleNext }) {
   const mountRef = useRef(null);
@@ -383,62 +329,7 @@ function SwirlMorphAvatarStage({ personaIdx, targetSpinUnitsRef, onSyncVisualIdx
     personaHeadGroups.push(artistHead);
     personaHandGroups.push(artistHand);
 
-    // 1: MARKETER (Campaign Cap + 3/4 Megaphone & Growth Bars)
-    const marketerHead = new THREE.Group();
-    const capCrown = new THREE.Mesh(
-      new THREE.SphereGeometry(0.42, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.5),
-      new THREE.MeshStandardMaterial({ color: 0xf43f5e, roughness: 0.38 })
-    );
-    capCrown.position.set(0, 0.14, 0);
-    const capBrim = new THREE.Mesh(
-      new THREE.BoxGeometry(0.48, 0.04, 0.34),
-      new THREE.MeshStandardMaterial({ color: 0x111114 })
-    );
-    capBrim.position.set(0, 0.18, 0.38);
-    capBrim.rotation.x = 0.12;
-    const capEmblem = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.03, 16), goldMat);
-    capEmblem.rotation.x = Math.PI / 2;
-    capEmblem.position.set(0, 0.3, 0.39);
-    marketerHead.add(capCrown, capBrim, capEmblem);
-
-    const marketerHand = new THREE.Group();
-    const megaphoneGroup = new THREE.Group();
-    const hornCone = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.17, 0.05, 0.36, 24),
-      new THREE.MeshStandardMaterial({ color: 0xf43f5e, roughness: 0.32, metalness: 0.25 })
-    );
-    hornCone.rotation.z = -Math.PI / 2;
-    const hornRim = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.022, 12, 24), chromeMat);
-    hornRim.rotation.y = Math.PI / 2;
-    hornRim.position.x = 0.18;
-    const hornHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.16, 12), goldMat);
-    hornHandle.position.set(-0.04, -0.13, 0);
-    megaphoneGroup.add(hornCone, hornRim, hornHandle);
-    megaphoneGroup.position.set(0.24, -0.18, 0.48);
-    megaphoneGroup.rotation.set(0.16, -0.45, 0.26);
-
-    const growthBarMat = new THREE.MeshStandardMaterial({
-      color: 0xfbbf24,
-      emissive: 0xf59e0b,
-      emissiveIntensity: 0.42,
-      roughness: 0.25
-    });
-    const growthBarsGroup = new THREE.Group();
-    [0.11, 0.19, 0.28].forEach((h, i) => {
-      const bar = new THREE.Mesh(new THREE.BoxGeometry(0.055, h, 0.055), growthBarMat);
-      bar.position.set((i - 1) * 0.075, h / 2 - 0.1, 0);
-      growthBarsGroup.add(bar);
-    });
-    growthBarsGroup.position.set(-0.04, -0.14, 0.47);
-    growthBarsGroup.rotation.y = -0.22;
-
-    marketerHand.add(megaphoneGroup, growthBarsGroup);
-    headGroup.add(marketerHead);
-    rightArmGroup.add(marketerHand);
-    personaHeadGroups.push(marketerHead);
-    personaHandGroups.push(marketerHand);
-
-    // 2: ENGINEER (Studio Headphones + Glowing Laptop)
+    // 1: ENGINEER (Studio Headphones + Glowing Laptop)
     const engineerHead = new THREE.Group();
     const band = new THREE.Mesh(
       new THREE.TorusGeometry(0.46, 0.045, 12, 32, Math.PI),
@@ -471,7 +362,7 @@ function SwirlMorphAvatarStage({ personaIdx, targetSpinUnitsRef, onSyncVisualIdx
     personaHeadGroups.push(engineerHead);
     personaHandGroups.push(engineerHand);
 
-    // 3: ORCHESTRATOR (Comms Headset + Operations Board & Gear)
+    // 2: OPERATOR (Comms Headset + Operations Board & Gear)
     const orchestratorHead = new THREE.Group();
     const opBand = new THREE.Mesh(
       new THREE.TorusGeometry(0.44, 0.03, 10, 28, Math.PI * 0.72),
@@ -516,40 +407,7 @@ function SwirlMorphAvatarStage({ personaIdx, targetSpinUnitsRef, onSyncVisualIdx
     personaHeadGroups.push(orchestratorHead);
     personaHandGroups.push(orchestratorHand);
 
-    // 4: FOUNDER (Gold Crest + Revenue Pillars Pad)
-    const founderHead = new THREE.Group();
-    const hairCrest = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.12, 0.24), goldMat);
-    hairCrest.position.set(0.08, 0.42, 0.1);
-    hairCrest.rotation.z = -0.18;
-    founderHead.add(hairCrest);
-
-    const founderHand = new THREE.Group();
-    const padFrame = new THREE.Mesh(
-      new THREE.BoxGeometry(0.38, 0.46, 0.05),
-      new THREE.MeshStandardMaterial({ color: 0x141418, roughness: 0.3 })
-    );
-    padFrame.position.set(0.16, -0.22, 0.48);
-    padFrame.rotation.y = -0.28;
-    founderHand.add(padFrame);
-    [0.14, 0.24, 0.36].forEach((bh, idx) => {
-      const bar = new THREE.Mesh(
-        new THREE.BoxGeometry(0.06, bh, 0.05),
-        new THREE.MeshStandardMaterial({
-          color: idx === 2 ? 0x10b981 : 0xf59e0b,
-          emissive: idx === 2 ? 0x10b981 : 0xf59e0b,
-          emissiveIntensity: 0.35
-        })
-      );
-      bar.position.set(0.08 + idx * 0.08, -0.38 + bh * 0.5, 0.52);
-      bar.rotation.y = -0.28;
-      founderHand.add(bar);
-    });
-    headGroup.add(founderHead);
-    rightArmGroup.add(founderHand);
-    personaHeadGroups.push(founderHead);
-    personaHandGroups.push(founderHand);
-
-    // 5: NAVIGATOR (Emerald Halo Crown + Crystal Compass Prism)
+    // 3: STRATEGIST (Emerald Halo Crown + Crystal Compass Prism)
     const navigatorHead = new THREE.Group();
     const haloCrown = new THREE.Mesh(
       new THREE.TorusGeometry(0.46, 0.025, 14, 48),
@@ -640,12 +498,25 @@ function SwirlMorphAvatarStage({ personaIdx, targetSpinUnitsRef, onSyncVisualIdx
     });
     resizeObserver.observe(container);
 
+    let onScreen = true;
+    const visibilityObserver = new IntersectionObserver(
+      ([entry]) => {
+        onScreen = entry.isIntersecting;
+      },
+      { rootMargin: '120px' }
+    );
+    visibilityObserver.observe(container);
+
     let animId;
     let prevNow = performance.now();
     const startMs = prevNow;
 
     const animate = (now) => {
       animId = requestAnimationFrame(animate);
+      if (!onScreen) {
+        prevNow = now;
+        return;
+      }
       const dt = Math.min(0.05, Math.max(0.002, (now - prevNow) / 1000));
       prevNow = now;
       const t = (now - startMs) / 1000;
@@ -711,6 +582,7 @@ function SwirlMorphAvatarStage({ personaIdx, targetSpinUnitsRef, onSyncVisualIdx
     return () => {
       cancelAnimationFrame(animId);
       resizeObserver.disconnect();
+      visibilityObserver.disconnect();
       renderer.domElement.removeEventListener('pointermove', onPointerMove);
       renderer.domElement.removeEventListener('click', onDomClick);
       scene.traverse((o) => {
@@ -730,8 +602,8 @@ function SwirlMorphAvatarStage({ personaIdx, targetSpinUnitsRef, onSyncVisualIdx
     return (
       <div className="w-full h-[320px] sm:h-[400px] flex flex-col items-center justify-center text-center p-6 rounded-3xl border border-white/15 bg-white/[0.03]">
         <Palette className="w-10 h-10 mb-3" style={{ color: activePersona.accentHex }} />
-        <p className="font-instrument text-3xl text-white">{activePersona.role}</p>
-        <p className="font-mono text-xs text-white/60 mt-1">{activePersona.badge}</p>
+        <p className="font-instrument text-3xl text-white">The {activePersona.role}</p>
+        <p className="font-mono text-xs text-white/70 mt-1">{activePersona.badge}</p>
       </div>
     );
   }
@@ -743,15 +615,20 @@ function SwirlMorphAvatarStage({ personaIdx, targetSpinUnitsRef, onSyncVisualIdx
         style={{ backgroundColor: activePersona.accentHex }}
       />
 
-      <div ref={mountRef} className="w-full h-full cursor-pointer relative z-10" />
+      <div
+        ref={mountRef}
+        className="w-full h-full cursor-pointer relative z-10"
+        role="img"
+        aria-label={`3D avatar of Pronay as the ${activePersona.role}`}
+      />
 
       <button
         type="button"
         onClick={onCycleNext}
-        className="absolute bottom-2 left-1/2 -translate-x-1/2 z-20 px-4 py-1.5 rounded-full bg-white/10 hover:bg-white hover:text-black backdrop-blur-md border border-white/20 text-[11px] font-mono text-white flex items-center gap-2 cursor-pointer transition-colors whitespace-nowrap"
+        className="absolute bottom-2 left-1/2 -translate-x-1/2 z-20 min-h-[44px] px-4 rounded-full bg-white/10 hover:bg-white hover:text-black backdrop-blur-md border border-white/20 text-xs font-mono text-white flex items-center gap-2 cursor-pointer transition-colors whitespace-nowrap"
       >
         <RotateCw className="w-3.5 h-3.5" />
-        <span>Tap to Swirl Identity</span>
+        <span>Next service</span>
       </button>
     </div>
   );
@@ -846,28 +723,30 @@ export default function HeroStageV34({
               <span className="font-inter text-xs font-semibold tracking-wider uppercase block">
                 {v34Profile.name}
               </span>
-              <span className="font-mono text-[10px] text-white/45 hidden sm:block">
+              <span className="font-mono text-[11px] text-white/60 hidden sm:block">
                 Mumbai · {liveTime} IST
               </span>
             </div>
           </a>
 
-          <nav className="hidden md:flex items-center gap-7 font-mono text-[11px] uppercase tracking-wider text-white/60">
-            <a href="#avatars" className="hover:text-white transition-colors">Roles</a>
-            <a href="#manifesto" className="hover:text-white transition-colors">Story</a>
-            <a href="#atelier-envelope" className="hover:text-white transition-colors">Shoots</a>
-            <a href="#work" className="hover:text-white transition-colors">Work</a>
-            <a href="#services" className="hover:text-white transition-colors">Services</a>
+          <nav aria-label="Primary" className="hidden md:flex items-center gap-6 font-mono text-xs uppercase tracking-wider text-white/70">
+            <a href="#avatars" className="hover:text-white transition-colors">Services</a>
+            <a href="#work" className="hover:text-white transition-colors">Demos</a>
+            <a href="#chessboard" className="hover:text-white transition-colors">Experience</a>
+            <a href="#manifesto" className="hover:text-white transition-colors">How I work</a>
+            <a href="#services" className="hover:text-white transition-colors">Pricing</a>
           </nav>
 
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={onToggleSound}
-              className="px-2.5 py-1.5 rounded-full border border-white/15 bg-white/5 hover:bg-white/10 text-[11px] font-mono text-white/80 flex items-center gap-1.5 cursor-pointer transition-colors"
-              title="Toggle sound"
+              className="h-11 min-w-[44px] md:h-9 px-2.5 justify-center rounded-full border border-white/15 bg-white/5 hover:bg-white/10 text-[11px] font-mono text-white/80 flex items-center gap-1.5 cursor-pointer transition-colors"
+              title={soundEnabled ? 'Mute sound' : 'Turn sound on'}
+              aria-label={soundEnabled ? 'Mute sound' : 'Turn sound on'}
+              aria-pressed={soundEnabled}
             >
-              {soundEnabled ? <Volume2 className="w-3.5 h-3.5 text-emerald-400" /> : <VolumeX className="w-3.5 h-3.5 text-white/50" />}
+              {soundEnabled ? <Volume2 className="w-3.5 h-3.5 text-emerald-400" /> : <VolumeX className="w-3.5 h-3.5 text-white/60" />}
               <span className="hidden sm:inline">{soundEnabled ? 'Sound' : 'Muted'}</span>
             </button>
 
@@ -877,12 +756,14 @@ export default function HeroStageV34({
                 soundEngine.playClick();
                 onToggleLiteMode();
               }}
-              className={`px-2.5 py-1.5 rounded-full border text-[11px] font-mono flex items-center gap-1 cursor-pointer transition-colors ${
+              className={`h-11 min-w-[44px] md:h-9 px-2.5 justify-center rounded-full border text-[11px] font-mono flex items-center gap-1 cursor-pointer transition-colors ${
                 liteMode
                   ? 'border-amber-400 bg-amber-400/20 text-amber-200'
                   : 'border-white/15 bg-white/5 hover:bg-white/10 text-white/70'
               }`}
-              title="Toggle Reduced Motion"
+              title="Reduce motion"
+              aria-label="Reduce motion"
+              aria-pressed={liteMode}
             >
               <Accessibility className="w-3.5 h-3.5" />
               <span className="hidden lg:inline">{liteMode ? 'Reduced Motion' : 'Motion'}</span>
@@ -891,9 +772,9 @@ export default function HeroStageV34({
             <a
               href="#project"
               onClick={() => soundEngine.playClick()}
-              className="px-3.5 py-1.5 rounded-full bg-white text-black hover:bg-emerald-300 font-mono text-[11px] font-bold transition-colors"
+              className="h-11 md:h-9 px-4 inline-flex items-center rounded-full bg-white text-black hover:bg-emerald-300 font-mono text-xs font-bold transition-colors whitespace-nowrap"
             >
-              Start →
+              Start a brief →
             </a>
           </div>
         </div>
@@ -903,7 +784,7 @@ export default function HeroStageV34({
       <section id="top" className="max-w-5xl mx-auto px-5 sm:px-10 pt-10 sm:pt-16 pb-12 sm:pb-16 text-center flex flex-col items-center">
         <div className="flex items-center gap-2 mb-8">
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-          <span className="font-mono text-[11px] text-white/60 tracking-wide">
+          <span className="font-mono text-xs text-white/70 tracking-wide text-left sm:text-center">
             {v34Profile.availability}
           </span>
         </div>
@@ -952,18 +833,14 @@ export default function HeroStageV34({
                 <polygon points="0,0 0,16 4,12 10,12" fill="#111111" stroke="#FFFFFF" strokeWidth="1.5" />
               </g>
             </svg>
-            <span className="absolute -bottom-6 left-0 font-mono text-[10px] text-[#2F80ED]">
+            <span aria-hidden="true" className="absolute -bottom-6 left-0 font-mono text-[11px] text-[#5B9BF0]">
               Vector · System
             </span>
           </div>
         </div>
 
         <h1 className="font-inter text-3xl sm:text-5xl xl:text-[54px] font-semibold tracking-[-0.03em] leading-[1.14] max-w-4xl mb-6">
-          Turning business friction into that{' '}
-          <span className="inline-block px-3 py-0.5 rounded-xl bg-gradient-to-r from-[#38BDF8] via-[#A78BFA] to-[#F472B6] text-black font-bold tracking-tight mx-1 shadow-lg">
-            WOW
-          </span>{' '}
-          effect — built by a{' '}
+          Brand shoots, storefronts &amp; ops tools from one{' '}
           <span className="relative inline-block px-2.5 py-0.5 border border-[#2F80ED] mt-1 font-instrument italic font-normal text-white">
             problem-first builder.
             <span className="w-1.5 h-1.5 bg-white border border-[#2F80ED] absolute -top-1 -left-1"></span>
@@ -973,18 +850,30 @@ export default function HeroStageV34({
           </span>
         </h1>
 
-        <p className="text-sm sm:text-base text-white/70 max-w-2xl leading-relaxed mb-8">
-          Engineering graduate, former startup co-founder, ex-HUL agency operator &amp; Certified Product Manager.
+        <p className="text-sm sm:text-base text-white/75 max-w-2xl leading-relaxed mb-8">
+          I&rsquo;m Pronay—an engineer, ex-startup co-founder, ex-HUL agency operator and certified
+          product manager in Mumbai. No portfolio here: everything on this page is a working demo
+          you can try before you hire me.
         </p>
 
-        <a
-          href="#avatars"
-          onClick={() => soundEngine.playClick()}
-          className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-white/55 hover:text-emerald-300 transition-colors"
-        >
-          <span>Scroll to explore lifecycle roles</span>
-          <ArrowDown className="w-3.5 h-3.5" />
-        </a>
+        <div className="flex flex-col sm:flex-row items-center gap-3">
+          <a
+            href="#project"
+            onClick={() => soundEngine.playClick()}
+            className="h-12 px-6 inline-flex items-center gap-2 rounded-full bg-white text-black hover:bg-emerald-300 font-inter text-sm font-semibold transition-colors"
+          >
+            <span>Start a brief</span>
+            <ArrowRight className="w-4 h-4" />
+          </a>
+          <a
+            href="#avatars"
+            onClick={() => soundEngine.playClick()}
+            className="h-12 px-6 inline-flex items-center gap-2 rounded-full border border-white/25 text-white hover:bg-white/10 font-inter text-sm font-medium transition-colors"
+          >
+            <span>See what I do</span>
+            <ArrowDown className="w-4 h-4" />
+          </a>
+        </div>
       </section>
 
       {/* Beat 2: Swirl-Morph 3D Stage (Zero pills, zero floating head badge, crisp non-text step dots) */}
@@ -992,7 +881,7 @@ export default function HeroStageV34({
         ref={avatarRunwayRef}
         id="avatars"
         className={`relative border-t border-white/10 overflow-x-clip ${
-          liteMode ? 'py-12' : 'min-h-[300vh]'
+          liteMode ? 'py-12' : 'min-h-[230vh]'
         }`}
       >
         <div
@@ -1012,9 +901,34 @@ export default function HeroStageV34({
             </div>
 
             <div className="lg:col-span-5 flex flex-col items-center lg:items-start text-center lg:text-left space-y-5">
+              <div
+                className="grid grid-cols-2 sm:flex sm:flex-wrap justify-center lg:justify-start gap-2 w-full sm:w-auto"
+                role="tablist"
+                aria-label="Services"
+              >
+                {HERO_PERSONAS_V34.map((p, idx) => {
+                  const isSel = idx === personaIdx;
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isSel}
+                      onClick={() => selectPersona(idx)}
+                      className={`min-h-[44px] px-3.5 rounded-full border font-mono text-xs transition-colors cursor-pointer ${
+                        isSel ? 'text-black font-semibold' : 'border-white/20 text-white/75 hover:text-white hover:border-white/45'
+                      }`}
+                      style={isSel ? { backgroundColor: p.accentHex, borderColor: p.accentHex } : undefined}
+                    >
+                      {p.tab}
+                    </button>
+                  );
+                })}
+              </div>
+
               <div>
-                <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-white/45 block mb-2">
-                  ONE BUILDER ACROSS EVERY LIFECYCLE STAGE
+                <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-white/60 block mb-2">
+                  What I do · {personaIdx + 1} of {HERO_PERSONAS_V34.length}
                 </span>
                 <h2 className="font-instrument text-4xl sm:text-5xl font-normal text-white leading-tight">
                   The{' '}
@@ -1026,40 +940,43 @@ export default function HeroStageV34({
                   </span>
                 </h2>
                 <span
-                  className="font-mono text-[11px] font-semibold mt-1 block"
+                  className="font-mono text-xs font-semibold mt-1 block"
                   style={{ color: activePersona.accentHex }}
                 >
-                  {activePersona.badge}
+                  {activePersona.title}
                 </span>
               </div>
 
-              <p className="text-sm sm:text-base text-white/75 leading-relaxed max-w-md">
+              <p className="text-sm sm:text-base text-white/80 leading-relaxed max-w-md min-h-[72px]">
                 {activePersona.summary}
               </p>
 
-              {/* Tiny non-text step indicator dots (clickable without visual labels) */}
-              <div
-                className="flex items-center justify-center lg:justify-start gap-2 pt-1"
-                role="tablist"
-                aria-label="Role step indicator"
-              >
-                {HERO_PERSONAS_V34.map((p, idx) => {
-                  const isSel = idx === personaIdx;
-                  return (
-                    <button
-                      key={p.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={isSel}
-                      aria-label={p.role}
-                      onClick={() => selectPersona(idx)}
-                      className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
-                        isSel ? 'w-6' : 'w-1.5 bg-white/25 hover:bg-white/55'
-                      }`}
-                      style={isSel ? { backgroundColor: activePersona.accentHex } : undefined}
-                    />
-                  );
-                })}
+              <p className="font-mono text-xs text-white/70">
+                <span className="text-white font-semibold">{activePersona.price}</span>
+                <span className="text-white/60"> · </span>
+                {activePersona.priceNote}
+              </p>
+
+              <div className="flex flex-wrap justify-center lg:justify-start gap-2.5">
+                <a
+                  href={`#${activePersona.demo.target}`}
+                  onClick={() => soundEngine.playClick()}
+                  className="h-11 px-4 inline-flex items-center gap-1.5 rounded-full border border-white/25 text-white hover:bg-white/10 font-mono text-xs transition-colors"
+                >
+                  <span>{activePersona.demo.label}</span>
+                  <ArrowDown className="w-3.5 h-3.5" />
+                </a>
+                <a
+                  href="#project"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    prefillBrief({ scope: activePersona.scope, budgetId: activePersona.budgetId });
+                  }}
+                  className="h-11 px-4 inline-flex items-center gap-1.5 rounded-full bg-white text-black hover:bg-emerald-300 font-mono text-xs font-bold transition-colors"
+                >
+                  <span>Brief this</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </a>
               </div>
             </div>
           </div>

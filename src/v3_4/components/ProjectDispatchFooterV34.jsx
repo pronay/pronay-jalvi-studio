@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Send,
   Plus,
@@ -18,6 +18,7 @@ import {
   v34Faqs
 } from '../data/v34Data';
 import { soundEngine } from '../../v2/utils/soundEngine';
+import { BRIEF_PREFILL_EVENT } from '../utils/briefPrefillV34';
 import StudioGameBoyV34 from './StudioGameBoyV34';
 
 const COOLDOWN_MS = 45000;
@@ -50,8 +51,8 @@ export default function ProjectDispatchFooterV34({
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [company, setCompany] = useState('');
-  const [selectedScopes, setSelectedScopes] = useState(['Boutique Showcase Capsule']);
-  const [budget, setBudget] = useState(v34BudgetOptions[0].value);
+  const [selectedScopes, setSelectedScopes] = useState([]);
+  const [budget, setBudget] = useState('');
   const [notes, setNotes] = useState('');
   const [honeypot, setHoneypot] = useState('');
 
@@ -60,10 +61,25 @@ export default function ProjectDispatchFooterV34({
   const [receipt, setReceipt] = useState(null);
   const [openFaq, setOpenFaq] = useState(null);
 
+  // "Brief this" / "Add to brief" buttons elsewhere on the page pre-select scope & budget.
+  useEffect(() => {
+    const onPrefill = (e) => {
+      const { scope, budgetId } = e.detail || {};
+      if (scope) {
+        setSelectedScopes((prev) => (prev.includes(scope) ? prev : [...prev, scope]));
+      }
+      const opt = v34BudgetOptions.find((o) => o.id === budgetId);
+      if (opt) setBudget(opt.value);
+      setReceipt(null);
+    };
+    window.addEventListener(BRIEF_PREFILL_EVENT, onPrefill);
+    return () => window.removeEventListener(BRIEF_PREFILL_EVENT, onPrefill);
+  }, []);
+
   const toggleScope = (pill) => {
     soundEngine.playStamp();
     setSelectedScopes((prev) =>
-      prev.includes(pill) ? (prev.length > 1 ? prev.filter((p) => p !== pill) : prev) : [...prev, pill]
+      prev.includes(pill) ? prev.filter((p) => p !== pill) : [...prev, pill]
     );
   };
 
@@ -84,7 +100,7 @@ export default function ProjectDispatchFooterV34({
 
     if (!EMAIL_RE.test(cleanEmail)) {
       soundEngine.playClick();
-      setErrorMsg('Please enter a valid work email so we can reply directly.');
+      setErrorMsg('Please enter a valid email so I can reply.');
       return;
     }
 
@@ -116,6 +132,14 @@ export default function ProjectDispatchFooterV34({
     const isPlaceholder =
       !GOOGLE_SCRIPT_URL ||
       GOOGLE_SCRIPT_URL.includes('PASTE_YOUR_GOOGLE_APPS_SCRIPT_URL');
+
+    // Never show a fake "received" receipt in production: without a live
+    // endpoint the brief would silently disappear.
+    if (isPlaceholder && !import.meta.env.DEV) {
+      soundEngine.playClick();
+      setErrorMsg('The brief form is offline right now, so nothing was sent. Please try again later.');
+      return;
+    }
 
     const payload = {
       name: cleanName,
@@ -183,7 +207,7 @@ export default function ProjectDispatchFooterV34({
       setErrorMsg(
         err?.message && !err.message.includes('Failed to fetch')
           ? err.message
-          : 'Could not reach the studio intake endpoint. Please try again in a moment.'
+          : "Couldn't send your brief. Please check your connection and try again."
       );
     } finally {
       setSubmitting(false);
@@ -202,15 +226,65 @@ export default function ProjectDispatchFooterV34({
 
   return (
     <>
-      <section id="project" className="bg-white text-[#111111] py-20 sm:py-28 border-t border-black/10">
+      <section id="faq" className="bg-white text-[#111111] pt-20 sm:pt-28 pb-4 border-t border-black/10">
+        <div className="max-w-6xl mx-auto px-5 sm:px-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
+          <div className="lg:col-span-5">
+            <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-black/60 block mb-3">
+              Before you brief me
+            </span>
+            <h2 className="font-inter text-3xl sm:text-4xl font-semibold tracking-tight">
+              Questions, answered.
+            </h2>
+          </div>
+          <div className="lg:col-span-7 divide-y divide-black/10">
+            {v34Faqs.map((faq, idx) => {
+              const isOpen = openFaq === idx;
+              return (
+                <div key={faq.q}>
+                  <h3>
+                    <button
+                      type="button"
+                      id={`faq-q-${idx}`}
+                      aria-expanded={isOpen}
+                      aria-controls={`faq-a-${idx}`}
+                      onClick={() => {
+                        soundEngine.playClick();
+                        setOpenFaq(isOpen ? null : idx);
+                      }}
+                      className="w-full min-h-[56px] py-3 flex items-center justify-between gap-4 text-left cursor-pointer group"
+                    >
+                      <span className="font-inter text-sm sm:text-base font-medium text-[#111111]">
+                        {faq.q}
+                      </span>
+                      <span className="w-8 h-8 rounded-full bg-[#F5F5F5] group-hover:bg-black/10 flex items-center justify-center shrink-0">
+                        {isOpen ? <Minus className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
+                      </span>
+                    </button>
+                  </h3>
+                  <div
+                    id={`faq-a-${idx}`}
+                    role="region"
+                    aria-labelledby={`faq-q-${idx}`}
+                    hidden={!isOpen}
+                  >
+                    <p className="text-sm text-black/70 leading-relaxed pb-5 pr-10">{faq.a}</p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      <section id="project" className="bg-white text-[#111111] py-20 sm:py-28">
         <div className="max-w-2xl mx-auto px-5 sm:px-10">
           <div className="space-y-7">
             <div>
               <h2 className="font-inter text-4xl sm:text-5xl font-semibold tracking-[-0.03em] mb-2">
-                Start a project
+                Start a brief
               </h2>
-              <p className="text-sm text-black/55">
-                Send your brief straight into the studio queue—we review scope and reply directly within 24 hours.
+              <p className="text-sm sm:text-base text-black/70">
+                Tell me what you need. I read every brief myself and reply within 24 hours.
               </p>
             </div>
 
@@ -230,11 +304,11 @@ export default function ProjectDispatchFooterV34({
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       <span>
                         {receipt.previewMode
-                          ? 'Preview Mode · Link GOOGLE_SCRIPT_URL to log live'
-                          : 'Brief Logged · Reply within 24h'}
+                          ? 'Dev preview · not sent (set VITE_GOOGLE_SCRIPT_URL)'
+                          : 'Brief sent · reply within 24h'}
                       </span>
                     </span>
-                    <span className="inline-flex items-center gap-1 font-mono text-[11px] text-black/45">
+                    <span className="inline-flex items-center gap-1 font-mono text-[11px] text-black/60">
                       <Clock className="w-3 h-3" />
                       <span>{receipt.submittedAt}</span>
                     </span>
@@ -244,29 +318,30 @@ export default function ProjectDispatchFooterV34({
                     <h3 className="font-inter text-xl sm:text-2xl font-semibold tracking-tight text-[#111111]">
                       Thanks, {receipt.name} — your brief is in.
                     </h3>
-                    <p className="text-xs sm:text-sm text-black/60 mt-1">
-                      Review the captured details below. We respond directly to your work email within one business day.
+                    <p className="text-xs sm:text-sm text-black/70 mt-1">
+                      Here&rsquo;s what you sent. I&rsquo;ll reply to {receipt.email} within 24 hours.
                     </p>
                   </div>
 
                   <dl className="rounded-2xl bg-white border border-black/10 divide-y divide-black/5 text-xs sm:text-sm">
                     <div className="px-4 py-3 flex flex-col sm:flex-row sm:justify-between gap-1">
-                      <dt className="font-mono text-[11px] uppercase tracking-wider text-black/45">Name</dt>
+                      <dt className="font-mono text-[11px] uppercase tracking-wider text-black/60">Name</dt>
                       <dd className="font-medium text-[#111111]">{receipt.name}</dd>
                     </div>
                     <div className="px-4 py-3 flex flex-col sm:flex-row sm:justify-between gap-1">
-                      <dt className="font-mono text-[11px] uppercase tracking-wider text-black/45">Work Email</dt>
+                      <dt className="font-mono text-[11px] uppercase tracking-wider text-black/60">Email</dt>
                       <dd className="font-medium text-[#111111] break-all">{receipt.email}</dd>
                     </div>
                     {receipt.company && (
                       <div className="px-4 py-3 flex flex-col sm:flex-row sm:justify-between gap-1">
-                        <dt className="font-mono text-[11px] uppercase tracking-wider text-black/45">Brand / Company</dt>
+                        <dt className="font-mono text-[11px] uppercase tracking-wider text-black/60">Brand / Company</dt>
                         <dd className="font-medium text-[#111111]">{receipt.company}</dd>
                       </div>
                     )}
                     <div className="px-4 py-3 space-y-1.5">
-                      <dt className="font-mono text-[11px] uppercase tracking-wider text-black/45">Selected Scope</dt>
+                      <dt className="font-mono text-[11px] uppercase tracking-wider text-black/60">Selected Scope</dt>
                       <dd className="flex flex-wrap gap-1.5">
+                        {receipt.scopes.length === 0 && <span className="text-black/70">—</span>}
                         {receipt.scopes.map((sc) => (
                           <span
                             key={sc}
@@ -278,11 +353,11 @@ export default function ProjectDispatchFooterV34({
                       </dd>
                     </div>
                     <div className="px-4 py-3 flex flex-col sm:flex-row sm:justify-between gap-1">
-                      <dt className="font-mono text-[11px] uppercase tracking-wider text-black/45">Budget Bracket</dt>
-                      <dd className="font-mono text-xs font-semibold text-[#0066FF]">{receipt.budget}</dd>
+                      <dt className="font-mono text-[11px] uppercase tracking-wider text-black/60">Budget</dt>
+                      <dd className="font-mono text-xs font-semibold text-[#0055D4]">{receipt.budget || '—'}</dd>
                     </div>
                     <div className="px-4 py-3 space-y-1">
-                      <dt className="font-mono text-[11px] uppercase tracking-wider text-black/45">Project Notes</dt>
+                      <dt className="font-mono text-[11px] uppercase tracking-wider text-black/60">Notes</dt>
                       <dd className="text-black/80 leading-relaxed whitespace-pre-wrap">{receipt.notes}</dd>
                     </div>
                   </dl>
@@ -293,7 +368,7 @@ export default function ProjectDispatchFooterV34({
                     className="w-full sm:w-auto px-5 py-3 rounded-full bg-[#111111] hover:bg-black/85 text-white font-inter text-xs font-medium inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
-                    <span>Send Another Brief</span>
+                    <span>Send another brief</span>
                   </button>
                 </div>
               ) : (
@@ -323,38 +398,57 @@ export default function ProjectDispatchFooterV34({
                     />
                   </div>
 
-                  <div className="rounded-2xl bg-[#F5F5F5] overflow-hidden divide-y divide-black/10">
-                    <input
-                      type="text"
-                      name="name"
-                      placeholder="Your name *"
-                      required
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      className="w-full px-5 py-4 bg-transparent text-sm text-[#111111] placeholder:text-black/40 focus:outline-none"
-                    />
-                    <input
-                      type="email"
-                      name="email"
-                      placeholder="Work email *"
-                      required
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      className="w-full px-5 py-4 bg-transparent text-sm text-[#111111] placeholder:text-black/40 focus:outline-none"
-                    />
-                    <input
-                      type="text"
-                      name="company"
-                      placeholder="Brand, store link, or company (optional)"
-                      value={company}
-                      onChange={(e) => setCompany(e.target.value)}
-                      className="w-full px-5 py-4 bg-transparent text-sm text-[#111111] placeholder:text-black/40 focus:outline-none"
-                    />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label htmlFor="v34-name" className="block text-sm font-medium text-[#111111] mb-1.5">
+                        Your name <span className="text-black/60 font-normal">(required)</span>
+                      </label>
+                      <input
+                        id="v34-name"
+                        type="text"
+                        name="name"
+                        autoComplete="name"
+                        required
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        className="w-full h-12 px-4 rounded-xl bg-[#F5F5F5] border border-black/10 text-base sm:text-sm text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#0066FF] focus:border-transparent"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="v34-email" className="block text-sm font-medium text-[#111111] mb-1.5">
+                        Email <span className="text-black/60 font-normal">(required)</span>
+                      </label>
+                      <input
+                        id="v34-email"
+                        type="email"
+                        name="email"
+                        autoComplete="email"
+                        inputMode="email"
+                        required
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        className="w-full h-12 px-4 rounded-xl bg-[#F5F5F5] border border-black/10 text-base sm:text-sm text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#0066FF] focus:border-transparent"
+                      />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label htmlFor="v34-company" className="block text-sm font-medium text-[#111111] mb-1.5">
+                        Brand, store link or company <span className="text-black/60 font-normal">(optional)</span>
+                      </label>
+                      <input
+                        id="v34-company"
+                        type="text"
+                        name="company"
+                        autoComplete="organization"
+                        value={company}
+                        onChange={(e) => setCompany(e.target.value)}
+                        className="w-full h-12 px-4 rounded-xl bg-[#F5F5F5] border border-black/10 text-base sm:text-sm text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#0066FF] focus:border-transparent"
+                      />
+                    </div>
                   </div>
 
-                  <div>
-                    <span className="font-mono text-xs text-black/60 block mb-2.5">
-                      What are we building?
+                  <div role="group" aria-labelledby="v34-scope-label">
+                    <span id="v34-scope-label" className="text-sm font-medium text-[#111111] block mb-2.5">
+                      What do you need? <span className="text-black/60 font-normal">(pick any)</span>
                     </span>
                     <div className="flex flex-wrap gap-2">
                       {v34ScopePills.map((pill) => {
@@ -363,8 +457,9 @@ export default function ProjectDispatchFooterV34({
                           <button
                             key={pill}
                             type="button"
+                            aria-pressed={active}
                             onClick={() => toggleScope(pill)}
-                            className={`px-3.5 py-1.5 rounded-full text-xs font-inter transition-all cursor-pointer ${
+                            className={`min-h-[44px] px-4 rounded-full text-sm font-inter transition-all cursor-pointer ${
                               active
                                 ? 'bg-[#111111] text-white font-medium'
                                 : 'bg-[#F5F5F5] text-black/70 hover:bg-black/10'
@@ -377,42 +472,49 @@ export default function ProjectDispatchFooterV34({
                     </div>
                   </div>
 
-                  <div>
-                    <span className="font-mono text-xs text-black/60 block mb-2.5">
-                      Starting comfort bracket
+                  <div role="radiogroup" aria-labelledby="v34-budget-label">
+                    <span id="v34-budget-label" className="text-sm font-medium text-[#111111] block mb-2.5">
+                      Budget <span className="text-black/60 font-normal">(optional)</span>
                     </span>
-                    <div className="flex flex-wrap gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {v34BudgetOptions.map((opt) => {
                         const active = budget === opt.value;
                         return (
                           <button
                             key={opt.id}
                             type="button"
+                            role="radio"
+                            aria-checked={active}
                             onClick={() => {
                               soundEngine.playClick();
-                              setBudget(opt.value);
+                              setBudget(active ? '' : opt.value);
                             }}
-                            className={`px-3.5 py-1.5 rounded-full text-xs font-mono transition-all cursor-pointer ${
+                            className={`min-h-[52px] px-4 py-2 rounded-xl text-left border transition-all cursor-pointer ${
                               active
-                                ? 'bg-[#0066FF] text-white font-semibold'
-                                : 'bg-[#F5F5F5] text-black/70 hover:bg-black/10'
+                                ? 'bg-[#0066FF] border-[#0066FF] text-white'
+                                : 'bg-[#F5F5F5] border-black/10 text-[#111111] hover:bg-black/10'
                             }`}
                           >
-                            {opt.label}
+                            <span className="block font-mono text-xs font-semibold">{opt.label}</span>
+                            <span className={`block text-xs ${active ? 'text-white/85' : 'text-black/60'}`}>{opt.hint}</span>
                           </button>
                         );
                       })}
                     </div>
                   </div>
 
-                  <div className="rounded-2xl bg-[#F5F5F5] p-1">
+                  <div>
+                    <label htmlFor="v34-notes" className="block text-sm font-medium text-[#111111] mb-1.5">
+                      Goal or timeline <span className="text-black/60 font-normal">(optional)</span>
+                    </label>
                     <textarea
+                      id="v34-notes"
                       rows={3}
                       name="notes"
-                      placeholder="Share a quick goal or timeline..."
+                      placeholder="e.g. Launching a jewellery line in March, need shoots + a Shopify store"
                       value={notes}
                       onChange={(e) => setNotes(e.target.value)}
-                      className="w-full px-4 py-3 bg-transparent text-sm text-[#111111] placeholder:text-black/40 focus:outline-none resize-none"
+                      className="w-full px-4 py-3 rounded-xl bg-[#F5F5F5] border border-black/10 text-base sm:text-sm text-[#111111] placeholder:text-black/55 focus:outline-none focus:ring-2 focus:ring-[#0066FF] focus:border-transparent resize-none"
                     />
                   </div>
 
@@ -430,15 +532,15 @@ export default function ProjectDispatchFooterV34({
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="w-full py-4 px-6 rounded-full bg-[#111111] hover:bg-black/85 disabled:opacity-60 text-white font-inter text-xs sm:text-sm font-medium flex items-center justify-center gap-2 cursor-pointer transition-all"
+                      className="w-full min-h-[52px] py-4 px-6 rounded-full bg-[#111111] hover:bg-black/85 disabled:opacity-60 text-white font-inter text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer transition-all"
                     >
-                      <span>{submitting ? 'Logging Project Brief...' : 'Submit Project Brief'}</span>
+                      <span>{submitting ? 'Sending…' : 'Send brief'}</span>
                       <Send className="w-3.5 h-3.5" />
                     </button>
 
-                    <p className="font-mono text-[11px] text-black/45 flex items-center justify-center gap-1.5 text-center">
-                      <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                      <span>Private intake · Brief confirmation shown on-screen immediately · Reply within 24h</span>
+                    <p className="font-mono text-[11px] text-black/60 flex items-center justify-center gap-1.5 text-center">
+                      <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                      <span>Goes straight to me · Personal reply within 24 hours</span>
                     </p>
                   </div>
                 </form>
@@ -451,7 +553,7 @@ export default function ProjectDispatchFooterV34({
         <div className="max-w-6xl mx-auto px-5 sm:px-10">
 
           <div className="text-center pb-14 sm:pb-16 border-b border-white/10">
-            <span className="font-mono text-xs text-white/45 block mb-3">
+            <span className="font-mono text-xs text-white/60 block mb-3">
               Got a bottleneck?
             </span>
             <h2 className="font-inter text-4xl sm:text-6xl lg:text-7xl font-semibold tracking-[-0.04em] mb-6">
@@ -469,43 +571,6 @@ export default function ProjectDispatchFooterV34({
 
           <div className="py-10 sm:py-12 mb-12 sm:mb-16">
             <StudioGameBoyV34 onPlayingChange={onArcadePlayingChange} />
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 pb-20 mb-14 border-b border-white/10">
-            <div className="lg:col-span-5">
-              <h3 className="font-inter text-2xl sm:text-3xl font-semibold tracking-tight">
-                Questions, answered.
-              </h3>
-            </div>
-            <div className="lg:col-span-7 divide-y divide-white/15">
-              {v34Faqs.map((faq, idx) => {
-                const isOpen = openFaq === idx;
-                return (
-                  <div key={idx} className="py-5 first:pt-0">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        soundEngine.playClick();
-                        setOpenFaq(isOpen ? null : idx);
-                      }}
-                      className="w-full flex items-center justify-between gap-4 text-left cursor-pointer group"
-                    >
-                      <span className="font-inter text-sm sm:text-base text-white/90 group-hover:text-white">
-                        {faq.q}
-                      </span>
-                      <span className="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center shrink-0">
-                        {isOpen ? <Minus className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
-                      </span>
-                    </button>
-                    {isOpen && (
-                      <p className="text-xs sm:text-sm text-white/60 leading-relaxed mt-3 pr-8">
-                        {faq.a}
-                      </p>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
           </div>
 
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 pb-12 border-b border-white/10">
@@ -529,22 +594,22 @@ export default function ProjectDispatchFooterV34({
             </div>
 
             <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-x-8 gap-y-3 font-mono text-sm sm:text-xs text-white/70 pt-1 md:pt-0">
-              <a href="#work" className="hover:text-white transition-colors">Work</a>
-              <a href="#chessboard" className="hover:text-white transition-colors">Experience</a>
-              <a href="#services" className="hover:text-white transition-colors">Services</a>
-              <a href="#project" className="hover:text-white transition-colors">Contact</a>
+              <a href="#work" className="py-2 hover:text-white transition-colors">Demos</a>
+              <a href="#chessboard" className="py-2 hover:text-white transition-colors">Experience</a>
+              <a href="#services" className="py-2 hover:text-white transition-colors">Pricing</a>
+              <a href="#project" className="py-2 hover:text-white transition-colors">Start a brief</a>
             </div>
           </div>
 
-          <div className="pt-6 sm:pt-8 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 font-mono text-[11px] text-white/45">
-            <span>© 2027 Pronay Jalvi</span>
+          <div className="pt-6 sm:pt-8 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 font-mono text-xs text-white/60">
+            <span>© {new Date().getFullYear()} {v34Profile.name}</span>
             <button
               type="button"
               onClick={() => {
                 soundEngine.playClick();
                 onToggleLiteMode();
               }}
-              className="hover:text-white cursor-pointer"
+              className="py-2 hover:text-white cursor-pointer"
             >
               {liteMode ? 'Reduced Motion: ON' : 'Reduced Motion: OFF'}
             </button>
@@ -554,7 +619,7 @@ export default function ProjectDispatchFooterV34({
                 soundEngine.playClick();
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className="inline-flex items-center gap-1 hover:text-white cursor-pointer"
+              className="py-2 inline-flex items-center gap-1 hover:text-white cursor-pointer"
             >
               <span>back to top</span>
               <ArrowUp className="w-3 h-3" />

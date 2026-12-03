@@ -1,36 +1,49 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
 import HeroStageV34 from './components/HeroStageV34';
-import EditorialManifestoV33 from '../v3_3/components/EditorialManifestoV33';
+import ManifestoV34 from './components/ManifestoV34';
 import CurvedCreativeGalleryV34 from './components/CurvedCreativeGalleryV34';
 import WorkShowcaseV34 from './components/WorkShowcaseV34';
 import PacChompDividerV34 from './components/PacChompDividerV34';
 import DitherChessTrackRecordV34 from './components/DitherChessTrackRecordV34';
 import ServicesPhysicsSectionV34 from './components/ServicesPhysicsSectionV34';
 import ProjectDispatchFooterV34 from './components/ProjectDispatchFooterV34';
-import PageNavigatorV33 from '../v3_3/components/PageNavigatorV33';
-import GameLoaderIntroV34 from './components/GameLoaderIntroV34';
+import PageNavigatorV34 from './components/PageNavigatorV34';
 import { soundEngine } from '../v2/utils/soundEngine';
 import { ambientSoundtrackV34 } from './utils/ambientSoundtrackV34';
 
 const V34_CHAPTERS = [
-  { id: 'top', num: '01', label: 'Intro', tag: 'Opener' },
-  { id: 'avatars', num: '02', label: 'Roles', tag: 'Lifecycle 3D' },
-  { id: 'manifesto', num: '03', label: 'Perspective', tag: 'Principles' },
-  { id: 'atelier-envelope', num: '04', label: 'AI Shoots', tag: '3D Lookbook' },
-  { id: 'showcase-ops', num: '05', label: 'Ops Cockpit', tag: 'Workflows' },
-  { id: 'showcase-web', num: '06', label: 'Conversion Web', tag: 'Architecture' },
-  { id: 'chessboard', num: '07', label: 'Track Record', tag: 'Milestones' },
-  { id: 'services', num: '08', label: 'Services', tag: 'Capabilities' },
-  { id: 'project', num: '09', label: 'Start Brief', tag: 'Direct Inquiry' },
-  { id: 'arcade', num: '10', label: 'Pocket Boy', tag: '6 Mini-Games' }
+  { id: 'top', num: '01', label: 'Intro', tag: 'Start here' },
+  { id: 'avatars', num: '02', label: 'Services', tag: '4 services' },
+  { id: 'work', num: '03', label: 'Live demos', tag: 'Try them' },
+  { id: 'chessboard', num: '04', label: 'Experience', tag: 'Since 2018' },
+  { id: 'manifesto', num: '05', label: 'How I work', tag: 'Principles' },
+  { id: 'services', num: '06', label: 'Pricing', tag: 'Packages' },
+  { id: 'faq', num: '07', label: 'FAQ', tag: 'Answers' },
+  { id: 'project', num: '08', label: 'Start a brief', tag: 'Reply in 24h' },
+  { id: 'arcade', num: '09', label: 'Pocket Boy', tag: 'Bonus games' }
 ];
 
+// Demo anchors inside chapter 03, used for the jump-transition label.
+const V34_SUB_ANCHORS = {
+  'atelier-envelope': { num: '03', label: 'AI shoot demo' },
+  'showcase-ops': { num: '03', label: 'Ops app demo' },
+  'showcase-web': { num: '03', label: 'Storefront demo' }
+};
+
+const prefersReducedMotion = () => {
+  try {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  } catch {
+    return false;
+  }
+};
+
 export default function V34App() {
-  const [entered, setEntered] = useState(false);
   const [activeTrack, setActiveTrack] = useState('brand');
-  const [soundEnabled, setSoundEnabled] = useState(true);
-  const [liteMode, setLiteMode] = useState(false);
+  // Sound is opt-in; motion follows the visitor's system setting.
+  const [soundEnabled, setSoundEnabled] = useState(false);
+  const [liteMode, setLiteMode] = useState(prefersReducedMotion);
   const [liveTime, setLiveTime] = useState('');
   const [transitionVeil, setTransitionVeil] = useState({
     active: false,
@@ -42,7 +55,7 @@ export default function V34App() {
   const navTimersRef = useRef([]);
 
   useEffect(() => {
-    document.title = 'Pronay Jalvi — Brand, Product & 3D Web Studio';
+    soundEngine.setEnabled(false);
     const updateClock = () => {
       try {
         const str = new Intl.DateTimeFormat('en-IN', {
@@ -65,18 +78,19 @@ export default function V34App() {
   }, []);
 
   useEffect(() => {
-    if (!entered) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
+    let mql;
+    try {
+      mql = window.matchMedia('(prefers-reduced-motion: reduce)');
+    } catch {
+      return undefined;
     }
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [entered]);
+    const onChange = (e) => setLiteMode(e.matches);
+    mql.addEventListener?.('change', onChange);
+    return () => mql.removeEventListener?.('change', onChange);
+  }, []);
 
   useEffect(() => {
-    if (liteMode || !entered) {
+    if (liteMode) {
       lenisRef.current = null;
       return;
     }
@@ -99,7 +113,7 @@ export default function V34App() {
       lenis.destroy();
       lenisRef.current = null;
     };
-  }, [liteMode, entered]);
+  }, [liteMode]);
 
   useEffect(() => {
     return () => {
@@ -122,8 +136,7 @@ export default function V34App() {
           : Math.max(0, targetEl.getBoundingClientRect().top + window.scrollY - 24);
       const dist = Math.abs(targetY - startY);
       const chapter =
-        V34_CHAPTERS.find((c) => c.id === targetId) ||
-        (targetId === 'work' ? { num: '04', label: 'AI Shoots' } : null);
+        V34_CHAPTERS.find((c) => c.id === targetId) || V34_SUB_ANCHORS[targetId] || null;
 
       if (liteMode || dist < 900) {
         if (!liteMode && lenisRef.current) {
@@ -177,27 +190,16 @@ export default function V34App() {
     }
   };
 
-  const handlePrepareAudio = ({ withAudio }) => {
-    const enable = Boolean(withAudio);
-    setSoundEnabled(enable);
-    soundEngine.setEnabled(enable);
-    if (enable) {
+  const handleToggleSound = () => {
+    const next = !soundEnabled;
+    setSoundEnabled(next);
+    soundEngine.setEnabled(next);
+    if (next) {
       soundEngine.playWave();
       ambientSoundtrackV34.start({ muted: false });
     } else {
       ambientSoundtrackV34.setMuted(true);
     }
-  };
-
-  const handleEnterExperience = () => {
-    setEntered(true);
-  };
-
-  const handleToggleSound = () => {
-    const next = !soundEnabled;
-    setSoundEnabled(next);
-    soundEngine.setEnabled(next);
-    ambientSoundtrackV34.setMuted(!next);
   };
 
   const handleMediaAudioChange = useCallback((playingVideoAudio) => {
@@ -213,14 +215,6 @@ export default function V34App() {
       onClick={handleAnchorDelegation}
       className="min-h-screen bg-[#050506] text-white font-inter antialiased selection:bg-[#2F80ED] selection:text-white"
     >
-      {!entered && (
-        <GameLoaderIntroV34
-          liteMode={liteMode}
-          onPrepareAudio={handlePrepareAudio}
-          onEnter={handleEnterExperience}
-        />
-      )}
-
       <div
         aria-hidden="true"
         className="fixed top-0 inset-x-0 h-14 sm:h-16 pointer-events-none z-30 backdrop-blur-[10px]"
@@ -256,8 +250,6 @@ export default function V34App() {
         liveTime={liveTime}
       />
 
-      <EditorialManifestoV33 liteMode={liteMode} />
-
       <CurvedCreativeGalleryV34
         liteMode={liteMode}
         activeTrack={activeTrack}
@@ -272,6 +264,8 @@ export default function V34App() {
 
       <DitherChessTrackRecordV34 liteMode={liteMode} />
 
+      <ManifestoV34 liteMode={liteMode} />
+
       <ServicesPhysicsSectionV34
         liteMode={liteMode}
         onNavigateSection={navigateToSection}
@@ -284,9 +278,9 @@ export default function V34App() {
         onArcadePlayingChange={handleArcadePlayingChange}
       />
 
-      <div className="h-20 sm:h-16 bg-[#070709]" aria-hidden="true" />
+      <div className="h-20 md:hidden bg-[#050506]" aria-hidden="true" />
 
-      <PageNavigatorV33
+      <PageNavigatorV34
         onNavigateSection={navigateToSection}
         chapters={V34_CHAPTERS}
       />

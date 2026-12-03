@@ -125,14 +125,14 @@ export default function WorkShowcaseV34() {
            ========================================================== */}
         <div id="showcase-ops" className="border-t border-black/10 pt-14 sm:pt-20 space-y-6">
           <div className="max-w-3xl space-y-2.5">
-            <span className="font-mono text-xs text-black/45 block">
-              02 · Custom Operations Software
+            <span className="font-mono text-xs text-black/60 block">
+              02 · Ops app demo
             </span>
             <h3 className="font-inter text-2xl sm:text-4xl font-semibold tracking-tight leading-tight">
-              Four fragmented channels. One single source of truth.
+              Four scattered channels. One calm app.
             </h3>
-            <p className="text-sm text-black/65 leading-relaxed">
-              Growing teams quietly lose orders between chat groups, broken inventory sheets, approval emails, and missed calls. Switch into Calm App and tap any task row to update ownership live.
+            <p className="text-sm text-black/70 leading-relaxed">
+              Growing teams quietly lose orders between chat groups, broken sheets, approval emails and missed calls. Switch to Calm App, then tap any task row to change its owner live.
             </p>
           </div>
 
@@ -153,7 +153,7 @@ export default function WorkShowcaseV34() {
               <span>1. Siloed Desk</span>
             </button>
 
-            <ArrowRight className="w-4 h-4 text-black/45 shrink-0" />
+            <ArrowRight className="w-4 h-4 text-black/60 shrink-0" />
 
             <button
               type="button"
@@ -208,7 +208,7 @@ export default function WorkShowcaseV34() {
                     : '4 Siloed Tools · 19 Unassigned Follow-ups'}
                 </span>
               </div>
-              <span className="hidden sm:inline font-mono text-[10px] uppercase tracking-wider text-black/45">
+              <span className="hidden sm:inline font-mono text-[10px] uppercase tracking-wider text-black/60">
                 {isUnified ? 'Stage 02 · Single Source' : 'Stage 01 · Fragmented'}
               </span>
             </div>
@@ -224,7 +224,7 @@ export default function WorkShowcaseV34() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4 pt-1">
                   {/* Chat Voice Note */}
                   <div className="relative bg-white rounded-2xl border border-black/15 shadow-md -rotate-1 hover:rotate-0 transition-transform">
-                    <span className="absolute -top-2.5 right-3 px-2 py-0.5 rounded-full bg-red-600 text-white font-mono text-[9px] font-bold shadow">
+                    <span className="absolute -top-2.5 right-3 px-2 py-0.5 rounded-full bg-red-600 text-white font-mono text-[10px] font-bold shadow">
                       14 UNREAD
                     </span>
                     <div className="bg-[#075E54] text-white px-3 py-2 rounded-t-2xl flex items-center justify-between font-mono text-[10px]">
@@ -248,7 +248,7 @@ export default function WorkShowcaseV34() {
                               />
                             ))}
                           </div>
-                          <span className="font-mono text-[9px] text-black/60">0:48</span>
+                          <span className="font-mono text-[10px] text-black/60">0:48</span>
                         </div>
                         <p className="text-[11px] leading-snug font-medium">
                           “24 Surat exhibition buyers asked for pricing—did anyone reply?”
@@ -259,7 +259,7 @@ export default function WorkShowcaseV34() {
 
                   {/* Broken Excel */}
                   <div className="relative bg-white rounded-2xl border border-red-400/50 shadow-md rotate-2 hover:rotate-0 transition-transform sm:translate-y-1">
-                    <span className="absolute -top-2.5 right-3 px-2 py-0.5 rounded-full bg-amber-300 text-black font-mono text-[9px] font-bold border border-black/15 shadow">
+                    <span className="absolute -top-2.5 right-3 px-2 py-0.5 rounded-full bg-amber-300 text-black font-mono text-[10px] font-bold border border-black/15 shadow">
                       Which file?!
                     </span>
                     <div className="bg-[#1D6F42] text-white px-3 py-2 rounded-t-2xl flex items-center justify-between font-mono text-[10px]">
@@ -276,8 +276,8 @@ export default function WorkShowcaseV34() {
                         <span className="p-1.5 border-b border-r border-black/10 text-black/80">SKU-04</span>
                         <span className="p-1.5 border-b border-r border-black/10 bg-amber-100 text-amber-800 font-semibold">???</span>
                         <span className="p-1.5 border-b border-black/10 bg-red-100 text-red-700 font-bold">#REF!</span>
-                        <span className="p-1.5 border-r border-black/10 text-black/50">SKU-09</span>
-                        <span className="p-1.5 border-r border-black/10 text-black/50">Dupe</span>
+                        <span className="p-1.5 border-r border-black/10 text-black/60">SKU-09</span>
+                        <span className="p-1.5 border-r border-black/10 text-black/60">Dupe</span>
                         <span className="p-1.5 text-red-600">Unsaved</span>
                       </div>
                     </div>
@@ -289,7 +289,7 @@ export default function WorkShowcaseV34() {
                       <span className="flex items-center gap-1.5 font-bold text-[#EA4335]">
                         <Mail className="w-3.5 h-3.5" /> Email · 9 CC replies
                       </span>
-                      <span className="px-1.5 py-0.5 rounded bg-red-100 text-red-700 font-bold text-[9px]">
+                      <span className="px-1.5 py-0.5 rounded bg-red-100 text-red-700 font-bold text-[10px]">
                         2d stale
                       </span>
                     </div>
@@ -307,7 +307,7 @@ export default function WorkShowcaseV34() {
                       <span className="flex items-center gap-1.5 text-red-400 font-bold">
                         <PhoneMissed className="w-3.5 h-3.5" /> 3 MISSED CALLS
                       </span>
-                      <span className="text-white/45">6:14 PM</span>
+                      <span className="text-white/60">6:14 PM</span>
                     </div>
                     <div>
                       <p className="font-mono text-xs font-semibold text-white">
@@ -343,7 +343,7 @@ export default function WorkShowcaseV34() {
             ) : (
               /* Crisp Pure White Unified Workspace with Interactive Cue on First Pill */
               <div className="px-4 py-4 sm:p-6 bg-white space-y-3">
-                <div className="grid grid-cols-12 px-2.5 sm:px-3 pb-2 border-b border-black/10 font-mono text-[10px] uppercase tracking-wider text-black/45">
+                <div className="grid grid-cols-12 px-2.5 sm:px-3 pb-2 border-b border-black/10 font-mono text-[10px] uppercase tracking-wider text-black/60">
                   <span className="col-span-3 sm:col-span-2">Source</span>
                   <span className="col-span-5 sm:col-span-7">Task &amp; Owner</span>
                   <span className="col-span-4 sm:col-span-3 text-right">Live Stage</span>
@@ -376,7 +376,7 @@ export default function WorkShowcaseV34() {
                           <p className="text-xs sm:text-sm font-medium text-[#111111] truncate">
                             {item.title}
                           </p>
-                          <span className="font-mono text-[10px] text-black/50 block">
+                          <span className="font-mono text-[10px] text-black/60 block">
                             Owner: {item.owner}
                           </span>
                         </div>
@@ -405,7 +405,7 @@ export default function WorkShowcaseV34() {
                   <span className="flex items-center gap-1.5 text-emerald-700 font-semibold">
                     <CheckCircle2 className="w-3.5 h-3.5" /> Interactive cockpit: tap any task to advance stage
                   </span>
-                  <span className="hidden sm:inline text-[10px] uppercase tracking-wider text-black/40">
+                  <span className="hidden sm:inline text-[10px] uppercase tracking-wider text-black/60">
                     4 → 1 Synchronized
                   </span>
                 </div>
@@ -420,14 +420,14 @@ export default function WorkShowcaseV34() {
         <div id="showcase-web" className="space-y-10 border-t border-black/10 pt-14 sm:pt-20">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div className="max-w-2xl space-y-2.5">
-              <span className="font-mono text-xs text-black/45 block">
-                03 · Conversion Web &amp; Storefronts
+              <span className="font-mono text-xs text-black/60 block">
+                03 · Storefront demo
               </span>
               <h3 className="font-inter text-2xl sm:text-4xl font-semibold tracking-tight leading-tight">
-                Modern Pretty Template vs. Conversion Architecture
+                A pretty template vs. a page built to convert
               </h3>
-              <p className="text-sm text-black/65 leading-relaxed">
-                Modern templates no longer look broken—they pass a 2-second aesthetic glance cleanly, yet still leak undecided buyers through buried proof, late shipping math, and dead-end forms.
+              <p className="text-sm text-black/70 leading-relaxed">
+                Templates no longer look broken. They pass a two-second glance, yet still lose undecided buyers to buried proof, surprise shipping costs and dead-end forms. Compare both, then try the buttons.
               </p>
             </div>
 
@@ -476,7 +476,7 @@ export default function WorkShowcaseV34() {
                 </div>
 
                 <div className="rounded-2xl bg-white border border-black/10 overflow-hidden shadow-sm">
-                  <div className="px-3.5 py-2 bg-[#F8F8F7] border-b border-black/10 flex items-center justify-between font-mono text-[10px] text-black/50">
+                  <div className="px-3.5 py-2 bg-[#F8F8F7] border-b border-black/10 flex items-center justify-between font-mono text-[10px] text-black/60">
                     <span>clean-template.com</span>
                     <span>{webMode === 'd2c' ? 'Bag (0)' : 'Menu'}</span>
                   </div>
@@ -491,13 +491,13 @@ export default function WorkShowcaseV34() {
                               alt="Standard catalog angle"
                               className="w-full h-full object-cover"
                             />
-                            <span className="absolute bottom-2 left-2 right-2 text-center px-1.5 py-0.5 rounded bg-black/75 text-white font-mono text-[9px]">
+                            <span className="absolute bottom-2 left-2 right-2 text-center px-1.5 py-0.5 rounded bg-black/75 text-white font-mono text-[10px]">
                               Studio shot only
                             </span>
                           </div>
                         </div>
                         <div className="col-span-7 space-y-2.5">
-                          <span className="font-mono text-[10px] uppercase tracking-wider text-black/40 block">
+                          <span className="font-mono text-[10px] uppercase tracking-wider text-black/60 block">
                             AW26 SIGNATURE
                           </span>
                           <h4 className="font-instrument text-2xl text-black leading-tight">
@@ -532,7 +532,7 @@ export default function WorkShowcaseV34() {
                   ) : (
                     <div className="p-3.5 sm:p-5 space-y-4">
                       <div className="rounded-xl bg-[#FAFAFA] border border-black/10 p-4 space-y-2">
-                        <span className="font-mono text-[10px] uppercase tracking-widest text-black/40">
+                        <span className="font-mono text-[10px] uppercase tracking-widest text-black/60">
                           DIGITAL ATELIER
                         </span>
                         <h4 className="font-instrument text-2xl text-black leading-snug">
@@ -606,11 +606,11 @@ export default function WorkShowcaseV34() {
                               alt="Product proof view"
                               className="w-full h-full object-cover"
                             />
-                            <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-black/75 text-emerald-300 font-mono text-[9px] font-semibold">
+                            <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-black/75 text-emerald-300 font-mono text-[10px] font-semibold">
                               {proofView === 'editorial' ? 'On-Skin Finish' : 'True Packshot'}
                             </span>
                           </div>
-                          <div className="grid grid-cols-2 gap-1 p-0.5 rounded-lg bg-white/10 font-mono text-[9px]">
+                          <div className="grid grid-cols-2 gap-1 p-0.5 rounded-lg bg-white/10 font-mono text-[10px]">
                             <button
                               type="button"
                               onClick={() => {

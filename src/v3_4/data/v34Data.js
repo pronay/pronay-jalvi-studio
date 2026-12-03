@@ -17,7 +17,7 @@ export const v34Cases = [
   {
     id: 'case-jewellery',
     title: '18K Gold & Emerald Statement Necklace',
-    category: 'Fine Jewellery & Horology',
+    category: 'Fine Jewellery',
     description:
       'Velvet-tray catalogue photo elevated into a candlelit evening gala shoot—preserving Colombian emerald facet depth, gold reflection accuracy, and chandelier bokeh.',
     beforeImage: '/images/cat_jewellery_before.jpg',
@@ -25,7 +25,7 @@ export const v34Cases = [
     afterImage: '/images/cat_jewellery_after.jpg',
     afterLabel: 'High-Jewellery Gala Visual',
     turnaround: '24 Hours',
-    savings: '94% vs Studio Shoot',
+    savings: '~94% cheaper than a studio shoot',
     tags: ['Colombian Emerald', '18K Gold', 'Diamond Facets', 'Gala Editorial'],
     videoUrl: '/videos/video_jewellery.mp4'
   },
@@ -40,8 +40,8 @@ export const v34Cases = [
     afterImage: '/images/cat_saree_after.jpg',
     afterLabel: 'Palace Courtyard Editorial',
     turnaround: '48 Hours',
-    savings: '88% vs Traditional Shoot',
-    tags: ['Banarasi Silk', 'Gold Zari', 'Palace Courtyard', 'Vogue Editorial'],
+    savings: '~88% cheaper than a studio shoot',
+    tags: ['Banarasi Silk', 'Gold Zari', 'Palace Courtyard', 'Magazine Editorial'],
     videoUrl: '/videos/real_video_saree.mp4'
   },
   {
@@ -49,13 +49,13 @@ export const v34Cases = [
     title: 'Sculptural Crimson Velvet Couture',
     category: 'Haute Couture & Runway',
     description:
-      'Ghost-mannequin corset shot restaged under dramatic Paris Fashion Week vertical spotlighting, preserving sculptural structure and deep crimson velvet texture.',
+      'Ghost-mannequin corset shot restaged under dramatic runway-style vertical spotlighting, preserving sculptural structure and deep crimson velvet texture.',
     beforeImage: '/images/cat_couture_before.jpg',
     beforeLabel: 'Mannequin Studio Shot',
     afterImage: '/images/cat_couture_after.jpg',
     afterLabel: 'Runway Spotlight Editorial',
     turnaround: '36 Hours',
-    savings: '92% vs European Studio',
+    savings: '~92% cheaper than a studio shoot',
     tags: ['Velvet Couture', 'Runway Walk', 'Spotlight', 'High-Fashion'],
     videoUrl: '/videos/real_video_corset.mp4'
   },
@@ -70,8 +70,8 @@ export const v34Cases = [
     afterImage: '/images/cat_lipstick_after.jpg',
     afterLabel: 'Beauty Editorial Campaign',
     turnaround: '24 Hours',
-    savings: '89% vs Studio Shoot',
-    tags: ['Crimson Satin', '24K Gold Casing', 'Dewy Beauty', 'Vogue Cosmetics'],
+    savings: '~89% cheaper than a studio shoot',
+    tags: ['Crimson Satin', '24K Gold Casing', 'Dewy Beauty', 'Beauty Editorial'],
     videoUrl: '/videos/video_lipstick.mp4'
   },
   {
@@ -85,8 +85,8 @@ export const v34Cases = [
     afterImage: '/images/cat_streetwear_after.jpg',
     afterLabel: 'Architectural Lookbook',
     turnaround: '48 Hours',
-    savings: '89% vs Location Shoot',
-    tags: ['Techwear', 'Origami Pleats', 'Tokyo Brutalism', 'GQ Style'],
+    savings: '~89% cheaper than a location shoot',
+    tags: ['Techwear', 'Origami Pleats', 'Concrete Brutalism', 'Menswear Editorial'],
     videoUrl: '/videos/real_video_menswear.mp4'
   },
   {
@@ -94,13 +94,13 @@ export const v34Cases = [
     title: 'D2C Ethnic Kurta & Floral Dupatta',
     category: 'D2C Apparel & Ethnic Wear',
     description:
-      'Client hanger garment sample translated into an outdoor rose-petal courtyard shoot—matching handpainted print scale from 4K PDP gallery frames to 9:16 ads.',
+      'Hanger garment sample translated into an outdoor rose-petal courtyard shoot—matching handpainted print scale from 4K product-page frames to 9:16 ads.',
     beforeImage: '/images/cat_d2c_before.jpg',
-    beforeLabel: 'Client Hanger Sample',
+    beforeLabel: 'Hanger Sample',
     afterImage: '/images/cat_d2c_after.jpg',
     afterLabel: 'D2C Campaign Lookbook',
     turnaround: '48 Hours',
-    savings: '89% vs Location Shoot',
+    savings: '~89% cheaper than a location shoot',
     tags: ['D2C Launch', 'Handpainted Floral', 'Royal Courtyard', 'Editorial Lighting'],
     videoUrl: '/videos/video_d2c.mp4'
   }
@@ -211,58 +211,92 @@ export const v34ChessTrackRecord = [
   }
 ];
 
+// Single source of truth for the four services. The hero 3D roles, the pricing
+// cards, the "mix & match" tray and the brief form all read from here.
 export const v34Services = [
   {
     id: 'brand',
+    role: 'Artist',
     title: 'Brand & AI Shoots',
-    tagline: 'Editorial campaign stills & reels produced directly from raw samples.',
+    tagline: 'On-model campaign stills, 9:16 reels and packaging, made from your plain product photos.',
+    summary:
+      'On-model campaign stills, 9:16 reels and packaging made from your plain product photos—in about 48 hours, without a ₹1L+ studio day.',
     iconColor: '#FF5D3A',
     shape: 'burst',
     items: [
-      '4K On-Model Editorial Campaigns',
-      'Uncropped 9:16 Runway & Ad Reels',
-      'Jewellery, Saree & Beauty Lookbooks',
-      'Packaging & Visual Identity'
-    ]
+      '4K on-model campaign stills',
+      '9:16 reels for ads & Instagram',
+      'Jewellery, saree & beauty lookbooks',
+      'Packaging & visual identity'
+    ],
+    price: 'From ₹18,500 ($240)',
+    priceNote: 'Boutique capsule: 6 stills + 1 reel in 48h',
+    scope: 'AI shoots & brand visuals',
+    budgetId: 'boutique',
+    demo: { target: 'atelier-envelope', label: 'Try the AI shoot demo' }
   },
   {
     id: 'web',
-    title: 'Websites & Storefronts',
-    tagline: 'Conversion-focused sites that answer buyer doubts and capture inquiries.',
+    role: 'Engineer',
+    title: 'Websites & 3D Experiences',
+    tagline: 'Storefronts and sites that answer buyer doubts on screen—with interactive 3D where it earns attention.',
+    summary:
+      'Storefronts and sites that answer buyer doubts on screen, load fast on mobile, and use interactive 3D (like this page) where it earns attention.',
     iconColor: '#0E9F6E',
     shape: 'browser',
     items: [
-      'Interactive Brand & Portfolio Sites',
-      'Shopify & D2C Storefront CRO',
-      'High-Speed Mobile Product Pages',
-      'Pre-Filled Direct Brief Routing'
-    ]
+      'Shopify & D2C storefronts',
+      'Brand & service websites',
+      'Interactive 3D & motion, like this site',
+      'Fast mobile product pages'
+    ],
+    price: 'From ₹45,000 ($580)',
+    priceNote: 'Launch sprint: ₹45,000–₹55,000 ($580–$650)',
+    scope: 'Website or storefront',
+    budgetId: 'sprint',
+    demo: { target: 'showcase-web', label: 'Try the storefront demo' }
   },
   {
     id: 'product',
-    title: 'Product & Ops Systems',
-    tagline: 'Custom internal software structured around how your team actually fulfills.',
+    role: 'Operator',
+    title: 'Ops Systems & AI Tools',
+    tagline: 'One calm app for the orders, leads and approvals now scattered across chats, sheets and email.',
+    summary:
+      'One calm app for the orders, leads and approvals your team loses across chat groups, spreadsheets and email—AI-assisted where it saves real hours.',
     iconColor: '#2548FF',
     shape: 'app',
     items: [
-      'User Discovery & Drop-Off Audits',
-      'Unified Lead & Fulfillment Dashboards',
-      'AI-Assisted Internal Tool MVPs',
-      'CRM & Ticketing Automation'
-    ]
+      'Order, lead & fulfilment dashboards',
+      'AI-assisted internal tool MVPs',
+      'CRM & ticketing automation',
+      'Spreadsheet-to-app rebuilds'
+    ],
+    price: 'From ₹70,000 ($890)',
+    priceNote: 'Product / ops build, scoped on our first call',
+    scope: 'Ops system or AI tool',
+    budgetId: 'mvp',
+    demo: { target: 'showcase-ops', label: 'Try the ops app demo' }
   },
   {
-    id: 'motion',
-    title: 'Motion & Interactive 3D',
-    tagline: 'Memorable WebGL and tactile browser craft visitors actually play with.',
+    id: 'strategy',
+    role: 'Strategist',
+    title: 'Product Strategy & PM',
+    tagline: 'Customer discovery, drop-off audits and go-to-market maths, so you build what buyers actually want.',
+    summary:
+      'Customer discovery, drop-off audits and go-to-market maths—so you build what buyers actually want. Also open to founding-PM roles.',
     iconColor: '#6D28D9',
     shape: 'cube',
     items: [
-      'Three.js & Interactive 3D Scenes',
-      'Scroll-Driven Narrative Choreography',
-      'Haptic UI & Tactile Sound Design',
-      'Playable Product Demonstrations'
-    ]
+      'Customer discovery & interviews',
+      'Drop-off & conversion audits',
+      'Go-to-market & unit economics',
+      'Fractional or founding PM roles'
+    ],
+    price: 'Custom or monthly',
+    priceNote: 'One-off audits or an ongoing advisory retainer',
+    scope: 'Product strategy / PM role',
+    budgetId: 'custom',
+    demo: { target: 'manifesto', label: 'See how I work' }
   }
 ];
 
@@ -270,97 +304,111 @@ export const v34OfferingsPile = [
   {
     label: 'AI Editorial Shoots',
     detail: 'Photorealistic 4K campaign stills created straight from phone shots or flat-lays.',
+    scope: 'AI shoots & brand visuals',
     bg: '#FFE7DE',
     text: '#141413'
   },
   {
     label: '9:16 Ad & Runway Reels',
-    detail: 'Uncropped vertical video creatives engineered for Instagram Reels and Meta Ads.',
+    detail: 'Uncropped vertical video for Instagram Reels and Meta ads.',
+    scope: 'AI shoots & brand visuals',
     bg: '#FF5D3A',
     text: '#FFFFFF'
   },
   {
-    label: '₹18.5k Boutique Capsule',
+    label: '₹18,500 Boutique Capsule',
     detail: 'Starter pack for growing labels: 6 campaign stills + 1 vertical reel in 48 hours.',
+    scope: 'AI shoots & brand visuals',
+    budgetId: 'boutique',
     bg: '#F5A623',
     text: '#141413'
   },
   {
     label: 'Interactive 3D Websites',
-    detail: 'Smooth Three.js web experiences that make products tangible before checkout.',
+    detail: 'Smooth Three.js experiences that make products tangible before checkout.',
+    scope: 'Interactive 3D / motion',
     bg: '#141413',
     text: '#C8FFE8'
   },
   {
     label: 'Storefront CRO',
-    detail: 'High-clarity PDPs that remove hidden shipping/fit doubts to lift conversion.',
+    detail: 'Product pages that answer shipping, fit and proof doubts upfront to lift conversion.',
+    scope: 'Website or storefront',
     bg: '#0E9F6E',
     text: '#FFFFFF'
   },
   {
     label: 'Unified Ops Cockpit',
     detail: 'Custom CRM & dispatch software replacing ad-hoc sheets and scattered threads.',
+    scope: 'Ops system or AI tool',
     bg: '#2548FF',
     text: '#FFFFFF'
   },
   {
     label: 'AI-Assisted MVPs',
-    detail: 'Working customer-facing tools or internal dashboards shipped in lean sprint cycles.',
+    detail: 'Working customer-facing tools or internal dashboards, shipped in lean sprints.',
+    scope: 'Ops system or AI tool',
     bg: '#E6ECFF',
     text: '#141413'
   },
   {
     label: 'Customer Bottleneck Audit',
-    detail: 'Structured discovery sessions isolating why buyers stall before any redesign begins.',
+    detail: 'Structured discovery sessions that find why buyers stall—before any redesign begins.',
+    scope: 'Product strategy / PM role',
     bg: '#DCFCE7',
     text: '#141413'
   },
   {
     label: 'Brand & Packaging Kits',
-    detail: 'Cohesive logos, unboxing collateral, and exhibition lookbooks ready for print.',
+    detail: 'Cohesive logos, unboxing collateral and exhibition lookbooks, ready for print.',
+    scope: 'AI shoots & brand visuals',
     bg: '#FEF3C7',
     text: '#141413'
   },
   {
-    label: 'Structured Lead Briefs',
-    detail: 'Zero-leak inquiry capture logging exact deliverable scope and comfort bracket.',
+    label: 'Lead Capture Forms',
+    detail: 'Enquiry forms that log scope and budget straight into your sheet or CRM—like the brief below.',
+    scope: 'Website or storefront',
     bg: '#FFFFFF',
     text: '#141413'
   }
 ];
 
 export const v34ScopePills = [
-  'AI Fashion / Product Shoots',
-  'Boutique Showcase Capsule',
-  'Interactive Website',
-  'Shopify Storefront',
-  'Business Ops / AI MVP',
-  '3D & Motion Experience',
-  'Product Role / Advisory'
+  'AI shoots & brand visuals',
+  'Website or storefront',
+  'Interactive 3D / motion',
+  'Ops system or AI tool',
+  'Product strategy / PM role'
 ];
 
 export const v34BudgetOptions = [
-  { id: 'boutique', label: '₹18.5k ($240) Boutique Special', value: 'Boutique Showcase Capsule (₹18,500 / $240)' },
-  { id: 'sprint', label: '₹45k–₹55k ($580–$650) Launch Sprint', value: 'Launch / Web Sprint (₹45k–₹55k / $580–$650)' },
-  { id: 'mvp', label: '₹70k+ ($890+) Product / Ops Build', value: 'Product Discovery & AI Ops Build (₹70k+ / $890+)' },
-  { id: 'custom', label: 'Custom / Monthly Partner', value: 'Custom Scope / Advisory Partnership' }
+  { id: 'boutique', label: '₹18,500 ($240)', hint: 'AI shoot capsule', value: 'Boutique AI shoot capsule (₹18,500 / $240)' },
+  { id: 'sprint', label: '₹45,000–₹55,000 ($580–$650)', hint: 'Website sprint', value: 'Launch / web sprint (₹45,000–₹55,000 / $580–$650)' },
+  { id: 'mvp', label: '₹70,000+ ($890+)', hint: 'Ops or product build', value: 'Product discovery & ops build (₹70,000+ / $890+)' },
+  { id: 'custom', label: 'Custom or monthly', hint: 'Advisory or retainer', value: 'Custom scope / advisory partnership' },
+  { id: 'unsure', label: 'Not sure yet', hint: "We'll scope it together", value: 'Not sure yet' }
 ];
 
 export const v34Faqs = [
   {
-    q: 'How fast can we kick off a sprint?',
-    a: 'Submit your project brief right above. You hear directly from me—never an account middleman. Once received, we isolate your bottleneck and align on next steps within 24 hours.'
+    q: 'Can I see past client work?',
+    a: 'This page is the portfolio. The AI shoots, the ops app and the storefront comparison above are working demos of what I would build for you, so you can try the work before you commit. My career history is on the Experience board.'
   },
   {
-    q: 'What does the ₹18,500 ($240) Boutique tier actually include?',
-    a: 'Designed specifically for emerging and exhibition labels: 6 high-resolution 4K campaign images plus 1 uncropped 9:16 vertical motion reel delivered in 48 hours with full commercial rights.'
+    q: 'How fast can we start?',
+    a: 'Send the brief below. I reply personally within 24 hours—never through an account manager—and we agree on scope and next steps in that first reply.'
   },
   {
-    q: 'Do you build custom websites and internal apps, not just campaigns?',
-    a: 'Yes. With an engineering degree, consumer startup co-founding experience, and Product Management training, I handle everything from WebGL storefronts to custom operations tools that replace messy spreadsheets.'
+    q: 'What does the ₹18,500 ($240) boutique capsule include?',
+    a: 'Built for emerging and exhibition labels: 6 high-resolution 4K campaign images plus 1 uncropped 9:16 reel, delivered in 48 hours with full commercial rights.'
   },
   {
-    q: 'Are you open to Product Manager or Founding PM collaborations?',
-    a: 'Always open to the right problem. Select "Product Role / Advisory" in the enquiry form above—everything on this site demonstrates how I research, design, and ship.'
+    q: 'Do you build websites and internal tools, not just campaigns?',
+    a: 'Yes. With an engineering degree, a consumer-startup co-founding stint and product-management training, I build everything from 3D storefronts to the custom ops tools that replace messy spreadsheets.'
+  },
+  {
+    q: 'Are you open to product manager or founding PM roles?',
+    a: 'Yes, for the right problem. Pick "Product strategy / PM role" in the brief below—everything on this page shows how I research, design and ship.'
   }
 ];

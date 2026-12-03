@@ -226,7 +226,7 @@ function FullCaseExperienceOverlay({ initialIdx, onClose, onBookShoot, onMediaAu
                 handleRequestClose();
               }}
               className="p-2 rounded-full bg-black/[0.08] hover:bg-black hover:text-white text-black transition-colors cursor-pointer"
-              aria-label="Close campaign case study"
+              aria-label="Close sample"
             >
               <X className="w-4 h-4" />
             </button>
@@ -285,7 +285,7 @@ function FullCaseExperienceOverlay({ initialIdx, onClose, onBookShoot, onMediaAu
               <button
                 type="button"
                 onClick={() => setVideoMuted((m) => !m)}
-                className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-black/70 hover:bg-black text-white border border-white/20 font-mono text-[10px] flex items-center gap-1 cursor-pointer"
+                className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-black/70 hover:bg-black text-white border border-white/20 font-mono text-[11px] flex items-center gap-1 cursor-pointer"
               >
                 {videoMuted ? <VolumeX className="w-3 h-3" /> : <Volume2 className="w-3 h-3 text-emerald-400" />}
                 <span>{videoMuted ? 'Muted' : 'Audio'}</span>
@@ -306,19 +306,19 @@ function FullCaseExperienceOverlay({ initialIdx, onClose, onBookShoot, onMediaAu
             </h3>
             <div className="space-y-3 pt-2 border-t border-white/15 font-mono text-xs text-white/75">
               <div className="flex justify-between py-1 border-b border-white/10">
-                <span className="text-white/45">Source Sample</span>
+                <span className="text-white/60">Source Sample</span>
                 <span className="text-white">{current.beforeLabel}</span>
               </div>
               <div className="flex justify-between py-1 border-b border-white/10">
-                <span className="text-white/45">Campaign Set</span>
+                <span className="text-white/60">Campaign Set</span>
                 <span className="text-white">{current.afterLabel}</span>
               </div>
               <div className="flex justify-between py-1 border-b border-white/10">
-                <span className="text-white/45">Delivery Speed</span>
+                <span className="text-white/60">Delivery Speed</span>
                 <span className="text-emerald-300 font-semibold">{current.turnaround}</span>
               </div>
               <div className="flex justify-between py-1">
-                <span className="text-white/45">Production Savings</span>
+                <span className="text-white/60">Est. saving</span>
                 <span className="text-emerald-300 font-semibold">{current.savings}</span>
               </div>
             </div>
@@ -328,7 +328,7 @@ function FullCaseExperienceOverlay({ initialIdx, onClose, onBookShoot, onMediaAu
         <div className="space-y-6">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
-              <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-black/45 block mb-1">
+              <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-black/60 block mb-1">
                 SOURCE VS. CAMPAIGN PLATE
               </span>
               <h3 className="font-inter text-xl sm:text-2xl font-semibold tracking-tight">
@@ -662,10 +662,20 @@ export default function CurvedCreativeGalleryV34({
     });
     resizeObserver.observe(container);
 
+    let onScreen = true;
+    const visibilityObserver = new IntersectionObserver(
+      ([entry]) => {
+        onScreen = entry.isIntersecting;
+      },
+      { rootMargin: '120px' }
+    );
+    visibilityObserver.observe(container);
+
     let animId;
     const startMs = performance.now();
     const animate = () => {
       animId = requestAnimationFrame(animate);
+      if (!onScreen) return;
       const t = (performance.now() - startMs) / 1000;
 
       currentFloatRef.current += (targetFloatRef.current - currentFloatRef.current) * 0.1;
@@ -700,6 +710,7 @@ export default function CurvedCreativeGalleryV34({
 
     return () => {
       cancelAnimationFrame(animId);
+      visibilityObserver.disconnect();
       resizeObserver.disconnect();
       renderer.domElement.removeEventListener('click', onDomClick);
       cardGeo.dispose();
@@ -775,22 +786,25 @@ export default function CurvedCreativeGalleryV34({
           {/* Master Work Header & 3 Discipline Index Above All Media */}
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-10 mb-12 border-b border-black/10">
             <div>
-              <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-black/45 block mb-3">
-                SELECTED WORK &amp; CAPABILITIES
+              <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-black/60 block mb-3">
+                Live demos · try before you hire
               </span>
               <h2 className="font-inter text-4xl sm:text-5xl font-semibold tracking-[-0.03em] leading-tight">
-                Crafted to convert.{' '}
+                Don&rsquo;t read a portfolio.{' '}
                 <span className="font-instrument italic font-normal text-black/80">
-                  Structured to scale.
+                  Try the work.
                 </span>
               </h2>
+              <p className="text-sm sm:text-base text-black/70 mt-3 max-w-xl leading-relaxed">
+                Three working samples of what I&rsquo;d build for you. Drag, tap and switch views—nothing here is a screenshot.
+              </p>
             </div>
 
             <div className="flex flex-wrap sm:flex-nowrap gap-2 shrink-0">
               {[
-                { id: 'brand', label: 'AI Shoots', target: 'atelier-envelope' },
-                { id: 'product', label: 'Ops Cockpit', target: 'showcase-ops' },
-                { id: 'web', label: 'Conversion Web', target: 'showcase-web' }
+                { id: 'brand', label: 'AI shoots', target: 'atelier-envelope' },
+                { id: 'product', label: 'Ops app', target: 'showcase-ops' },
+                { id: 'web', label: 'Storefront', target: 'showcase-web' }
               ].map((pill) => (
                 <button
                   key={pill.id}
@@ -804,7 +818,7 @@ export default function CurvedCreativeGalleryV34({
                       document.getElementById(pill.target)?.scrollIntoView({ behavior: 'smooth' });
                     }
                   }}
-                  className={`px-4 py-1.5 rounded-full font-mono text-xs whitespace-nowrap transition-colors cursor-pointer ${
+                  className={`min-h-[44px] px-4 rounded-full font-mono text-xs whitespace-nowrap transition-colors cursor-pointer ${
                     activeTrack === pill.id
                       ? 'bg-[#111111] text-white font-semibold'
                       : 'bg-[#F5F5F5] text-black/65 hover:bg-black/10 hover:text-black'
@@ -820,11 +834,11 @@ export default function CurvedCreativeGalleryV34({
           <div id="atelier-envelope" className="space-y-7">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <span className="font-mono text-xs text-black/45 block mb-2">
-                  01 · AI Campaign Archive
+                <span className="font-mono text-xs text-black/60 block mb-2">
+                  01 · AI shoot demo
                 </span>
-                <p className="text-sm text-black/65 max-w-xl leading-relaxed">
-                  Production stills and 9:16 runway reels created directly from client garment and hardware packshots.
+                <p className="text-sm text-black/70 max-w-xl leading-relaxed">
+                  Sample campaigns made from plain packshots. Drag through them, then open one to compare the input photo with the final stills and 9:16 reel.
                 </p>
               </div>
 
@@ -832,7 +846,7 @@ export default function CurvedCreativeGalleryV34({
                 <span className="px-3 py-1 rounded-full bg-[#F5F5F5] border border-black/10 text-emerald-700 font-semibold">
                   0{activeIdx + 1} / 0{n}
                 </span>
-                <span className="hidden sm:inline text-black/55">
+                <span className="hidden sm:inline text-black/65">
                   {activeCase.category}
                 </span>
               </div>
@@ -909,8 +923,8 @@ export default function CurvedCreativeGalleryV34({
                 </svg>
 
                 <div className="space-y-1.5">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.14em] sm:tracking-[0.2em] text-emerald-700 font-semibold block">
-                    {activeCase.turnaround} · {activeCase.savings}
+                  <span className="font-mono text-[11px] uppercase tracking-[0.14em] sm:tracking-[0.2em] text-emerald-800 font-semibold block">
+                    {activeCase.turnaround} turnaround · {activeCase.savings}
                   </span>
                   <h3 className="font-instrument italic text-[26px] leading-tight sm:text-4xl text-[#111111]">
                     {activeCase.title}
@@ -925,7 +939,7 @@ export default function CurvedCreativeGalleryV34({
                       snapToIndex(activeIdx - 1);
                     }}
                     className="w-10 h-10 rounded-full bg-white hover:bg-black hover:text-white border border-black/15 flex items-center justify-center text-[#111111] cursor-pointer transition-colors shrink-0"
-                    aria-label="Previous campaign"
+                    aria-label="Previous sample"
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </button>
@@ -939,7 +953,7 @@ export default function CurvedCreativeGalleryV34({
                     className="px-4 sm:px-5 py-2.5 rounded-full bg-[#111111] text-white hover:bg-emerald-400 hover:text-black font-mono text-[11px] sm:text-xs font-bold flex items-center gap-1.5 sm:gap-2 whitespace-nowrap cursor-pointer transition-colors shadow-lg"
                   >
                     <Film className="w-3.5 h-3.5 shrink-0" />
-                    <span>Inspect Campaign &amp; 9:16 Reel</span>
+                    <span>Open sample &amp; 9:16 reel</span>
                   </button>
 
                   <button
@@ -949,7 +963,7 @@ export default function CurvedCreativeGalleryV34({
                       snapToIndex(activeIdx + 1);
                     }}
                     className="w-10 h-10 rounded-full bg-white hover:bg-black hover:text-white border border-black/15 flex items-center justify-center text-[#111111] cursor-pointer transition-colors shrink-0"
-                    aria-label="Next campaign"
+                    aria-label="Next sample"
                   >
                     <ChevronRight className="w-4 h-4" />
                   </button>
