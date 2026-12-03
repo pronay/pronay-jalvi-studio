@@ -510,11 +510,15 @@ function FullCaseExperienceOverlay({ initialIdx, onClose, onBookShoot, onMediaAu
   );
 }
 
+const DEMO_PILLS = [
+  { id: 'brand', label: 'AI shoots', target: 'atelier-envelope' },
+  { id: 'product', label: 'Ops app', target: 'showcase-ops' },
+  { id: 'web', label: 'Storefront', target: 'showcase-web' }
+];
+
 export default function CurvedCreativeGalleryV34({
   liteMode,
   onNavigateSection,
-  activeTrack = 'brand',
-  onSelectTrack,
   onMediaAudioChange
 }) {
   const mountRef = useRef(null);
@@ -526,6 +530,65 @@ export default function CurvedCreativeGalleryV34({
   const [activeIdx, setActiveIdx] = useState(0);
   const [openCaseIdx, setOpenCaseIdx] = useState(null);
   const [webglFailed, setWebglFailed] = useState(false);
+
+  // Demo pills follow whichever demo you're reading, and dock under the header while you're in them.
+  const pillsRef = useRef(null);
+  const [activeDemo, setActiveDemo] = useState(DEMO_PILLS[0].id);
+  const [dockPills, setDockPills] = useState(false);
+  const [headerBottom, setHeaderBottom] = useState(64);
+
+  useEffect(() => {
+    let raf = null;
+    const update = () => {
+      raf = null;
+      // The site header only pins through the hero; once it's gone, dock at the very top.
+      const top = Math.max(0, document.querySelector('header')?.getBoundingClientRect().bottom ?? 0);
+      setHeaderBottom(Math.max(0, Math.round(top)));
+      const line = top + window.innerHeight * 0.35;
+      let current = DEMO_PILLS[0].id;
+      DEMO_PILLS.forEach((p) => {
+        const el = document.getElementById(p.target);
+        if (el && el.getBoundingClientRect().top <= line) current = p.id;
+      });
+      setActiveDemo(current);
+      const pills = pillsRef.current?.getBoundingClientRect();
+      const last = document.getElementById(DEMO_PILLS[DEMO_PILLS.length - 1].target)?.getBoundingClientRect();
+      setDockPills(!!pills && !!last && pills.bottom < top && last.bottom > top + 140);
+    };
+    const onScroll = () => {
+      if (raf === null) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      if (raf !== null) cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, []);
+
+  const renderDemoPills = (inert = false) =>
+    DEMO_PILLS.map((pill) => (
+      <button
+        key={pill.id}
+        type="button"
+        tabIndex={inert ? -1 : 0}
+        aria-current={activeDemo === pill.id ? 'true' : undefined}
+        onClick={() => {
+          soundEngine.playClick();
+          if (onNavigateSection) onNavigateSection(pill.target);
+          else document.getElementById(pill.target)?.scrollIntoView({ behavior: 'smooth' });
+        }}
+        className={`min-h-[44px] sm:min-h-[40px] px-4 rounded-full font-mono text-xs whitespace-nowrap transition-colors duration-300 cursor-pointer ${
+          activeDemo === pill.id
+            ? 'bg-[#111111] text-white font-semibold'
+            : 'bg-[#F5F5F5] text-black/65 hover:bg-black/10 hover:text-black'
+        }`}
+      >
+        {pill.label}
+      </button>
+    ));
 
   const n = CASES.length;
   const activeCase = CASES[activeIdx] || CASES[0];
@@ -778,9 +841,27 @@ export default function CurvedCreativeGalleryV34({
 
   return (
     <>
+      {/* Once the inline pills scroll away, a copy docks under the header until the last demo ends. */}
+      <nav
+        aria-label="Demos"
+        aria-hidden={!dockPills}
+        className={`fixed inset-x-0 z-30 flex justify-center px-4 pointer-events-none transition-all duration-300 ${
+          dockPills ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-2'
+        }`}
+        style={{ top: headerBottom + 8 }}
+      >
+        <div
+          className={`flex gap-1.5 p-1.5 rounded-full bg-white/90 backdrop-blur-md border border-black/10 shadow-[0_8px_24px_rgba(0,0,0,0.12)] ${
+            dockPills ? 'pointer-events-auto' : ''
+          }`}
+        >
+          {renderDemoPills(!dockPills)}
+        </div>
+      </nav>
+
       <section
         id="work"
-        className="relative z-10 -mt-10 sm:-mt-14 rounded-t-[28px] sm:rounded-t-[48px] overflow-x-hidden bg-white text-[#111111] pt-20 sm:pt-28 pb-12 sm:pb-16"
+        className="relative overflow-x-hidden bg-white text-[#111111] pt-20 sm:pt-28 pb-12 sm:pb-16"
       >
         <div className="max-w-6xl mx-auto px-5 sm:px-10">
 
@@ -801,33 +882,8 @@ export default function CurvedCreativeGalleryV34({
               </p>
             </div>
 
-            <div className="flex flex-wrap sm:flex-nowrap gap-2 shrink-0">
-              {[
-                { id: 'brand', label: 'AI shoots', target: 'atelier-envelope' },
-                { id: 'product', label: 'Ops app', target: 'showcase-ops' },
-                { id: 'web', label: 'Storefront', target: 'showcase-web' }
-              ].map((pill) => (
-                <button
-                  key={pill.id}
-                  type="button"
-                  onClick={() => {
-                    soundEngine.playClick();
-                    onSelectTrack?.(pill.id);
-                    if (onNavigateSection) {
-                      onNavigateSection(pill.target);
-                    } else {
-                      document.getElementById(pill.target)?.scrollIntoView({ behavior: 'smooth' });
-                    }
-                  }}
-                  className={`min-h-[44px] px-4 rounded-full font-mono text-xs whitespace-nowrap transition-colors cursor-pointer ${
-                    activeTrack === pill.id
-                      ? 'bg-[#111111] text-white font-semibold'
-                      : 'bg-[#F5F5F5] text-black/65 hover:bg-black/10 hover:text-black'
-                  }`}
-                >
-                  {pill.label}
-                </button>
-              ))}
+            <div ref={pillsRef} className="flex flex-wrap sm:flex-nowrap gap-2 shrink-0">
+              {renderDemoPills()}
             </div>
           </div>
 

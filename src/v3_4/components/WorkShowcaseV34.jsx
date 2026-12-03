@@ -117,7 +117,7 @@ export default function WorkShowcaseV34() {
   const isUnified = opsView === 'system';
 
   return (
-    <section className="overflow-x-hidden bg-white text-[#111111] pt-10 sm:pt-14 pb-0">
+    <section className="overflow-x-hidden bg-white text-[#111111] pt-10 sm:pt-14 pb-10 sm:pb-12">
       <div className="max-w-6xl mx-auto px-5 sm:px-10 space-y-24 sm:space-y-32">
 
         {/* ==========================================================

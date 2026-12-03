@@ -549,7 +549,7 @@ export default function ProjectDispatchFooterV34({
         </div>
       </section>
 
-      <footer className="relative z-10 -mt-10 sm:-mt-14 rounded-t-[28px] sm:rounded-t-[48px] bg-[#050506] text-white pt-24 pb-12">
+      <footer className="bg-[#050506] text-white pt-24 pb-12">
         <div className="max-w-6xl mx-auto px-5 sm:px-10">
 
           <div className="text-center pb-14 sm:pb-16 border-b border-white/10">

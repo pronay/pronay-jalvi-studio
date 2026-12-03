@@ -496,7 +496,9 @@ export default function HeroStageV34({
       const rawOffset = Math.max(0, 48 - rect.top);
       const progress = Math.min(1, rawOffset / scrollable);
 
-      targetSpinUnitsRef.current = progress * (HERO_PERSONAS_V34.length - 1);
+      // The spin finishes at 70% of the runway so the last role holds on screen before the page moves on.
+      const spin = Math.min(1, progress / 0.7);
+      targetSpinUnitsRef.current = spin * (HERO_PERSONAS_V34.length - 1);
     };
 
     const handleScroll = () => {
@@ -687,7 +689,7 @@ export default function HeroStageV34({
         ref={avatarRunwayRef}
         id="avatars"
         className={`relative border-t border-white/10 overflow-x-clip ${
-          liteMode ? 'py-12' : 'min-h-[230vh]'
+          liteMode ? 'py-12' : 'min-h-[280vh]'
         }`}
       >
         <div

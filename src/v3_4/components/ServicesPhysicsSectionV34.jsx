@@ -593,7 +593,7 @@ export default function ServicesPhysicsSectionV34({ liteMode, onNavigateSection 
   };
 
   return (
-    <section id="services" className="relative z-10 -mt-10 sm:-mt-14 rounded-t-[28px] sm:rounded-t-[48px] bg-white text-[#111111] py-20 sm:py-28">
+    <section id="services" className="bg-white text-[#111111] py-20 sm:py-28">
       <div className="max-w-6xl mx-auto px-5 sm:px-10">
 
         <div className="mb-12">

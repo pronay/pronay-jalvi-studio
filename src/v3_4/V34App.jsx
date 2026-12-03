@@ -33,7 +33,6 @@ const prefersReducedMotion = () => {
 };
 
 export default function V34App() {
-  const [activeTrack, setActiveTrack] = useState('brand');
   // Sound is opt-in; motion follows the visitor's system setting.
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [liteMode, setLiteMode] = useState(prefersReducedMotion);
@@ -180,14 +179,11 @@ export default function V34App() {
         onToggleSound={handleToggleSound}
         liteMode={liteMode}
         onToggleLiteMode={() => setLiteMode((m) => !m)}
-        onSelectTrack={setActiveTrack}
         liveTime={liveTime}
       />
 
       <CurvedCreativeGalleryV34
         liteMode={liteMode}
-        activeTrack={activeTrack}
-        onSelectTrack={setActiveTrack}
         onNavigateSection={navigateToSection}
         onMediaAudioChange={handleMediaAudioChange}
       />
