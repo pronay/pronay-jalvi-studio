@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { v34Cases } from '../data/v34Data';
 import { soundEngine } from '../../v2/utils/soundEngine';
+import TapHintV34 from './TapHintV34';
 
 const CASES = v34Cases;
 
@@ -955,6 +956,7 @@ export default function CurvedCreativeGalleryV34({
                   className="relative w-full h-[305px] sm:h-[430px] cursor-grab active:cursor-grabbing select-none"
                 >
                   <div ref={mountRef} className="w-full h-full" />
+                  <TapHintV34 id="gallery" kind="swipe" className="left-1/2 top-[58%]" />
                   <div
                     aria-hidden="true"
                     className="sm:hidden pointer-events-none absolute inset-y-0 left-0 w-5 bg-gradient-to-r from-white via-white/40 to-transparent"

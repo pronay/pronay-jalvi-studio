@@ -14,6 +14,7 @@ import {
   ShieldCheck
 } from 'lucide-react';
 import { soundEngine } from '../../v2/utils/soundEngine';
+import TapHintV34 from './TapHintV34';
 
 const initialUnifiedItems = [
   {
@@ -179,6 +180,7 @@ export default function WorkShowcaseV34() {
                 }`}
               />
               <span>2. Calm App</span>
+              {!isUnified && <TapHintV34 id="ops" className="left-[62%] top-[60%]" />}
             </button>
           </div>
 
@@ -686,10 +688,11 @@ export default function WorkShowcaseV34() {
                             <button
                               type="button"
                               onClick={handleQuickAdd}
-                              className="px-3.5 py-2 rounded-full bg-emerald-400 hover:bg-emerald-300 text-black font-mono text-[11px] font-bold flex items-center gap-1 cursor-pointer transition-colors"
+                              className="relative px-3.5 py-2 rounded-full bg-emerald-400 hover:bg-emerald-300 text-black font-mono text-[11px] font-bold flex items-center gap-1 cursor-pointer transition-colors"
                             >
                               <ArrowRightCircle className="w-3.5 h-3.5" />
                               <span>{addedFlash ? 'Added · Express UPI Ready!' : `Quick Add (${bagCount})`}</span>
+                              <TapHintV34 id="storefront" className="left-[60%] top-[55%]" />
                             </button>
                             <a
                               href="#project"

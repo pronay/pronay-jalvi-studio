@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { Volume2, VolumeX, ArrowDown, ArrowRight, Accessibility, Palette, ChevronsUp } from 'lucide-react';
+import { Volume2, VolumeX, ArrowDown, ArrowRight, Accessibility, Palette, ChevronLeft, ChevronRight } from 'lucide-react';
 import { v34Profile, v34Services } from '../data/v34Data';
 import { prefillBrief } from '../utils/briefPrefillV34';
-import { scrollGate, justClamped, jumpTo, glideTo } from '../utils/scrollGateV34';
+import { justClamped } from '../utils/scrollGateV34';
+import TapHintV34 from './TapHintV34';
 import { useViewportV34 } from '../utils/useViewportV34';
 import { createVoxelRig, buildOrbitProps, voxelMeshes } from '../avatar/voxelPronayV34';
 // Tile 1 Canvas: Animated Pixelated Iridescent Mosaic "P"
@@ -99,8 +100,8 @@ const PERSONA_3D = {
   strategy: { tab: 'Strategy', track: 'product', accentHex: '#34D399', accentNum: 0x34d399, rimNum: 0xa78bfa, outfitNum: 0x162621 }
 };
 
-// Scroll distance per role on phones, as a share of the screen height (matches .pj-runway).
-const ROLE_ZONE = 0.62;
+// Phones: how long each role stays up (arrive, wave, do its thing) before the next one comes in.
+const STORY_MS = 5200;
 
 // Where the three role props float: left of the body, right of the body, beside the head.
 const PROP_SPOTS = [
@@ -413,7 +414,8 @@ function SwirlMorphAvatarStage({ personaIdx, targetSpinUnitsRef, onSyncVisualIdx
         characterRig.rotation.y = u * Math.PI * 2;
 
         // Visual persona swaps right at 180° back-facing midpoint (k + 0.5)
-        const roundedIdx = Math.max(0, Math.min(HERO_PERSONAS_V34.length - 1, Math.round(u)));
+        const N = HERO_PERSONAS_V34.length;
+        const roundedIdx = ((Math.round(u) % N) + N) % N;
         if (roundedIdx !== activeVisualIdxRef.current) {
           applyVisualPersona(roundedIdx);
           syncCallbackRef.current?.(roundedIdx);
@@ -574,131 +576,100 @@ export default function HeroStageV34({
     };
   }, [liteMode, compact]);
 
-  // ---- Phones & tablets: full-screen roles, one role per swipe -----------------------------
-  // The stage pins to fill the screen. Each role arrives, waves and starts its action; extra
-  // scrolling is absorbed (invisibly, since the stage is pinned) until it has had its moment.
+  // ---- Phones & tablets: roles play like Stories ------------------------------------------
+  // The section fills the screen and scrolls normally (never held). Bars along the top fill
+  // while each role waves and works, then the next role comes in. Tap right / swipe left for
+  // the next one, tap left / swipe right to go back, press and hold to pause.
   const stageRef = useRef(null);
   const copyRef = useRef(null);
-  const gateRef = useRef({ role: 0, readyAt: 0, inside: false });
   const [fitsScreen, setFitsScreen] = useState(true);
-  const [hintSeen, setHintSeen] = useState(false);
-  const pinned = compact && !liteMode && fitsScreen;
-
-  useEffect(() => {
-    if (personaIdx > 0) setHintSeen(true);
-  }, [personaIdx]);
+  const stories = compact && !liteMode && fitsScreen;
+  const [storyRun, setStoryRun] = useState(0); // restarts the current bar
+  const [storyInView, setStoryInView] = useState(false);
+  const [storyHeld, setStoryHeld] = useState(false);
+  const [pageHidden, setPageHidden] = useState(false);
 
   // Odd screens (big font settings, tiny or folded displays): if the copy can't fit next to a
-  // decent-sized figure, fall back to normal scrolling so nothing is ever cut off.
+  // decent-sized figure, fall back to a normal block so nothing is ever cut off.
   useEffect(() => {
     setFitsScreen(true);
   }, [compact, landscapePhone]);
   useLayoutEffect(() => {
-    if (!pinned) return;
+    if (!stories) return;
     const stage = stageRef.current;
     const copy = copyRef.current;
     if (!stage || !copy) return;
     const room = landscapePhone ? stage.offsetHeight - 16 : stage.offsetHeight * 0.64;
     if (copy.offsetHeight > room) setFitsScreen(false);
-  }, [pinned, landscapePhone]);
+  }, [stories, landscapePhone]);
 
+  // Only play while the roles are actually on screen and the tab is visible.
   useEffect(() => {
-    if (!pinned) return undefined;
-    const runway = avatarRunwayRef.current;
-    const stage = stageRef.current;
-    if (!runway || !stage) return undefined;
-    const N = HERO_PERSONAS_V34.length;
-    const DWELL = 1500; // ms each role gets before the next swipe can move on
-    const coarse = window.matchMedia('(pointer: coarse)').matches;
-    const g = gateRef.current;
-    let zone = Math.max(1, Math.round(stage.offsetHeight * ROLE_ZONE));
-    const runwayTop = () => runway.getBoundingClientRect().top + window.scrollY;
-    let lastOff = window.scrollY - runwayTop();
-    let pulsing = false;
-
-    const hold = (top, off) => {
-      scrollGate.lastClampAt = performance.now();
-      jumpTo(top + off);
-      if (coarse && !pulsing) {
-        // Stops a fling outright on touch screens; invisible because the stage is pinned.
-        pulsing = true;
-        const html = document.documentElement;
-        html.style.overflow = 'hidden';
-        setTimeout(() => {
-          html.style.overflow = '';
-          pulsing = false;
-        }, 90);
-      }
-    };
-
-    const onScroll = () => {
-      const now = performance.now();
-      const top = runwayTop();
-      const off = window.scrollY - top;
-      const fromAbove = lastOff < 0;
-      lastOff = off;
-      const posRole = Math.max(0, Math.min(N - 1, Math.floor((off + zone / 2) / zone)));
-      const released = g.role === N - 1 && now >= g.readyAt;
-
-      if (now < scrollGate.bypassUntil) {
-        // Menu jumps, dot taps and settling glide straight through.
-        if (!g.inside || posRole !== g.role) g.readyAt = now + DWELL;
-        g.role = posRole;
-        g.inside = off >= 0 && off <= N * zone;
-      } else if (off < 0) {
-        g.role = 0;
-        g.inside = false;
-      } else if (off > N * zone && !(g.inside && !released)) {
-        g.role = N - 1;
-        g.inside = false;
-      } else {
-        if (!g.inside) {
-          g.inside = true;
-          g.role = fromAbove ? 0 : posRole;
-          g.readyAt = now + DWELL;
-        }
-        if (posRole < g.role) {
-          g.role = posRole; // going back up is never held
-          g.readyAt = now + 500;
-        } else if (posRole > g.role && now >= g.readyAt) {
-          g.role += 1; // one role per swipe, however hard the swipe
-          g.readyAt = now + DWELL;
-        }
-        const limit = g.role * zone + zone / 2 - 2;
-        const lastAndReady = g.role === N - 1 && now >= g.readyAt;
-        if (off > limit && !lastAndReady) hold(top, limit);
-      }
-      targetSpinUnitsRef.current = g.role;
-    };
-    const onResize = () => {
-      zone = Math.max(1, Math.round(stage.offsetHeight * ROLE_ZONE));
-    };
-
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onResize);
+    if (!stories) return undefined;
+    const el = stageRef.current;
+    if (!el) return undefined;
+    const io = new IntersectionObserver(([e]) => setStoryInView(e.isIntersecting), { threshold: 0.6 });
+    io.observe(el);
+    const onVis = () => setPageHidden(document.hidden);
+    document.addEventListener('visibilitychange', onVis);
     return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onResize);
-      document.documentElement.style.overflow = '';
+      io.disconnect();
+      document.removeEventListener('visibilitychange', onVis);
     };
-  }, [pinned]);
+  }, [stories]);
+
+  const stepStory = useCallback(
+    (delta, quiet = false) => {
+      const N = HERO_PERSONAS_V34.length;
+      const next = Math.round(targetSpinUnitsRef.current) + delta;
+      const idx = ((next % N) + N) % N;
+      targetSpinUnitsRef.current = next;
+      setPersonaIdx(idx);
+      setStoryRun((r) => r + 1);
+      onSelectTrack?.(HERO_PERSONAS_V34[idx].track);
+      if (!quiet) soundEngine.playClick();
+    },
+    [onSelectTrack]
+  );
+
+  // Tap zones and swipes on the figure. Vertical drags stay with the browser (touch-action: pan-y).
+  const gestureRef = useRef(null);
+  const onStoryDown = (e) => {
+    const g = { x: e.clientX, y: e.clientY, held: false, timer: null };
+    g.timer = setTimeout(() => {
+      g.held = true;
+      setStoryHeld(true);
+    }, 260);
+    gestureRef.current = g;
+  };
+  const endStoryGesture = () => {
+    const g = gestureRef.current;
+    gestureRef.current = null;
+    if (g) clearTimeout(g.timer);
+    setStoryHeld(false);
+    return g;
+  };
+  const onStoryUp = (e) => {
+    const g = endStoryGesture();
+    if (!g) return;
+    const dx = e.clientX - g.x;
+    const dy = e.clientY - g.y;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      stepStory(dx < 0 ? 1 : -1);
+    } else if (!g.held && Math.abs(dx) < 12 && Math.abs(dy) < 12) {
+      const r = e.currentTarget.getBoundingClientRect();
+      stepStory(e.clientX - r.left < r.width * 0.33 ? -1 : 1);
+    }
+  };
 
   const pickRole = useCallback(
     (idx) => {
       const N = HERO_PERSONAS_V34.length;
       const i = ((idx % N) + N) % N;
-      const runway = avatarRunwayRef.current;
-      const stage = stageRef.current;
-      if (pinned && runway && stage) {
-        soundEngine.playStamp();
-        const top = runway.getBoundingClientRect().top + window.scrollY;
-        glideTo(top + i * Math.round(stage.offsetHeight * ROLE_ZONE), 0.7);
-      } else {
-        selectPersona(i);
-      }
+      if (stories) stepStory(i - personaIdx);
+      else selectPersona(i);
     },
-    [pinned, selectPersona]
+    [stories, stepStory, personaIdx, selectPersona]
   );
 
   // Header slides away while you scroll down and comes back as soon as you scroll up.
@@ -780,7 +751,7 @@ export default function HeroStageV34({
     <div className={side ? 'text-left space-y-2' : 'text-center space-y-2.5 [@media(max-height:700px)]:space-y-2'}>
       <div className={`flex items-center gap-2 ${side ? '' : 'justify-center'}`}>
         <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-white/60">What I do</span>
-        {roleDots}
+        {!stories && roleDots}
       </div>
       <div>
         <h2
@@ -1009,39 +980,81 @@ export default function HeroStageV34({
         </div>
       </section>
 
-      {pinned ? (
-        /* Beat 2 (phones & tablets): full-screen stage, one role per swipe */
+      {stories ? (
+        /* Beat 2 (phones & tablets): one full screen, roles play like Stories */
         <section
-          ref={avatarRunwayRef}
+          ref={(el) => {
+            avatarRunwayRef.current = el;
+            stageRef.current = el;
+          }}
           id="avatars"
           data-settle="enter"
-          className="relative pj-runway border-t border-white/10"
+          className={`relative pj-fullvh overflow-hidden border-t border-white/10 flex ${
+            landscapePhone ? 'flex-row items-center' : 'flex-col'
+          }`}
         >
+          {/* Progress: one bar per role; the current one fills, then the next role comes in. */}
+          <div className="absolute top-0 inset-x-0 z-30 px-4 pt-3 flex gap-1.5" role="group" aria-label="Choose a role">
+            {HERO_PERSONAS_V34.map((p, i) => (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => pickRole(i)}
+                aria-label={`Show the ${p.role}`}
+                aria-current={i === personaIdx ? 'step' : undefined}
+                className="flex-1 h-6 -my-2 flex items-center cursor-pointer"
+              >
+                <span className="block w-full h-[3px] rounded-full bg-white/20 overflow-hidden">
+                  <span
+                    key={i === personaIdx ? `run-${storyRun}` : 'idle'}
+                    className="block h-full w-full origin-left rounded-full"
+                    onAnimationEnd={i === personaIdx ? () => stepStory(1, true) : undefined}
+                    style={{
+                      backgroundColor: i === personaIdx ? p.accentHex : '#ffffff',
+                      transform: i < personaIdx ? 'scaleX(1)' : i > personaIdx ? 'scaleX(0)' : undefined,
+                      animation: i === personaIdx ? `pj-story ${STORY_MS}ms linear forwards` : 'none',
+                      animationPlayState:
+                        i === personaIdx && storyInView && !storyHeld && !pageHidden ? 'running' : 'paused'
+                    }}
+                  />
+                </span>
+              </button>
+            ))}
+          </div>
+
+          <div className={`relative min-h-0 ${landscapePhone ? 'w-1/2 h-full' : 'flex-1 w-full'}`}>
+            {renderStage(true)}
+            {/* Tap left / right, swipe, or press and hold. Vertical scrolling passes straight through. */}
+            <div
+              className="absolute inset-0 z-20 select-none"
+              style={{ touchAction: 'pan-y', WebkitTouchCallout: 'none' }}
+              onPointerDown={onStoryDown}
+              onPointerUp={onStoryUp}
+              onPointerCancel={endStoryGesture}
+              onContextMenu={(e) => e.preventDefault()}
+            >
+              <ChevronLeft
+                aria-hidden="true"
+                className={`absolute left-1.5 top-1/2 -translate-y-1/2 w-6 h-6 text-white/35 transition-opacity ${
+                  storyHeld ? 'opacity-0' : ''
+                }`}
+              />
+              <ChevronRight
+                aria-hidden="true"
+                className={`absolute right-1.5 top-1/2 -translate-y-1/2 w-6 h-6 text-white/55 transition-opacity ${
+                  storyHeld ? 'opacity-0' : ''
+                }`}
+              />
+              <TapHintV34 id="roles" className="left-[78%] top-[64%]" />
+            </div>
+          </div>
           <div
-            ref={stageRef}
-            className={`sticky top-0 pj-fullvh overflow-hidden flex ${
-              landscapePhone ? 'flex-row items-center' : 'flex-col'
+            ref={copyRef}
+            className={`shrink-0 relative z-20 ${
+              landscapePhone ? 'w-1/2 pl-2 pr-6' : 'w-full px-5 pt-1 pb-[max(1.25rem,env(safe-area-inset-bottom))]'
             }`}
           >
-            <div className={`relative min-h-0 ${landscapePhone ? 'w-1/2 h-full' : 'flex-1 w-full'}`}>
-              {renderStage(true)}
-              {!hintSeen && personaIdx === 0 && (
-                <div aria-hidden="true" className="absolute bottom-1 inset-x-0 flex justify-center pointer-events-none">
-                  <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-white/60 animate-pulse">
-                    <ChevronsUp className="w-3.5 h-3.5" />
-                    Swipe for the next role
-                  </span>
-                </div>
-              )}
-            </div>
-            <div
-              ref={copyRef}
-              className={`shrink-0 ${
-                landscapePhone ? 'w-1/2 pl-2 pr-6' : 'w-full px-5 pt-1 pb-[max(1.25rem,env(safe-area-inset-bottom))]'
-              }`}
-            >
-              {renderCopy(landscapePhone)}
-            </div>
+            {renderCopy(landscapePhone)}
           </div>
         </section>
       ) : compact ? (

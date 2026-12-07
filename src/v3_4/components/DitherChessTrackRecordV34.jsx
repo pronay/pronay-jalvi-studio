@@ -2,9 +2,12 @@ import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { v34ChessTrackRecord } from '../data/v34Data';
 import { soundEngine } from '../../v2/utils/soundEngine';
+import TapHintV34 from './TapHintV34';
 
 export default function DitherChessTrackRecordV34({ liteMode }) {
   const mountRef = useRef(null);
+  const boardBoxRef = useRef(null);
+  const hintAnchorRef = useRef(null); // the tap cue, moved each frame to sit on the king
   const [selectedPieceId, setSelectedPieceId] = useState(null);
   const selectedIdRef = useRef(null);
   const [webglFailed, setWebglFailed] = useState(false);
@@ -228,7 +231,9 @@ export default function DitherChessTrackRecordV34({ liteMode }) {
     const pointer = new THREE.Vector2();
     const raycaster = new THREE.Raycaster();
 
+    let touched = false;
     const onDown = (e) => {
+      touched = true;
       draggingBoard = true;
       pointerDownPos = { x: e.clientX, y: e.clientY };
     };
@@ -292,6 +297,9 @@ export default function DitherChessTrackRecordV34({ liteMode }) {
     );
     visibilityObserver.observe(container);
 
+    const kingObj = pieceObjs.find((p) => p.item.id === 'king');
+    const kingTip = new THREE.Vector3();
+
     let animId;
     const clock = new THREE.Clock();
     const animate = () => {
@@ -304,10 +312,21 @@ export default function DitherChessTrackRecordV34({ liteMode }) {
       pieceObjs.forEach((pObj) => {
         const isSel = selectedIdRef.current === pObj.item.id;
         const targetRotZ = isSel ? Math.PI * 0.44 : 0;
-        const targetY = isSel ? 0.24 : 0;
+        // Until someone touches the board, the king hops gently to say "tap me".
+        const beckon = !touched && !selectedIdRef.current && pObj === kingObj && !liteMode;
+        const targetY = isSel ? 0.24 : beckon ? Math.max(0, Math.sin(t * 3.2)) * 0.16 : 0;
         pObj.mesh.rotation.z += (targetRotZ - pObj.mesh.rotation.z) * 0.12;
         pObj.mesh.position.y += (targetY - pObj.mesh.position.y) * 0.12;
       });
+
+      const anchor = hintAnchorRef.current;
+      if (anchor && kingObj) {
+        kingObj.mesh.getWorldPosition(kingTip);
+        kingTip.y += 0.55;
+        kingTip.project(camera);
+        anchor.style.left = `${(kingTip.x * 0.5 + 0.5) * 100}%`;
+        anchor.style.top = `${(-kingTip.y * 0.5 + 0.5) * 100}%`;
+      }
 
       renderer.setRenderTarget(renderTarget);
       renderer.render(scene, camera);
@@ -379,13 +398,19 @@ export default function DitherChessTrackRecordV34({ liteMode }) {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-          <div className="lg:col-span-7 relative rounded-xl border border-[#C8FFE8]/25 overflow-hidden bg-[#0C0C0E]">
+          <div
+            ref={boardBoxRef}
+            className="lg:col-span-7 relative rounded-xl border border-[#C8FFE8]/25 overflow-hidden bg-[#0C0C0E]"
+          >
             {webglFailed ? (
               <div className="h-[360px] flex items-center justify-center font-mono text-xs text-[#C8FFE8]/70">
                 Select any milestone button above to read the chapter.
               </div>
             ) : (
               <div ref={mountRef} className="w-full h-[360px] sm:h-[450px]" />
+            )}
+            {!webglFailed && (
+              <TapHintV34 id="chess" areaRef={boardBoxRef} anchorRef={hintAnchorRef} hidden={!!activeEntry} />
             )}
             <div className="absolute bottom-3 left-3 right-3 pointer-events-none font-mono text-[11px] bg-[#0C0C0E]/90 px-3 py-1.5 border border-[#C8FFE8]/30 text-[#C8FFE8] truncate">
               {activeEntry ? `Selected: ${activeEntry.title} · tap again to reset` : 'Drag to rotate · tap any piece'}

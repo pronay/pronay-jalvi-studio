@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useViewportV34 } from '../utils/useViewportV34';
+import TapHintV34 from './TapHintV34';
 import {
   ChevronUp,
   ChevronDown,
@@ -60,7 +61,7 @@ export default function StudioGameBoyV34({ onPlayingChange }) {
     const unit = consoleRef.current;
     if (!area || !unit) return undefined;
     const fit = () => {
-      const s = Math.min(1.2, (area.clientWidth - 8) / unit.offsetWidth, (area.clientHeight - 8) / unit.offsetHeight);
+      const s = Math.min(1.3, (area.clientWidth - 6) / unit.offsetWidth, (area.clientHeight - 4) / unit.offsetHeight);
       if (s < 0.68) setTooSmall(true); // too cramped to play: fall back to the normal layout
       else setFitScale(s);
     };
@@ -283,17 +284,19 @@ export default function StudioGameBoyV34({ onPlayingChange }) {
     <div
       id="arcade"
       data-settle={fs ? 'both' : undefined}
-      className={fs ? 'pj-fullvh flex flex-col pt-4 pb-3' : 'pt-4 pb-16 sm:py-20 border-b border-white/10'}
+      className={fs ? 'pj-fullvh flex flex-col pt-14 pb-1' : 'pt-4 pb-16 sm:py-20 border-b border-white/10'}
     >
       <div className={fs ? 'max-w-5xl w-full mx-auto flex flex-col flex-1 min-h-0' : 'max-w-5xl mx-auto'}>
-        <div className={fs ? 'text-center mb-3 space-y-1.5' : 'text-center mb-8 sm:mb-12 space-y-2.5'}>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-400/10 border border-emerald-400/25 font-mono text-[11px] uppercase tracking-[0.2em] text-emerald-300">
-            <Gamepad2 className="w-3.5 h-3.5" />
-            <span>Bonus · 6 games I built for this page</span>
-          </span>
+        <div className={fs ? 'sr-only' : 'text-center mb-8 sm:mb-12 space-y-2.5'}>
+          {!fs && (
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-400/10 border border-emerald-400/25 font-mono text-[11px] uppercase tracking-[0.2em] text-emerald-300">
+              <Gamepad2 className="w-3.5 h-3.5" />
+              <span>Bonus · 6 games I built for this page</span>
+            </span>
+          )}
           <h3
             className={`font-inter font-semibold tracking-tight text-white ${
-              fs ? 'text-xl sm:text-3xl' : 'text-2xl sm:text-4xl'
+              fs ? 'text-lg sm:text-2xl leading-tight' : 'text-2xl sm:text-4xl'
             }`}
           >
             Still browsing?{' '}
@@ -301,14 +304,16 @@ export default function StudioGameBoyV34({ onPlayingChange }) {
               Pick a cartridge.
             </span>
           </h3>
-          <p className="font-mono text-xs text-white/65">
-            {fs ? 'Tap a game, then press START or A.' : 'Also a demo of the interactive work I do. Tap a game, then press START or A.'}
-          </p>
+          {!fs && (
+            <p className="font-mono text-xs text-white/65">
+              Also a demo of the interactive work I do. Tap a game, then press START or A.
+            </p>
+          )}
         </div>
 
         <div
           className={
-            fs ? 'flex flex-col flex-1 min-h-0 gap-3' : 'grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center'
+            fs ? 'flex flex-col flex-1 min-h-0 gap-1' : 'grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center'
           }
         >
           {/* Cartridge shelf: one swipeable row on full-screen phones, a grid elsewhere */}
@@ -316,7 +321,7 @@ export default function StudioGameBoyV34({ onPlayingChange }) {
             <div
               className={
                 fs
-                  ? 'flex gap-2 overflow-x-auto -mx-5 px-5 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
+                  ? 'flex gap-1.5 overflow-x-auto -mx-5 px-5 py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
                   : 'grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-2 gap-2'
               }
             >
@@ -328,15 +333,19 @@ export default function StudioGameBoyV34({ onPlayingChange }) {
                     key={c.id}
                     type="button"
                     onClick={() => selectCartridge(c.id)}
-                    className={`group text-left p-2.5 sm:p-3 rounded-xl border transition-all cursor-pointer ${
-                      fs ? 'shrink-0 w-[92px]' : ''
+                    className={`group text-left border transition-all cursor-pointer ${
+                      fs
+                        ? 'shrink-0 h-9 px-3 rounded-full inline-flex items-center gap-1.5 whitespace-nowrap'
+                        : 'p-2.5 sm:p-3 rounded-xl'
                     } ${
                       active
                         ? 'bg-white text-[#111111] border-white shadow-[0_10px_28px_rgba(200,255,232,0.16)]'
                         : 'bg-white/[0.04] text-white/80 border-white/10 hover:bg-white/[0.09] hover:border-white/25'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-1 font-mono text-[10px] mb-1">
+                    <div
+                      className={`flex items-center justify-between gap-1 font-mono text-[10px] ${fs ? '' : 'mb-1'}`}
+                    >
                       <span className={active ? 'text-emerald-700 font-bold' : 'text-white/60'}>
                         {c.num}
                       </span>
@@ -411,7 +420,11 @@ export default function StudioGameBoyV34({ onPlayingChange }) {
               className="relative w-[354px] max-w-full sm:w-[372px] rounded-tl-[20px] rounded-tr-[20px] rounded-bl-[20px] rounded-br-[54px] bg-gradient-to-b from-[#E5E3DB] via-[#DCDAD0] to-[#CECBBF] p-4 sm:p-5 pb-7 shadow-[0_28px_70px_rgba(0,0,0,0.72),inset_0_2px_2px_rgba(255,255,255,0.85),inset_0_-4px_8px_rgba(0,0,0,0.16)] border border-white/30 select-none focus:outline-none focus:ring-2 focus:ring-emerald-400/70 touch-pan-y"
             >
               {/* Top molded groove + power ridge */}
-              <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-black/15 px-1">
+              <div
+                className={`flex items-center justify-between border-b border-black/15 px-1 ${
+                  fs ? 'pb-1.5 mb-2' : 'pb-2.5 mb-2.5'
+                }`}
+              >
                 <span className="px-2 py-0.5 rounded-full bg-black/[0.06] font-mono text-[8px] tracking-[0.16em] text-black/55 uppercase">
                   ◂ OFF · ON ▸
                 </span>
@@ -454,7 +467,7 @@ export default function StudioGameBoyV34({ onPlayingChange }) {
               </div>
 
               {/* Console Brand Silkscreen */}
-              <div className="mt-2.5 mb-3 px-1 flex items-baseline gap-1.5">
+              <div className={`px-1 flex items-baseline gap-1.5 ${fs ? 'mt-2 mb-1.5' : 'mt-2.5 mb-3'}`}>
                 <span className="font-inter text-[11px] font-bold tracking-tight text-[#232D6B]">
                   PRONAY
                 </span>
@@ -562,7 +575,8 @@ export default function StudioGameBoyV34({ onPlayingChange }) {
                     </span>
                   </div>
 
-                  <div className="flex flex-col items-center -translate-y-1">
+                  <div className="relative flex flex-col items-center -translate-y-1">
+                    <TapHintV34 id="arcade" className="left-1/2 top-6" />
                     <button
                       type="button"
                       aria-label="Game Boy A Button"
@@ -587,7 +601,7 @@ export default function StudioGameBoyV34({ onPlayingChange }) {
               </div>
 
               {/* Bottom Deck: Tilted SELECT / START Pills + 6 Diagonal Speaker Slots */}
-              <div className="mt-5 flex items-end justify-between px-2">
+              <div className={`flex items-end justify-between px-2 ${fs ? 'mt-3' : 'mt-5'}`}>
                 <div className="w-8" aria-hidden="true" />
 
                 <div className="flex items-center gap-4 pb-1">

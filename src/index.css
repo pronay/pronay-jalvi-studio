@@ -251,8 +251,44 @@ section[id],
   height: 100vh;
   height: 100svh;
 }
-/* Hero roles runway on phones: one screen for the pinned stage + 4 role stops of 0.62 screens each. */
-.pj-runway {
-  height: calc(100vh * 3.48);
-  height: calc(100svh * 3.48);
+/* Roles on phones: the bar for the current role fills, then the next role comes in. */
+@keyframes pj-story {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* Tap / swipe cue: a hand that presses, with a ring rippling out from the fingertip. */
+.pj-hint-ring {
+  border: 2px solid #34d399;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25), 0 0 18px rgba(52, 211, 153, 0.55);
+  opacity: 0;
+}
+.pj-hint-hand {
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pj-hint-tap .pj-hint-hand { animation: pj-hint-press 1.8s ease-in-out infinite; }
+  .pj-hint-tap .pj-hint-ring { animation: pj-hint-ripple 1.8s ease-out infinite; }
+  .pj-hint-swipe { animation: pj-hint-slide 2s cubic-bezier(0.5, 0, 0.3, 1) infinite; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pj-hint-ring { opacity: 0.8; }
+}
+.pj-hint-swipe .pj-hint-ring { display: none; }
+@keyframes pj-hint-press {
+  0%, 100% { transform: translate(6px, 10px) scale(1); }
+  38% { transform: translate(0, 0) scale(1); }
+  48% { transform: translate(0, 0) scale(0.86); }
+  60% { transform: translate(0, 0) scale(1); }
+}
+@keyframes pj-hint-ripple {
+  0%, 44% { transform: scale(0.3); opacity: 0; }
+  50% { opacity: 1; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+@keyframes pj-hint-slide {
+  0% { transform: translateX(34px); opacity: 0; }
+  15% { transform: translateX(34px); opacity: 1; }
+  70% { transform: translateX(-34px); opacity: 1; }
+  85%, 100% { transform: translateX(-34px); opacity: 0; }
 }
