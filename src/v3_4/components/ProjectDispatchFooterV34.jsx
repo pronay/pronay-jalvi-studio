@@ -17,6 +17,7 @@ import {
   v34BudgetOptions,
   v34Faqs
 } from '../data/v34Data';
+import { useGuide, setGuideOff } from '../utils/guideV34';
 import { soundEngine } from '../../v2/utils/soundEngine';
 import { BRIEF_PREFILL_EVENT } from '../utils/briefPrefillV34';
 import StudioGameBoyV34 from './StudioGameBoyV34';
@@ -48,6 +49,7 @@ export default function ProjectDispatchFooterV34({
   liveTime,
   onArcadePlayingChange
 }) {
+  const guideOff = useGuide().off;
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [company, setCompany] = useState('');
@@ -612,6 +614,16 @@ export default function ProjectDispatchFooterV34({
               className="py-2 hover:text-white cursor-pointer"
             >
               {liteMode ? 'Reduced Motion: ON' : 'Reduced Motion: OFF'}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playClick();
+                setGuideOff(!guideOff);
+              }}
+              className="py-2 hover:text-white cursor-pointer"
+            >
+              {guideOff ? 'Guide: OFF' : 'Guide: ON'}
             </button>
             <button
               type="button"

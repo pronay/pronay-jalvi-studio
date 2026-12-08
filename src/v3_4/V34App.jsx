@@ -9,6 +9,7 @@ import DitherChessTrackRecordV34 from './components/DitherChessTrackRecordV34';
 import ServicesPhysicsSectionV34 from './components/ServicesPhysicsSectionV34';
 import ProjectDispatchFooterV34 from './components/ProjectDispatchFooterV34';
 import PageNavigatorV34 from './components/PageNavigatorV34';
+import GuideLayerV34 from './components/GuideLayerV34';
 import { soundEngine } from '../v2/utils/soundEngine';
 import { ambientSoundtrackV34 } from './utils/ambientSoundtrackV34';
 import { scrollGate, bypassScrollGate, glideTo } from './utils/scrollGateV34';
@@ -263,6 +264,8 @@ export default function V34App() {
         onNavigateSection={navigateToSection}
         chapters={V34_CHAPTERS}
       />
+
+      <GuideLayerV34 liteMode={liteMode} />
     </div>
   );
 }

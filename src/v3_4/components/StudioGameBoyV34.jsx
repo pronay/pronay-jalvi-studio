@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useViewportV34 } from '../utils/useViewportV34';
-import TapHintV34 from './TapHintV34';
+import { guideDone, useGuide } from '../utils/guideV34';
 import {
   ChevronUp,
   ChevronDown,
@@ -42,6 +42,9 @@ function writeSavedBests(bests) {
 
 export default function StudioGameBoyV34({ onPlayingChange }) {
   const consoleRef = useRef(null);
+  // Finishing every demo on the page turns the console gold.
+  const { coins: guideCoins, total: guideTotal } = useGuide();
+  const gold = guideCoins >= guideTotal;
 
   // Phones & tablets (portrait): the arcade fills exactly one screen and the console scales to fit.
   // Sideways phones can't fit a vertical console, so they get a "turn upright" note instead.
@@ -110,6 +113,7 @@ export default function StudioGameBoyV34({ onPlayingChange }) {
   );
 
   const selectCartridge = useCallback((nextId) => {
+    guideDone('arcade-cart');
     arcadeSfxV34.playCartridgeSwap();
     setCartId(nextId);
     setScore(0);
@@ -147,6 +151,7 @@ export default function StudioGameBoyV34({ onPlayingChange }) {
 
   const handleButtonAction = useCallback(
     (btn) => {
+      if (btn === 'A' || btn === 'START') guideDone('arcade-a');
       const cur = stateRef.current;
       if (cur.status === 'idle' || cur.status === 'gameover') {
         if (btn === 'A' || btn === 'START') {
@@ -333,6 +338,7 @@ export default function StudioGameBoyV34({ onPlayingChange }) {
                     key={c.id}
                     type="button"
                     onClick={() => selectCartridge(c.id)}
+                    data-guide={c.id === ARCADE_CARTRIDGES[1].id ? 'arcade-cart' : undefined}
                     className={`group text-left border transition-all cursor-pointer ${
                       fs
                         ? 'shrink-0 h-9 px-3 rounded-full inline-flex items-center gap-1.5 whitespace-nowrap'
@@ -417,7 +423,7 @@ export default function StudioGameBoyV34({ onPlayingChange }) {
               onKeyDown={handleKeyDown}
               onKeyUp={handleKeyUp}
               aria-label="Studio Pocket Handheld Console"
-              className="relative w-[354px] max-w-full sm:w-[372px] rounded-tl-[20px] rounded-tr-[20px] rounded-bl-[20px] rounded-br-[54px] bg-gradient-to-b from-[#E5E3DB] via-[#DCDAD0] to-[#CECBBF] p-4 sm:p-5 pb-7 shadow-[0_28px_70px_rgba(0,0,0,0.72),inset_0_2px_2px_rgba(255,255,255,0.85),inset_0_-4px_8px_rgba(0,0,0,0.16)] border border-white/30 select-none focus:outline-none focus:ring-2 focus:ring-emerald-400/70 touch-pan-y"
+              className={`relative w-[354px] max-w-full sm:w-[372px] rounded-tl-[20px] rounded-tr-[20px] rounded-bl-[20px] rounded-br-[54px] bg-gradient-to-b ${gold ? 'from-[#F6DA8A] via-[#E7BE55] to-[#CFA036]' : 'from-[#E5E3DB] via-[#DCDAD0] to-[#CECBBF]'} p-4 sm:p-5 pb-7 shadow-[0_28px_70px_rgba(0,0,0,0.72),inset_0_2px_2px_rgba(255,255,255,0.85),inset_0_-4px_8px_rgba(0,0,0,0.16)] border border-white/30 select-none focus:outline-none focus:ring-2 focus:ring-emerald-400/70 touch-pan-y`}
             >
               {/* Top molded groove + power ridge */}
               <div
@@ -576,10 +582,10 @@ export default function StudioGameBoyV34({ onPlayingChange }) {
                   </div>
 
                   <div className="relative flex flex-col items-center -translate-y-1">
-                    <TapHintV34 id="arcade" className="left-1/2 top-6" />
                     <button
                       type="button"
                       aria-label="Game Boy A Button"
+                      data-guide="arcade-a"
                       onPointerDown={(e) => {
                         e.preventDefault();
                         setPressedBtn('A');

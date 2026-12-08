@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { v34Cases } from '../data/v34Data';
 import { soundEngine } from '../../v2/utils/soundEngine';
-import TapHintV34 from './TapHintV34';
+import { guideDone } from '../utils/guideV34';
 
 const CASES = v34Cases;
 
@@ -530,6 +530,9 @@ export default function CurvedCreativeGalleryV34({
 
   const [activeIdx, setActiveIdx] = useState(0);
   const [openCaseIdx, setOpenCaseIdx] = useState(null);
+  useEffect(() => {
+    if (openCaseIdx !== null) guideDone('gallery-open');
+  }, [openCaseIdx]);
   const [webglFailed, setWebglFailed] = useState(false);
 
   // Demo pills follow whichever demo you're reading, and dock under the header while you're in them.
@@ -819,6 +822,7 @@ export default function CurvedCreativeGalleryV34({
   const handleStagePointerUp = () => {
     if (!dragStateRef.current.active) return;
     dragStateRef.current.active = false;
+    if (dragStateRef.current.moved) guideDone('gallery-swipe');
     targetFloatRef.current = Math.round(targetFloatRef.current);
     const snappedMod = ((targetFloatRef.current % n) + n) % n;
     setActiveIdx(snappedMod);
@@ -948,6 +952,7 @@ export default function CurvedCreativeGalleryV34({
                 </div>
               ) : (
                 <div
+                  data-guide="gallery-swipe"
                   onPointerDown={handleStagePointerDown}
                   onPointerMove={handleStagePointerMove}
                   onPointerUp={handleStagePointerUp}
@@ -956,7 +961,6 @@ export default function CurvedCreativeGalleryV34({
                   className="relative w-full h-[305px] sm:h-[430px] cursor-grab active:cursor-grabbing select-none"
                 >
                   <div ref={mountRef} className="w-full h-full" />
-                  <TapHintV34 id="gallery" kind="swipe" className="left-1/2 top-[58%]" />
                   <div
                     aria-hidden="true"
                     className="sm:hidden pointer-events-none absolute inset-y-0 left-0 w-5 bg-gradient-to-r from-white via-white/40 to-transparent"
@@ -997,6 +1001,7 @@ export default function CurvedCreativeGalleryV34({
                     onClick={() => {
                       soundEngine.playClick();
                       snapToIndex(activeIdx - 1);
+                      guideDone('gallery-swipe');
                     }}
                     className="w-10 h-10 rounded-full bg-white hover:bg-black hover:text-white border border-black/15 flex items-center justify-center text-[#111111] cursor-pointer transition-colors shrink-0"
                     aria-label="Previous sample"
@@ -1005,6 +1010,7 @@ export default function CurvedCreativeGalleryV34({
                   </button>
 
                   <button
+                    data-guide="gallery-open"
                     type="button"
                     onClick={() => {
                       soundEngine.playStamp();
@@ -1021,6 +1027,7 @@ export default function CurvedCreativeGalleryV34({
                     onClick={() => {
                       soundEngine.playClick();
                       snapToIndex(activeIdx + 1);
+                      guideDone('gallery-swipe');
                     }}
                     className="w-10 h-10 rounded-full bg-white hover:bg-black hover:text-white border border-black/15 flex items-center justify-center text-[#111111] cursor-pointer transition-colors shrink-0"
                     aria-label="Next sample"

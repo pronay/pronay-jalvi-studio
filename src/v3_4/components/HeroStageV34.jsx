@@ -4,7 +4,7 @@ import { Volume2, VolumeX, ArrowDown, ArrowRight, Accessibility, Palette, Chevro
 import { v34Profile, v34Services } from '../data/v34Data';
 import { prefillBrief } from '../utils/briefPrefillV34';
 import { justClamped } from '../utils/scrollGateV34';
-import TapHintV34 from './TapHintV34';
+import { guideDone } from '../utils/guideV34';
 import { useViewportV34 } from '../utils/useViewportV34';
 import { createVoxelRig, buildOrbitProps, voxelMeshes } from '../avatar/voxelPronayV34';
 // Tile 1 Canvas: Animated Pixelated Iridescent Mosaic "P"
@@ -527,6 +527,7 @@ export default function HeroStageV34({
       const n = HERO_PERSONAS_V34.length;
       const normalized = ((idx % n) + n) % n;
       soundEngine.playStamp();
+      guideDone('roles');
       manualSpinRef.current = { active: true, scrollY: window.scrollY };
       targetSpinUnitsRef.current = normalized;
       setPersonaIdx(normalized);
@@ -627,7 +628,10 @@ export default function HeroStageV34({
       setPersonaIdx(idx);
       setStoryRun((r) => r + 1);
       onSelectTrack?.(HERO_PERSONAS_V34[idx].track);
-      if (!quiet) soundEngine.playClick();
+      if (!quiet) {
+        soundEngine.playClick();
+        guideDone('roles');
+      }
     },
     [onSelectTrack]
   );
@@ -722,7 +726,13 @@ export default function HeroStageV34({
 
   // Four small dots: where you are in the roles, and a way to jump between them.
   const roleDots = (
-    <div className="flex items-center -my-3" role="group" aria-label="Choose a role">
+    <div
+      className="flex items-center -my-3"
+      role="group"
+      aria-label="Choose a role"
+      data-guide="roles"
+      data-guide-at="0.375,0.5"
+    >
       {HERO_PERSONAS_V34.map((p, i) => {
         const on = i === personaIdx;
         return (
@@ -1026,6 +1036,7 @@ export default function HeroStageV34({
             {renderStage(true)}
             {/* Tap left / right, swipe, or press and hold. Vertical scrolling passes straight through. */}
             <div
+              data-guide="roles"
               className="absolute inset-0 z-20 select-none"
               style={{ touchAction: 'pan-y', WebkitTouchCallout: 'none' }}
               onPointerDown={onStoryDown}
@@ -1045,7 +1056,6 @@ export default function HeroStageV34({
                   storyHeld ? 'opacity-0' : ''
                 }`}
               />
-              <TapHintV34 id="roles" className="left-[78%] top-[64%]" />
             </div>
           </div>
           <div

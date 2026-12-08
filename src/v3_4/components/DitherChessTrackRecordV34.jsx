@@ -2,18 +2,19 @@ import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { v34ChessTrackRecord } from '../data/v34Data';
 import { soundEngine } from '../../v2/utils/soundEngine';
-import TapHintV34 from './TapHintV34';
+import { guideDone } from '../utils/guideV34';
 
 export default function DitherChessTrackRecordV34({ liteMode }) {
   const mountRef = useRef(null);
   const boardBoxRef = useRef(null);
-  const hintAnchorRef = useRef(null); // the tap cue, moved each frame to sit on the king
+  const hintAnchorRef = useRef(null); // guide target, moved each frame to sit on the king
   const [selectedPieceId, setSelectedPieceId] = useState(null);
   const selectedIdRef = useRef(null);
   const [webglFailed, setWebglFailed] = useState(false);
 
   useEffect(() => {
     selectedIdRef.current = selectedPieceId;
+    if (selectedPieceId) guideDone('chess-tap');
   }, [selectedPieceId]);
 
   const activeEntry = v34ChessTrackRecord.find((p) => p.id === selectedPieceId) || null;
@@ -232,8 +233,10 @@ export default function DitherChessTrackRecordV34({ liteMode }) {
     const raycaster = new THREE.Raycaster();
 
     let touched = false;
+    let dragDist = 0;
     const onDown = (e) => {
       touched = true;
+      dragDist = 0;
       draggingBoard = true;
       pointerDownPos = { x: e.clientX, y: e.clientY };
     };
@@ -241,6 +244,8 @@ export default function DitherChessTrackRecordV34({ liteMode }) {
       if (draggingBoard && !liteMode) {
         const dx = e.clientX - pointerDownPos.x;
         targetYaw += dx * 0.0065;
+        dragDist += Math.abs(dx);
+        if (dragDist > 40) guideDone('chess-drag');
         pointerDownPos = { x: e.clientX, y: e.clientY };
       }
       const r = renderer.domElement.getBoundingClientRect();
@@ -384,6 +389,7 @@ export default function DitherChessTrackRecordV34({ liteMode }) {
                     setSelectedPieceId((curr) => (curr === piece.id ? null : piece.id));
                   }}
                   aria-pressed={isSel}
+                  data-guide={webglFailed && piece.id === v34ChessTrackRecord[0].id ? 'chess-tap' : undefined}
                   className={`min-h-[44px] px-3.5 border font-mono text-xs transition-colors cursor-pointer ${
                     isSel
                       ? 'bg-[#C8FFE8] text-[#0C0C0E] border-[#C8FFE8] font-bold'
@@ -400,6 +406,7 @@ export default function DitherChessTrackRecordV34({ liteMode }) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           <div
             ref={boardBoxRef}
+            data-guide="chess-drag"
             className="lg:col-span-7 relative rounded-xl border border-[#C8FFE8]/25 overflow-hidden bg-[#0C0C0E]"
           >
             {webglFailed ? (
@@ -410,7 +417,7 @@ export default function DitherChessTrackRecordV34({ liteMode }) {
               <div ref={mountRef} className="w-full h-[360px] sm:h-[450px]" />
             )}
             {!webglFailed && (
-              <TapHintV34 id="chess" areaRef={boardBoxRef} anchorRef={hintAnchorRef} hidden={!!activeEntry} />
+              <span ref={hintAnchorRef} data-guide="chess-tap" className="absolute w-0 h-0 pointer-events-none" />
             )}
             <div className="absolute bottom-3 left-3 right-3 pointer-events-none font-mono text-[11px] bg-[#0C0C0E]/90 px-3 py-1.5 border border-[#C8FFE8]/30 text-[#C8FFE8] truncate">
               {activeEntry ? `Selected: ${activeEntry.title} · tap again to reset` : 'Drag to rotate · tap any piece'}

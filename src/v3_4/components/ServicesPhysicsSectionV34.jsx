@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { RotateCcw, Smartphone, Sparkles, ArrowUpRight, ArrowRight } from 'lucide-react';
 import { v34Services, v34OfferingsPile } from '../data/v34Data';
 import { soundEngine } from '../../v2/utils/soundEngine';
-import TapHintV34 from './TapHintV34';
+import { guideDone } from '../utils/guideV34';
 import { prefillBrief } from '../utils/briefPrefillV34';
 export function ServiceShapeIcon({ shape, color }) {
   if (shape === 'burst') {
@@ -377,6 +377,7 @@ function TiltPhysicsOfferingsPile({ liteMode, onBookOffering }) {
   const handlePillPointerDown = (e, idx) => {
     if (liteMode) {
       soundEngine.playClick();
+      guideDone('tiles-tap');
       setSelectedIdx(idx);
       return;
     }
@@ -454,6 +455,7 @@ function TiltPhysicsOfferingsPile({ liteMode, onBookOffering }) {
 
     const b = bodiesRef.current[drag.idx];
     if (b) {
+      guideDone(drag.moved ? 'tiles-flick' : 'tiles-tap');
       if (drag.moved) {
         b.vx = drag.vx;
         b.vy = drag.vy;
@@ -532,7 +534,6 @@ function TiltPhysicsOfferingsPile({ liteMode, onBookOffering }) {
         >
           <span ref={gyroIndicatorRef} className="w-2 h-2 rounded-full bg-[#0066FF]" />
         </div>
-        <TapHintV34 id="services" className="left-1/2 top-[74%]" />
 
         {v34OfferingsPile.map((badge, idx) => {
           const isSel = selectedIdx === idx;
@@ -540,6 +541,7 @@ function TiltPhysicsOfferingsPile({ liteMode, onBookOffering }) {
             <button
               key={badge.label}
               ref={(el) => (badgeElsRef.current[idx] = el)}
+              data-guide={idx === 0 ? 'tiles-flick tiles-tap' : undefined}
               type="button"
               onPointerDown={(e) => handlePillPointerDown(e, idx)}
               style={{

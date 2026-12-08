@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { justClamped } from '../utils/scrollGateV34';
 import { ChevronUp, ChevronDown, ArrowUp, List, X } from 'lucide-react';
 import { soundEngine } from '../../v2/utils/soundEngine';
+import { useGuide } from '../utils/guideV34';
+import { PixelCoin } from './GuideLayerV34';
 
 // Mobile-only chapter pill (desktop uses the header nav). It tucks away while
 // the visitor scrolls down so it never sits on top of content, and returns on
@@ -12,6 +14,7 @@ export default function PageNavigatorV34({ onNavigateSection, chapters }) {
   const [scrollPct, setScrollPct] = useState(0);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [inputFocused, setInputFocused] = useState(false);
+  const guide = useGuide();
 
   useEffect(() => {
     let rafId = null;
@@ -180,13 +183,23 @@ export default function PageNavigatorV34({ onNavigateSection, chapters }) {
             <ChevronUp className="w-4 h-4" />
           </button>
 
+          {guide.coins > 0 && !guide.off && (
+            <span
+              className="flex items-center gap-1 pl-1.5 font-mono text-[11px] text-white/85 shrink-0"
+              aria-label={`Demos tried: ${guide.coins} of ${guide.total}`}
+            >
+              <PixelCoin size={2} />
+              {guide.coins}/{guide.total}
+            </span>
+          )}
+
           <button
             type="button"
             onClick={() => {
               soundEngine.playClick();
               setDrawerOpen((o) => !o);
             }}
-            className="px-3 h-11 rounded-full flex items-center gap-2 hover:bg-white/10 transition-colors cursor-pointer min-w-[156px] justify-center"
+            className="px-3 h-11 rounded-full flex items-center gap-2 hover:bg-white/10 transition-colors cursor-pointer min-w-[136px] justify-center"
             aria-expanded={drawerOpen}
             aria-label="Open section list"
           >

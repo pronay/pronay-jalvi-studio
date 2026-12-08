@@ -14,7 +14,7 @@ import {
   ShieldCheck
 } from 'lucide-react';
 import { soundEngine } from '../../v2/utils/soundEngine';
-import TapHintV34 from './TapHintV34';
+import { guideDone } from '../utils/guideV34';
 
 const initialUnifiedItems = [
   {
@@ -99,6 +99,7 @@ export default function WorkShowcaseV34() {
   const [servicePick, setServicePick] = useState(SERVICE_BOTTLENECKS[0]);
 
   const advanceUnifiedRow = (id) => {
+    guideDone('ops-row');
     soundEngine.playStamp();
     setHasTappedRow(true);
     setUnifiedItems((prev) =>
@@ -109,6 +110,7 @@ export default function WorkShowcaseV34() {
   };
 
   const handleQuickAdd = () => {
+    guideDone('store-add');
     soundEngine.playCoin();
     setBagCount((c) => c + 1);
     setAddedFlash(true);
@@ -157,10 +159,12 @@ export default function WorkShowcaseV34() {
             <ArrowRight className="w-4 h-4 text-black/60 shrink-0" />
 
             <button
+              data-guide="ops-switch"
               type="button"
               onClick={() => {
                 soundEngine.playCoin();
                 setOpsView('system');
+                guideDone('ops-switch');
               }}
               className={`relative w-full py-2.5 sm:py-3 px-3 sm:px-5 rounded-full font-mono text-[11px] sm:text-xs whitespace-nowrap transition-all cursor-pointer flex items-center justify-center gap-2 ${
                 isUnified
@@ -180,7 +184,6 @@ export default function WorkShowcaseV34() {
                 }`}
               />
               <span>2. Calm App</span>
-              {!isUnified && <TapHintV34 id="ops" className="left-[62%] top-[60%]" />}
             </button>
           </div>
 
@@ -331,6 +334,7 @@ export default function WorkShowcaseV34() {
                     onClick={() => {
                       soundEngine.playCoin();
                       setOpsView('system');
+                guideDone('ops-switch');
                     }}
                     className="relative px-4 py-2 rounded-full bg-[#111111] hover:bg-emerald-400 hover:text-black text-white font-mono text-[11px] font-bold flex items-center justify-center gap-2 shrink-0 cursor-pointer transition-colors ring-2 ring-emerald-400/50 shadow-[0_6px_22px_rgba(16,185,129,0.25)]"
                   >
@@ -359,6 +363,7 @@ export default function WorkShowcaseV34() {
                       <button
                         key={item.id}
                         type="button"
+                        data-guide={idx === 0 ? 'ops-row' : undefined}
                         onClick={() => advanceUnifiedRow(item.id)}
                         className={`w-full text-left grid grid-cols-12 items-center gap-2 p-2.5 sm:p-3 rounded-2xl border transition-all cursor-pointer group ${
                           showNudge
@@ -660,8 +665,10 @@ export default function WorkShowcaseV34() {
                                   onClick={() => {
                                     soundEngine.playClick();
                                     setSelectedShade(sh);
+                                    guideDone('store-shade');
                                   }}
                                   aria-label={sh.label}
+                                  data-guide={sh.id === D2C_SHADES[1].id ? 'store-shade' : undefined}
                                   className={`w-6 h-6 rounded-full cursor-pointer transition-transform ${
                                     isSel ? 'ring-2 ring-white scale-110' : 'opacity-70 hover:opacity-100'
                                   }`}
@@ -688,11 +695,11 @@ export default function WorkShowcaseV34() {
                             <button
                               type="button"
                               onClick={handleQuickAdd}
+                              data-guide="store-add"
                               className="relative px-3.5 py-2 rounded-full bg-emerald-400 hover:bg-emerald-300 text-black font-mono text-[11px] font-bold flex items-center gap-1 cursor-pointer transition-colors"
                             >
                               <ArrowRightCircle className="w-3.5 h-3.5" />
                               <span>{addedFlash ? 'Added · Express UPI Ready!' : `Quick Add (${bagCount})`}</span>
-                              <TapHintV34 id="storefront" className="left-[60%] top-[55%]" />
                             </button>
                             <a
                               href="#project"
