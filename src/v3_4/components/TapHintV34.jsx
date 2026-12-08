@@ -1,11 +1,64 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Pointer } from 'lucide-react';
 
 // A small animated hand that shows people where to tap (or which way to swipe) — no words.
 // Place it inside the thing to tap (positioned with left/top); it centres itself on that point.
 // areaRef: watch / dismiss on a different element. anchorRef: lets a 3D scene move the cue each frame.
 // It appears once that area is on screen and goes away for good the first time someone touches it.
 const seenKey = (id) => `pj-hint-${id}`;
+
+// 8-bit pointing hand, drawn pixel by pixel to match the voxel figure, Game Boy and dithered board.
+// '#' outline, 'w' fill, 's' shade.
+const HAND = [
+  '....##..........',
+  '...#ww#.........',
+  '...#ww#.........',
+  '...#ww#.........',
+  '...#ww###.......',
+  '...#ww#ww##.....',
+  '...#ww#ww#w##...',
+  '.###ww#ww#w#w#..',
+  '#ww#wwwwwwwwww#.',
+  '#www#wwwwwwwww#.',
+  '.#wwwwwwwwwwww#.',
+  '..#wwwwwwwwwww#.',
+  '..#wwwwwwwwwws#.',
+  '...#wwwwwwwss#..',
+  '....#wwwwwsss#..',
+  '....#ssssssss#..',
+  '....##########..'
+];
+const HAND_RECTS = HAND.flatMap((row, y) =>
+  [...row].map((c, x) => (c === '.' ? null : { x, y, c })).filter(Boolean)
+);
+const SPARKS = [
+  [0, -1],
+  [0.75, -0.75],
+  [1, 0],
+  [0.75, 0.75],
+  [0, 1],
+  [-0.75, 0.75],
+  [-1, 0],
+  [-0.75, -0.75]
+];
+
+function PixelHand({ dark }) {
+  const ink = dark ? '#ffffff' : '#0b0b0d';
+  const fill = dark ? '#111111' : '#ffffff';
+  const shade = dark ? '#2a2a2e' : '#cfd3da';
+  return (
+    <svg
+      className="pj-hint-hand absolute -left-[9px] top-[1px]"
+      width="32"
+      height="34"
+      viewBox="0 0 16 17"
+      shapeRendering="crispEdges"
+    >
+      {HAND_RECTS.map(({ x, y, c }) => (
+        <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill={c === '#' ? ink : c === 's' ? shade : fill} />
+      ))}
+    </svg>
+  );
+}
 
 function wasSeen(id) {
   try {
@@ -74,13 +127,10 @@ export default function TapHintV34({ id, kind = 'tap', className = '', style, da
     >
       {show && (
         <span className={`pj-hint pj-hint-${kind} absolute left-0 top-0`}>
-          <span className="pj-hint-ring absolute -left-6 -top-6 w-12 h-12 rounded-full" />
-          <Pointer
-            className="pj-hint-hand absolute -left-[13px] top-[2px] w-8 h-8"
-            fill={dark ? '#111111' : '#ffffff'}
-            stroke={dark ? '#ffffff' : '#111111'}
-            strokeWidth={1.4}
-          />
+          {SPARKS.map(([dx, dy], i) => (
+            <span key={i} className="pj-hint-spark" style={{ '--dx': dx, '--dy': dy }} />
+          ))}
+          <PixelHand dark={dark} />
         </span>
       )}
     </span>

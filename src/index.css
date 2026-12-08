@@ -257,38 +257,44 @@ section[id],
   to { transform: scaleX(1); }
 }
 
-/* Tap / swipe cue: a hand that presses, with a ring rippling out from the fingertip. */
-.pj-hint-ring {
-  border: 2px solid #34d399;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25), 0 0 18px rgba(52, 211, 153, 0.55);
+/* Tap / swipe cue: an 8-bit hand that presses, with a pixel spark burst. Moves in steps, like a sprite. */
+.pj-hint-hand {
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.45));
+}
+.pj-hint-spark {
+  position: absolute;
+  left: -2px;
+  top: -2px;
+  width: 4px;
+  height: 4px;
+  background: #34d399;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
   opacity: 0;
 }
-.pj-hint-hand {
-  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45));
-}
+.pj-hint-swipe .pj-hint-spark { display: none; }
 @media (prefers-reduced-motion: no-preference) {
-  .pj-hint-tap .pj-hint-hand { animation: pj-hint-press 1.8s ease-in-out infinite; }
-  .pj-hint-tap .pj-hint-ring { animation: pj-hint-ripple 1.8s ease-out infinite; }
-  .pj-hint-swipe { animation: pj-hint-slide 2s cubic-bezier(0.5, 0, 0.3, 1) infinite; }
+  .pj-hint-tap .pj-hint-hand { animation: pj-hint-press 1.8s step-end infinite; }
+  .pj-hint-tap .pj-hint-spark { animation: pj-hint-burst 1.8s step-end infinite; }
+  .pj-hint-swipe { animation: pj-hint-slide 2s steps(12, end) infinite; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .pj-hint-ring { opacity: 0.8; }
-}
-.pj-hint-swipe .pj-hint-ring { display: none; }
 @keyframes pj-hint-press {
-  0%, 100% { transform: translate(6px, 10px) scale(1); }
-  38% { transform: translate(0, 0) scale(1); }
-  48% { transform: translate(0, 0) scale(0.86); }
-  60% { transform: translate(0, 0) scale(1); }
+  0%, 100% { transform: translate(6px, 10px); }
+  15% { transform: translate(4px, 6px); }
+  28% { transform: translate(2px, 3px); }
+  38% { transform: translate(0, 0); }
+  46% { transform: translate(0, 2px); }
+  62% { transform: translate(0, 0); }
 }
-@keyframes pj-hint-ripple {
-  0%, 44% { transform: scale(0.3); opacity: 0; }
-  50% { opacity: 1; }
-  100% { transform: scale(1.5); opacity: 0; }
+@keyframes pj-hint-burst {
+  0%, 44% { opacity: 0; transform: translate(0, 0); }
+  46% { opacity: 1; transform: translate(calc(var(--dx) * 8px), calc(var(--dy) * 8px)); }
+  56% { opacity: 1; transform: translate(calc(var(--dx) * 13px), calc(var(--dy) * 13px)); }
+  66% { opacity: 0.55; transform: translate(calc(var(--dx) * 18px), calc(var(--dy) * 18px)); }
+  76% { opacity: 0; }
 }
 @keyframes pj-hint-slide {
   0% { transform: translateX(34px); opacity: 0; }
-  15% { transform: translateX(34px); opacity: 1; }
+  12% { transform: translateX(34px); opacity: 1; }
   70% { transform: translateX(-34px); opacity: 1; }
   85%, 100% { transform: translateX(-34px); opacity: 0; }
 }
