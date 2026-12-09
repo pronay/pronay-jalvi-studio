@@ -1,32 +1,46 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import '@fontsource/departure-mono';
 import Lenis from 'lenis';
-import HeroStageV34 from '../v3_4/components/HeroStageV34';
-import ManifestoV34 from '../v3_4/components/ManifestoV34';
+import HeroStageV35 from './components/HeroStageV35';
+import CalculatorsV35 from './components/CalculatorsV35';
+import ExhibitV35 from './components/ExhibitV35';
+import CareerTrailV35 from './components/CareerTrailV35';
+import HouseRulesV35 from './components/HouseRulesV35';
+import PricesV35 from './components/PricesV35';
 import CurvedCreativeGalleryV34 from '../v3_4/components/CurvedCreativeGalleryV34';
 import WorkShowcaseV34 from '../v3_4/components/WorkShowcaseV34';
-import PacChompDividerV34 from '../v3_4/components/PacChompDividerV34';
-import DitherChessTrackRecordV34 from '../v3_4/components/DitherChessTrackRecordV34';
-import ServicesPhysicsSectionV34 from '../v3_4/components/ServicesPhysicsSectionV34';
 import ClosingV35 from './components/ClosingV35';
 import ConsoleDockV35 from './components/ConsoleDockV35';
 import TrailV35 from './components/TrailV35';
 import { soundV35 } from './utils/soundV35';
 import GuideLayerV34 from '../v3_4/components/GuideLayerV34';
+import { configureGuide } from '../v3_4/utils/guideV34';
 import { soundEngine } from '../v2/utils/soundEngine';
 import { scrollGate, bypassScrollGate, glideTo } from '../v3_4/utils/scrollGateV34';
 
 const V35_CHAPTERS = [
   { id: 'top', num: '01', label: 'Intro', tag: 'Start here' },
-  { id: 'avatars', num: '02', label: 'Services', tag: '4 services' },
-  { id: 'work', num: '03', label: 'Live demos', tag: 'Try them' },
-  { id: 'chessboard', num: '04', label: 'Experience', tag: 'Since 2018' },
-  { id: 'manifesto', num: '05', label: 'How I work', tag: 'Principles' },
-  { id: 'services', num: '06', label: 'Pricing', tag: 'Packages' },
-  { id: 'faq', num: '07', label: 'FAQ', tag: 'Answers' },
-  { id: 'project', num: '08', label: 'Start a brief', tag: 'Reply in 24h' },
-  { id: 'arcade', num: '09', label: 'Pocket Boy', tag: 'Bonus games' }
+  { id: 'avatars', num: '02', label: 'Pick a problem', tag: '4 services' },
+  { id: 'tools', num: '03', label: 'Calculators', tag: 'Your numbers' },
+  { id: 'work', num: '04', label: 'Sample work', tag: 'Try them' },
+  { id: 'career', num: '05', label: 'Experience', tag: 'Since 2018' },
+  { id: 'manifesto', num: '06', label: 'How I work', tag: '4 rules' },
+  { id: 'services', num: '07', label: 'Prices', tag: 'From ₹16,999' },
+  { id: 'faq', num: '08', label: 'FAQ', tag: 'Answers' },
+  { id: 'project', num: '09', label: 'Start a brief', tag: 'Reply in 24h' },
+  { id: 'arcade', num: '10', label: 'Pocket Boy', tag: 'Bonus games' }
 ];
+
+// v3.5's walkthrough: no chess or tiles; the calculators count instead.
+configureGuide([
+  { id: 'start', steps: ['scroll'] },
+  { id: 'roles', steps: ['roles'] },
+  { id: 'tools', steps: ['tools-edit'] },
+  { id: 'gallery', steps: ['gallery-swipe', 'gallery-open'] },
+  { id: 'ops', steps: ['ops-switch', 'ops-row'] },
+  { id: 'store', steps: ['store-shade', 'store-add'] },
+  { id: 'arcade', steps: ['arcade-cart', 'arcade-a'] }
+]);
 
 const prefersReducedMotion = () => {
   try {
@@ -275,7 +289,8 @@ export default function V35App() {
         }}
       />
 
-      <HeroStageV34
+      <HeroStageV35
+        onNavigate={navigateToSection}
         soundEnabled={soundEnabled}
         onToggleSound={handleToggleSound}
         liteMode={liteMode}
@@ -283,23 +298,21 @@ export default function V35App() {
         liveTime={liveTime}
       />
 
-      <CurvedCreativeGalleryV34
-        liteMode={liteMode}
-        onNavigateSection={navigateToSection}
-      />
+      <CalculatorsV35 onNavigate={navigateToSection} />
 
-      <WorkShowcaseV34 />
+      <ExhibitV35 first label="Sample work · demo data, not client results">
+        <CurvedCreativeGalleryV34 liteMode={liteMode} onNavigateSection={navigateToSection} />
+      </ExhibitV35>
 
-      <PacChompDividerV34 liteMode={liteMode} />
+      <ExhibitV35 label="Sample apps · try them">
+        <WorkShowcaseV34 />
+      </ExhibitV35>
 
-      <DitherChessTrackRecordV34 liteMode={liteMode} />
+      <CareerTrailV35 />
 
-      <ManifestoV34 liteMode={liteMode} />
+      <HouseRulesV35 />
 
-      <ServicesPhysicsSectionV34
-        liteMode={liteMode}
-        onNavigateSection={navigateToSection}
-      />
+      <PricesV35 onNavigate={navigateToSection} />
 
       <ClosingV35
         liteMode={liteMode}

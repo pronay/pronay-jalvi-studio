@@ -69,3 +69,30 @@ export const formatINR = (n) => `₹${Math.round(n).toLocaleString('en-IN')}`;
 export const priceLabel = (s) => (s.from ? `From ${formatINR(s.from)} + GST` : `${s.priceText} + GST`);
 
 export const withGst = (n) => n * (1 + GST_RATE);
+
+export const FAQ_V35 = [
+  {
+    q: 'What do the prices include?',
+    a: 'Every price is a starting price plus 18% GST. AI shoots start at ₹16,999 + GST for 6 campaign stills and 1 vertical reel in 48 hours. Websites and storefronts start at ₹43,999 + GST, ops systems and AI tools at ₹70,999 + GST, and strategy is custom or monthly. The final quote depends on your requirement, and you get it in writing before any work starts.'
+  },
+  {
+    q: 'How accurate are the calculators?',
+    a: 'They are estimates, not promises. Every number is either yours, an assumption I state, or a published source you can open. Change any of them and the result updates. They show ranges, never a single “you will earn” number, and they never quote a final price.'
+  },
+  {
+    q: 'Can I see past client work?',
+    a: 'The shoots, the ops app and the storefront on this page are working samples of what I would build for you, so you can try the work before you commit. They use demo data, not client results. My career history is in the Experience section.'
+  },
+  {
+    q: 'How fast can we start?',
+    a: 'Send the brief below. I reply personally within 24 hours and we agree on scope and next steps in that first reply.'
+  },
+  {
+    q: 'Do you build websites and internal tools, not just shoots?',
+    a: 'Yes. With an engineering degree, a consumer-startup co-founding stint and product-management training, I build everything from storefronts to the ops tools that replace messy spreadsheets and WhatsApp groups.'
+  },
+  {
+    q: 'Are you open to product manager or founding PM roles?',
+    a: 'Yes, for the right problem. Pick “Product strategy & PM” in the brief below.'
+  }
+];

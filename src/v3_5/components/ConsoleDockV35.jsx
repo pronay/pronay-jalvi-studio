@@ -2,11 +2,14 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Volume2, VolumeX, ArrowRight } from 'lucide-react';
 import { useGuide } from '../../v3_4/utils/guideV34';
 import { soundV35 } from '../utils/soundV35';
+import { useQuest } from '../utils/questV35';
+import { serviceById } from '../data/offerV35';
 
 // The one control surface for the whole page: where you are, previous/next, sound, and the brief.
 // In the full-screen roles it shrinks to a small chip so it never disappears.
 export default function ConsoleDockV35({ chapters, current, onNavigate, soundOn, onToggleSound }) {
   const guide = useGuide();
+  const quest = serviceById(useQuest());
   const [open, setOpen] = useState(false);
   const [immersive, setImmersive] = useState(false);
   const wrapRef = useRef(null);
@@ -48,7 +51,7 @@ export default function ConsoleDockV35({ chapters, current, onNavigate, soundOn,
     <div
       role="menu"
       data-lenis-prevent
-      className={`absolute ${immersive ? 'top-full mt-2 right-0' : 'bottom-full mb-2 left-1/2 -translate-x-1/2'} w-[min(320px,calc(100vw-24px))] max-h-[60vh] overflow-auto rounded-2xl bg-[#16171B]/95 backdrop-blur-xl border border-white/12 p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.6)]`}
+      className={`absolute ${immersive ? 'top-full mt-2 right-0' : 'bottom-full mb-2 left-1/2 -translate-x-1/2'} w-[min(320px,calc(100vw-24px))] max-h-[60vh] overflow-auto rounded-2xl bg-[#16171B]/95 backdrop-blur-xl border border-white/[0.12] p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.6)]`}
     >
       {chapters.map((c, i) => (
         <button
@@ -95,7 +98,7 @@ export default function ConsoleDockV35({ chapters, current, onNavigate, soundOn,
       data-testid="v35-dock"
     >
       {list}
-      <div className="flex items-center gap-1 p-1 rounded-[20px] bg-[#16171B]/92 backdrop-blur-xl border border-white/12 shadow-[0_12px_40px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.06)]">
+      <div className="flex items-center gap-1 p-1 rounded-[20px] bg-[#16171B]/[0.92] backdrop-blur-xl border border-white/[0.12] shadow-[0_12px_40px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.06)]">
         <button type="button" onClick={() => go(idx - 1)} disabled={idx === 0} aria-label="Previous section"
           className="pj-key w-10 h-11 rounded-[14px] flex items-center justify-center text-white/75 disabled:opacity-30">
           <ChevronLeft className="w-4 h-4" />
@@ -108,6 +111,7 @@ export default function ConsoleDockV35({ chapters, current, onNavigate, soundOn,
           className="h-11 min-w-[128px] sm:min-w-[170px] px-3 rounded-[12px] bg-[#0B0B0D] border border-white/[0.07] text-left flex items-center gap-2.5"
         >
           <span className="pj-pixel text-[11px] text-white/45">{chapter.num}</span>
+          {quest && <span className="w-2 h-2 rounded-full shrink-0" style={{ background: quest.color }} title={`Your pick: ${quest.name}`} aria-label={`Your pick: ${quest.name}`} />}
           <span className="text-[13px] sm:text-sm text-white/90 truncate flex-1">{chapter.label}</span>
           {coins > 0 && (
             <span className="pj-pixel text-[11px] text-[#F5C542] flex items-center gap-1" aria-label={`${coins} of ${guide.total} demos tried`}>

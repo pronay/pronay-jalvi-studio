@@ -4,7 +4,7 @@ import { soundEngine } from '../../v2/utils/soundEngine';
 // The page walkthrough: a pixel hand shows each section's action until the visitor has done it.
 // Every section finished pays one coin; all of them turn the Game Boy gold.
 // Steps in a section run in order; finishing a later step counts the earlier ones too.
-export const GUIDE_SECTIONS = [
+export let GUIDE_SECTIONS = [
   { id: 'start', steps: ['scroll'] },
   { id: 'roles', steps: ['roles'] },
   { id: 'gallery', steps: ['gallery-swipe', 'gallery-open'] },
@@ -65,6 +65,12 @@ export function guideDone(stepId) {
   const earned = coins > state.coins;
   if (earned) soundEngine.playCoin();
   set({ done, coins, lastCoinAt: earned ? performance.now() : state.lastCoinAt });
+}
+
+// Another version of the page can swap in its own sections (v3.4 keeps the list above).
+export function configureGuide(sections) {
+  GUIDE_SECTIONS = sections;
+  set({ coins: countCoins(state.done), total: sections.length });
 }
 
 export function setGuideOff(off) {

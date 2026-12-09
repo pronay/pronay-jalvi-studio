@@ -152,12 +152,12 @@ export default function BriefV35() {
   };
 
   const field = 'w-full h-12 rounded-xl bg-white/[0.04] border px-4 text-[15px] text-white placeholder:text-white/35 outline-none focus:border-white/50 transition-colors';
-  const err = (k) => (errors[k] ? 'border-[#FF6B6B]/70' : 'border-white/12');
+  const err = (k) => (errors[k] ? 'border-[#FF6B6B]/70' : 'border-white/[0.12]');
   const label = 'pj-pixel text-[11px] uppercase tracking-[0.14em] text-white/60 block mb-2';
 
   if (status.state === 'sent') {
     return (
-      <div ref={sentRef} className="rounded-3xl border border-white/12 bg-white/[0.03] p-6 sm:p-8" role="status" data-testid="v35-brief-sent">
+      <div ref={sentRef} className="rounded-3xl border border-white/[0.12] bg-white/[0.03] p-6 sm:p-8" role="status" data-testid="v35-brief-sent">
         <CheckCircle2 className="w-7 h-7 text-[#34D399] mb-4" />
         <h3 className="font-inter text-2xl font-semibold text-white mb-2">Brief received{status.name ? `, ${status.name}` : ''}.</h3>
         <p className="text-white/70 text-[15px] leading-relaxed mb-5">
@@ -239,7 +239,7 @@ export default function BriefV35() {
       </div>
 
       {draft.calc && (
-        <div className="rounded-2xl border border-white/12 bg-white/[0.03] p-4">
+        <div className="rounded-2xl border border-white/[0.12] bg-white/[0.03] p-4">
           <div className="flex items-center justify-between gap-3 mb-2">
             <span className={label + ' mb-0'}>Attached calculator results</span>
             <button type="button" onClick={() => set('calc', '')} aria-label="Remove calculator results" className="w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center text-white/60">

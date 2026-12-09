@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Plus, Minus, ArrowUp } from 'lucide-react';
-import { v34Profile, v34Faqs } from '../../v3_4/data/v34Data';
+import { v34Profile } from '../../v3_4/data/v34Data';
+import { FAQ_V35 as v34Faqs } from '../data/offerV35';
 import { useGuide, setGuideOff } from '../../v3_4/utils/guideV34';
 import StudioGameBoyV34 from '../../v3_4/components/StudioGameBoyV34';
 import BriefV35 from './BriefV35';
