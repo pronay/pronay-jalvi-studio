@@ -119,7 +119,7 @@ export default function PageNavigatorV34({ onNavigateSection, chapters }) {
       )}
 
       <div
-        className={`md:hidden fixed left-1/2 -translate-x-1/2 z-40 transition-all duration-300 ${
+        className={`pj-chrome md:hidden fixed left-1/2 -translate-x-1/2 z-40 transition-all duration-300 ${
           inputFocused || (tucked && !drawerOpen)
             ? 'translate-y-24 opacity-0 pointer-events-none'
             : 'translate-y-0 opacity-100'

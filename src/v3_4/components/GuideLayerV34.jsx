@@ -18,7 +18,7 @@ const STEPS = {
   'store-add': { kind: 'tap' },
   'chess-drag': { kind: 'drag', from: [0.72, 0.62], to: [0.3, 0.62], motion: true },
   'chess-tap': { kind: 'tap' },
-  'tiles-flick': { kind: 'drag', from: [0.5, 0.5], by: [70, -110], motion: true },
+  'tiles-flick': { kind: 'drag', from: [0.3, 0.5], by: [120, -30], motion: true },
   'tiles-tap': { kind: 'tap' },
   'arcade-cart': { kind: 'tap' },
   'arcade-a': { kind: 'tap' }

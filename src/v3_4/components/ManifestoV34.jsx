@@ -108,6 +108,13 @@ export default function ManifestoV34({ liteMode }) {
   const principlesGridRef = useRef(null);
   const cardRefs = useRef([]);
   const manualOverrideRef = useRef({ active: false, scrollY: 0 });
+  // Phones: every card stays open and the one at the reading line lights up, so nothing grows or shrinks under a scrolling thumb
+  const [singleCol, setSingleCol] = useState(() => typeof window !== 'undefined' && window.innerWidth < 768);
+  useEffect(() => {
+    const onResize = () => setSingleCol(window.innerWidth < 768);
+    window.addEventListener('resize', onResize, { passive: true });
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   useEffect(() => {
     if (liteMode) {
@@ -289,6 +296,7 @@ export default function ManifestoV34({ liteMode }) {
           >
             {principlesV33.map((item, idx) => {
               const isSelected = activePrincipleIdx === idx;
+              const open = singleCol || isSelected;
               return (
                 <div
                   key={item.num}
@@ -297,7 +305,7 @@ export default function ManifestoV34({ liteMode }) {
                   }}
                   role="button"
                   tabIndex={0}
-                  aria-expanded={isSelected}
+                  aria-expanded={open}
                   onClick={() => handleCardToggle(idx)}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
@@ -332,11 +340,13 @@ export default function ManifestoV34({ liteMode }) {
 
                   <h3 className="font-inter text-lg sm:text-xl font-semibold text-white mb-2 flex items-center justify-between gap-2">
                     <span>{item.title}</span>
-                    <ChevronDown
-                      className={`w-4 h-4 shrink-0 transition-transform duration-300 ${
-                        isSelected ? 'rotate-180 text-white' : 'text-white/60'
-                      }`}
-                    />
+                    {!singleCol && (
+                      <ChevronDown
+                        className={`w-4 h-4 shrink-0 transition-transform duration-300 ${
+                          isSelected ? 'rotate-180 text-white' : 'text-white/60'
+                        }`}
+                      />
+                    )}
                   </h3>
 
                   <p className="text-xs sm:text-sm text-white/65 leading-relaxed font-light mb-5">
@@ -350,7 +360,7 @@ export default function ManifestoV34({ liteMode }) {
 
                   <div
                     className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
-                      isSelected ? 'grid-rows-[1fr] opacity-100 mt-4' : 'grid-rows-[0fr] opacity-0 mt-0'
+                      open ? `grid-rows-[1fr] mt-4 ${isSelected ? 'opacity-100' : 'opacity-40'}` : 'grid-rows-[0fr] opacity-0 mt-0'
                     }`}
                   >
                     <div className="overflow-hidden">

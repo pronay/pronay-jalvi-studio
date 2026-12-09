@@ -112,13 +112,16 @@ export default function V34App() {
     const mq = window.matchMedia('(max-width: 1023px)');
     let timer = null;
     let touching = false;
+    // Only help in the direction of travel: scrolling up out of a full-screen area never pulls you back in.
+    let lastY = window.scrollY;
+    let dir = 1;
     const settle = () => {
       if (!mq.matches || touching || performance.now() < scrollGate.bypassUntil) return;
       const vh = window.innerHeight;
       for (const el of document.querySelectorAll('[data-settle]')) {
         const top = el.getBoundingClientRect().top;
-        const entering = top > 2 && top < vh * 0.35;
-        const leaving = el.dataset.settle === 'both' && top < -2 && top > -vh * 0.3;
+        const entering = dir > 0 && top > 2 && top < vh * 0.35;
+        const leaving = dir < 0 && el.dataset.settle === 'both' && top < -2 && top > -vh * 0.3;
         if (entering || leaving) {
           glideTo(window.scrollY + top, 0.5);
           return;
@@ -129,7 +132,12 @@ export default function V34App() {
       clearTimeout(timer);
       timer = setTimeout(settle, ms);
     };
-    const onScroll = () => !touching && later(180);
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - lastY) > 1) dir = y > lastY ? 1 : -1;
+      lastY = y;
+      if (!touching) later(180);
+    };
     const onTouchStart = () => {
       touching = true;
       clearTimeout(timer);
@@ -158,7 +166,9 @@ export default function V34App() {
       // Scrolling down tucks the header away, so only leave room for it when heading up.
       const headerH = document.querySelector('header')?.offsetHeight || 64;
       const rawY = targetId === 'top' ? 0 : targetEl.getBoundingClientRect().top + window.scrollY;
-      const targetY = Math.max(0, rawY - (rawY < window.scrollY ? headerH + 8 : 16));
+      // Full-screen sections (data-settle) land flush, so they fill the screen exactly.
+      const gap = targetEl?.hasAttribute('data-settle') ? 0 : rawY < window.scrollY ? headerH + 8 : 16;
+      const targetY = Math.max(0, rawY - gap);
       const dist = Math.abs(targetY - window.scrollY);
 
       const duration = Math.min(1.6, 0.7 + dist / 9000);
@@ -215,7 +225,7 @@ export default function V34App() {
     >
       <div
         aria-hidden="true"
-        className="fixed top-0 inset-x-0 h-14 sm:h-16 pointer-events-none z-30 backdrop-blur-[10px]"
+        className="pj-chrome fixed top-0 inset-x-0 h-14 sm:h-16 pointer-events-none z-30 backdrop-blur-[10px]"
         style={{
           WebkitMaskImage:
             'linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0.55) 55%, rgba(0,0,0,0) 100%)',

@@ -283,3 +283,29 @@ section[id],
   85% { opacity: 0.5; }
   100% { transform: translateY(-18px); opacity: 0; }
 }
+
+/* Immersive roles (phones): while the 3D scene fills the screen, the site chrome steps aside. */
+.pj-chrome {
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+html[data-pj-immersive] .pj-chrome {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+html[data-pj-immersive] header.pj-chrome {
+  transform: translateY(-100%) !important;
+}
+
+/* Role text eases in when the role changes. */
+@media (prefers-reduced-motion: no-preference) {
+  .pj-role-in {
+    animation: pj-role-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .pj-role-in-2 {
+    animation-delay: 0.08s;
+  }
+}
+@keyframes pj-role-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}

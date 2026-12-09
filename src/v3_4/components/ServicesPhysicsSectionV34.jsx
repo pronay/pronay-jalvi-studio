@@ -520,7 +520,7 @@ function TiltPhysicsOfferingsPile({ liteMode, onBookOffering }) {
         ref={boxRef}
         onPointerMove={handleTrayPointerMove}
         onPointerUp={handleTrayPointerUp}
-        onPointerCancel={handleTrayPointerUp}
+        onPointerCancel={() => { dragRef.current.idx = -1; }}
         onPointerLeave={() => {
           if (dragRef.current.idx < 0 && tiltStatus !== 'active') {
             targetGravityRef.current = { gx: 0, gy: 0.34 };
@@ -547,7 +547,8 @@ function TiltPhysicsOfferingsPile({ liteMode, onBookOffering }) {
               style={{
                 backgroundColor: badge.bg,
                 color: badge.text,
-                touchAction: 'none'
+                // pan-y: a vertical swipe keeps scrolling the page, a sideways grab throws the tile
+                touchAction: 'pan-y'
               }}
               className={`absolute top-0 left-0 px-3.5 py-1.5 rounded-full font-mono text-[11px] font-semibold shadow-sm whitespace-nowrap cursor-grab active:cursor-grabbing border transition-[box-shadow,border-color] ${
                 isSel ? 'ring-2 ring-[#2548FF] border-black/40 shadow-md z-20' : 'border-black/10 hover:brightness-95 z-10'

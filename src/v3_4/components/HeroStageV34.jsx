@@ -109,6 +109,16 @@ const PROP_SPOTS = [
   [1.12, 0.9, 0.3],
   [0.98, 2.0, -0.15]
 ];
+// Masks for the role-coloured room light (centred on the figure, above or beside the text).
+const AMBIENT_TOP = 'radial-gradient(ellipse 80% 46% at 50% 34%, #000 0%, rgba(0,0,0,0.4) 48%, transparent 78%)';
+const AMBIENT_SIDE = 'radial-gradient(ellipse 46% 80% at 25% 50%, #000 0%, rgba(0,0,0,0.4) 48%, transparent 78%)';
+
+// Full-screen phones: props tuck in closer so the figure itself can be drawn bigger.
+const PROP_SPOTS_TIGHT = [
+  [-0.94, 1.2, 0.25],
+  [0.94, 0.86, 0.3],
+  [0.84, 2.02, -0.15]
+];
 
 export const HERO_PERSONAS_V34 = v34Services.map((srv) => ({
   ...srv,
@@ -116,9 +126,23 @@ export const HERO_PERSONAS_V34 = v34Services.map((srv) => ({
   ...PERSONA_3D[srv.id]
 }));
 
-function SwirlMorphAvatarStage({ personaIdx, targetSpinUnitsRef, onSyncVisualIdx, liteMode, onCycleNext, fill = false }) {
+function SwirlMorphAvatarStage({
+  personaIdx,
+  targetSpinUnitsRef,
+  onSyncVisualIdx,
+  liteMode,
+  onCycleNext,
+  fill = false,
+  immersive = false,
+  reserveRef = null,
+  lookRef = null
+}) {
   const fillRef = useRef(fill);
   fillRef.current = fill;
+  // Immersive (phones): the canvas fills the screen and the text overlays its lower part;
+  // reserveRef says how much of the screen the text covers, lookRef where a held finger is.
+  const immersiveRef = useRef(immersive);
+  immersiveRef.current = immersive;
   // Kept in a ref so a new callback never tears down and rebuilds the WebGL scene.
   const cycleNextRef = useRef(onCycleNext);
   cycleNextRef.current = onCycleNext;
@@ -164,18 +188,44 @@ function SwirlMorphAvatarStage({ personaIdx, targetSpinUnitsRef, onSyncVisualIdx
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(34, w / h, 0.1, 100);
+    const lastSize = { w, h };
+    let lastReserve = { bottom: -1, right: -1 };
     const updateCam = (cw, ch) => {
-      const aspect = cw / Math.max(1, ch);
-      if (fillRef.current) {
-        // Phones: pull back just enough that the figure and its props fit whatever space the stage has.
-        const tanHalf = Math.tan(THREE.MathUtils.degToRad(17));
-        const dist = Math.max(1.42 / tanHalf, 1.5 / (tanHalf * aspect), 4.4);
-        camera.position.set(0, 1.3, dist);
-        camera.lookAt(0, 1.08, 0);
+      lastSize.w = cw;
+      lastSize.h = ch;
+      const tanHalf = Math.tan(THREE.MathUtils.degToRad(17));
+      if (immersiveRef.current) {
+        // Full-screen scene: frame the figure in the space above (or beside) the text. The view is
+        // shifted, not tilted, so the floor and light carry on underneath the text.
+        const rv = reserveRef?.current || { bottom: 0, right: 0 };
+        lastReserve = { bottom: rv.bottom, right: rv.right };
+        const rt = 34; // the progress bars along the top
+        const rb = Math.min(ch * 0.6, rv.bottom || 0);
+        const rr = Math.min(cw * 0.6, rv.right || 0);
+        const shiftY = rb - rt; // move the picture's centre to the middle of the free space
+        const fullW = cw + rr;
+        const fullH = ch + shiftY;
+        camera.aspect = fullW / fullH;
+        camera.setViewOffset(fullW, fullH, rr, shiftY, cw, ch);
+        const freeH = ch - rb - rt;
+        const dist = Math.max((1.3 * fullH) / (freeH * tanHalf), (1.26 * fullH) / ((cw - rr) * tanHalf), 4.4);
+        camera.position.set(0, 1.55, dist);
+        camera.lookAt(0, 1.1, 0);
       } else {
-        camera.position.set(0, 1.32, aspect < 0.9 ? 6.0 : 5.25);
-        camera.lookAt(0, 0.95, 0);
+        camera.clearViewOffset();
+        const aspect = cw / Math.max(1, ch);
+        camera.aspect = aspect;
+        if (fillRef.current) {
+          // Phones: pull back just enough that the figure and its props fit whatever space the stage has.
+          const dist = Math.max(1.42 / tanHalf, 1.5 / (tanHalf * aspect), 4.4);
+          camera.position.set(0, 1.3, dist);
+          camera.lookAt(0, 1.08, 0);
+        } else {
+          camera.position.set(0, 1.32, aspect < 0.9 ? 6.0 : 5.25);
+          camera.lookAt(0, 0.95, 0);
+        }
       }
+      camera.updateProjectionMatrix();
     };
     updateCam(w, h);
 
@@ -270,6 +320,35 @@ function SwirlMorphAvatarStage({ personaIdx, targetSpinUnitsRef, onSyncVisualIdx
     topLight.target.position.set(0, 0.9, 0);
     scene.add(topLight, topLight.target);
 
+    // Immersive: specks of dust drifting up through the light.
+    let motes = null;
+    let moteMat = null;
+    const MOTES = 70;
+    const moteRadius = (y) => (1.3 - (1.16 * y) / 3.8) * 0.8;
+    if (immersiveRef.current && !liteMode) {
+      const pos = new Float32Array(MOTES * 3);
+      for (let i = 0; i < MOTES; i++) {
+        const y = Math.random() * 3.6;
+        const a = Math.random() * Math.PI * 2;
+        const r = Math.sqrt(Math.random()) * moteRadius(y);
+        pos.set([Math.cos(a) * r, y, Math.sin(a) * r], i * 3);
+      }
+      const moteGeo = new THREE.BufferGeometry();
+      moteGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      moteMat = new THREE.PointsMaterial({
+        map: radialTexture('rgba(255,255,255,1)', 'rgba(255,255,255,0)'),
+        color: accent0,
+        size: 0.06,
+        transparent: true,
+        opacity: 0.7,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        toneMapped: false
+      });
+      motes = new THREE.Points(moteGeo, moteMat);
+      worldGroup.add(motes);
+    }
+
     const characterRig = new THREE.Group();
     worldGroup.add(characterRig);
 
@@ -318,6 +397,7 @@ function SwirlMorphAvatarStage({ personaIdx, targetSpinUnitsRef, onSyncVisualIdx
       if (changed) rigs[idx].wave(clock);
       poolMat.color.setHex(p.accentNum);
       beamMat.uniforms.uColor.value.setHex(p.accentNum);
+      moteMat?.color.setHex(p.accentNum);
       rimLight.color.setHex(p.accentNum);
       accentSpot.color.setHex(p.rimNum);
     };
@@ -339,14 +419,39 @@ function SwirlMorphAvatarStage({ personaIdx, targetSpinUnitsRef, onSyncVisualIdx
     renderer.domElement.addEventListener('pointermove', onPointerMove);
     renderer.domElement.addEventListener('click', onDomClick);
 
+    // Immersive: tilting the phone turns the scene a little, like looking around a real object.
+    // (Works where the browser shares tilt without asking; nothing is prompted for.)
+    const tilt = { x: 0, y: 0, on: false };
+    let tiltBase = null;
+    const clamp1 = (v) => Math.max(-1, Math.min(1, v));
+    const onOrient = (e) => {
+      if (e.beta == null || e.gamma == null) return;
+      const ang = (window.screen.orientation && window.screen.orientation.angle) || window.orientation || 0;
+      let x = e.gamma;
+      let y = e.beta;
+      if (ang === 90) {
+        x = e.beta;
+        y = -e.gamma;
+      } else if (ang === -90 || ang === 270) {
+        x = -e.beta;
+        y = e.gamma;
+      }
+      if (!tiltBase) tiltBase = { x, y };
+      // The resting pose slowly follows however the phone is being held.
+      tiltBase.x += (x - tiltBase.x) * 0.01;
+      tiltBase.y += (y - tiltBase.y) * 0.01;
+      tilt.x = clamp1((x - tiltBase.x) / 18);
+      tilt.y = clamp1(-(y - tiltBase.y) / 18);
+      tilt.on = true;
+    };
+    if (immersiveRef.current && !liteMode) window.addEventListener('deviceorientation', onOrient);
+
     const resizeObserver = new ResizeObserver((entries) => {
       for (const entry of entries) {
         const nw = entry.contentRect.width;
         const nh = entry.contentRect.height;
         if (nw > 0 && nh > 0) {
-          camera.aspect = nw / nh;
           updateCam(nw, nh);
-          camera.updateProjectionMatrix();
           renderer.setSize(nw, nh);
         }
       }
@@ -383,14 +488,40 @@ function SwirlMorphAvatarStage({ personaIdx, targetSpinUnitsRef, onSyncVisualIdx
       const t = (now - startMs) / 1000;
       clock = t;
 
+      if (immersiveRef.current) {
+        const rv = reserveRef?.current;
+        if (rv && (rv.bottom !== lastReserve.bottom || rv.right !== lastReserve.right)) updateCam(lastSize.w, lastSize.h);
+      }
+
       if (!liteMode) {
-        worldGroup.rotation.y += (pointer.x * 0.28 - worldGroup.rotation.y) * 0.06;
-        worldGroup.rotation.x += (-pointer.y * 0.1 - worldGroup.rotation.x) * 0.06;
+        // Where the figure looks: a held finger first, then phone tilt, then the mouse.
+        const look = lookRef?.current;
+        const lx = look?.active ? look.x : tilt.on ? tilt.x : pointer.x;
+        const ly = look?.active ? look.y : tilt.on ? tilt.y : pointer.y;
+        worldGroup.rotation.y += (lx * 0.28 - worldGroup.rotation.y) * 0.06;
+        worldGroup.rotation.x += (-ly * 0.1 - worldGroup.rotation.x) * 0.06;
         const rig = rigs[activeVisualIdxRef.current];
         if (rig) {
-          rig.head.rotation.y += (pointer.x * 0.35 - rig.head.rotation.y) * 0.1;
-          rig.head.rotation.x += (-pointer.y * 0.12 - rig.head.rotation.x) * 0.1;
+          rig.head.rotation.y += (lx * 0.45 - rig.head.rotation.y) * 0.1;
+          rig.head.rotation.x += (-ly * 0.16 - rig.head.rotation.x) * 0.1;
           rig.update(t);
+        }
+        if (motes) {
+          const arr = motes.geometry.attributes.position.array;
+          for (let i = 0; i < MOTES; i++) {
+            let y = arr[i * 3 + 1] + dt * (0.1 + (i % 5) * 0.03);
+            if (y > 3.6) {
+              y = 0;
+              const a = Math.random() * Math.PI * 2;
+              const r = Math.sqrt(Math.random()) * moteRadius(0);
+              arr[i * 3] = Math.cos(a) * r;
+              arr[i * 3 + 2] = Math.sin(a) * r;
+            }
+            arr[i * 3 + 1] = y;
+            arr[i * 3] += Math.sin(t * 0.7 + i) * dt * 0.03;
+          }
+          motes.geometry.attributes.position.needsUpdate = true;
+          moteMat.opacity = 0.7 * Math.min(1, 0.4 + beamMat.uniforms.uOpacity.value * 2);
         }
         // Gentle hover; the floor shadow tightens and fades as the figure rises.
         const hover = 0.14 + Math.sin(t * 1.7) * 0.06;
@@ -433,8 +564,9 @@ function SwirlMorphAvatarStage({ personaIdx, targetSpinUnitsRef, onSyncVisualIdx
       }
 
       const bob = liteMode ? 0 : 1;
+      const spots = immersiveRef.current ? PROP_SPOTS_TIGHT : PROP_SPOTS;
       orbiters.forEach((m, idx) => {
-        const [x, y, z] = PROP_SPOTS[idx];
+        const [x, y, z] = spots[idx];
         m.position.set(x, y + Math.sin(t * 1.4 + idx * 2.1) * 0.08 * bob, z);
         m.rotation.y = Math.sin(t * 0.8 + idx) * 0.5 * bob;
         m.rotation.z = Math.sin(t * 1.1 + idx) * 0.12 * bob;
@@ -451,6 +583,7 @@ function SwirlMorphAvatarStage({ personaIdx, targetSpinUnitsRef, onSyncVisualIdx
       visibilityObserver.disconnect();
       renderer.domElement.removeEventListener('pointermove', onPointerMove);
       renderer.domElement.removeEventListener('click', onDomClick);
+      window.removeEventListener('deviceorientation', onOrient);
       scene.traverse((o) => {
         if (o.geometry) o.geometry.dispose();
         if (o.material) {
@@ -483,10 +616,12 @@ function SwirlMorphAvatarStage({ personaIdx, targetSpinUnitsRef, onSyncVisualIdx
         fill ? 'h-full' : 'h-[320px] sm:h-[420px] lg:h-[490px]'
       }`}
     >
-      <div
-        className="absolute inset-8 rounded-full blur-[90px] opacity-20 pointer-events-none transition-colors duration-500"
-        style={{ backgroundColor: activePersona.accentHex }}
-      />
+      {!immersive && (
+        <div
+          className="absolute inset-8 rounded-full blur-[90px] opacity-20 pointer-events-none transition-colors duration-500"
+          style={{ backgroundColor: activePersona.accentHex }}
+        />
+      )}
 
       <div
         ref={mountRef}
@@ -586,6 +721,11 @@ export default function HeroStageV34({
   const [fitsScreen, setFitsScreen] = useState(true);
   const stories = compact && !liteMode && fitsScreen;
   const [storyRun, setStoryRun] = useState(0); // restarts the current bar
+  // How much of the screen the text covers (the 3D scene frames the figure in the rest),
+  // and where a held finger is (the figure looks at it).
+  const reserveRef = useRef({ bottom: 0, right: 0 });
+  const [reserve, setReserve] = useState({ bottom: 0, right: 0 });
+  const lookRef = useRef({ x: 0, y: 0, active: false });
   const [storyInView, setStoryInView] = useState(false);
   const [storyHeld, setStoryHeld] = useState(false);
   const [pageHidden, setPageHidden] = useState(false);
@@ -601,8 +741,45 @@ export default function HeroStageV34({
     const copy = copyRef.current;
     if (!stage || !copy) return;
     const room = landscapePhone ? stage.offsetHeight - 16 : stage.offsetHeight * 0.64;
-    if (copy.offsetHeight > room) setFitsScreen(false);
+    // Sideways, the text column is stretched to full height, so measure its content instead.
+    const used = landscapePhone ? (copy.firstElementChild || copy).offsetHeight : copy.offsetHeight;
+    if (used > room) setFitsScreen(false);
   }, [stories, landscapePhone]);
+
+  useLayoutEffect(() => {
+    if (!stories) return undefined;
+    const copy = copyRef.current;
+    if (!copy) return undefined;
+    const measure = () => {
+      const next = landscapePhone ? { bottom: 0, right: copy.offsetWidth } : { bottom: copy.offsetHeight, right: 0 };
+      reserveRef.current = next;
+      setReserve((cur) => (cur.bottom === next.bottom && cur.right === next.right ? cur : next));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(copy);
+    return () => ro.disconnect();
+  }, [stories, landscapePhone]);
+
+  // While the roles fill the screen, the site's header and section pill step aside.
+  useEffect(() => {
+    if (!stories) return undefined;
+    const el = stageRef.current;
+    if (!el) return undefined;
+    const root = document.documentElement;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.intersectionRatio >= 0.9) root.setAttribute('data-pj-immersive', '');
+        else root.removeAttribute('data-pj-immersive');
+      },
+      { threshold: [0, 0.5, 0.9, 1] }
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      root.removeAttribute('data-pj-immersive');
+    };
+  }, [stories]);
 
   // Only play while the roles are actually on screen and the tab is visible.
   useEffect(() => {
@@ -631,6 +808,11 @@ export default function HeroStageV34({
       if (!quiet) {
         soundEngine.playClick();
         guideDone('roles');
+        try {
+          navigator.vibrate?.(8); // a light tick where phones support it
+        } catch {
+          /* not supported */
+        }
       }
     },
     [onSelectTrack]
@@ -638,7 +820,19 @@ export default function HeroStageV34({
 
   // Tap zones and swipes on the figure. Vertical drags stay with the browser (touch-action: pan-y).
   const gestureRef = useRef(null);
+  const lookAt = (e) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    lookRef.current = {
+      x: Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1)),
+      y: Math.max(-1, Math.min(1, -(((e.clientY - r.top) / r.height) * 2 - 1))),
+      active: true
+    };
+  };
+  const onStoryMove = (e) => {
+    if (gestureRef.current) lookAt(e);
+  };
   const onStoryDown = (e) => {
+    lookAt(e);
     const g = { x: e.clientX, y: e.clientY, held: false, timer: null };
     g.timer = setTimeout(() => {
       g.held = true;
@@ -650,6 +844,7 @@ export default function HeroStageV34({
     const g = gestureRef.current;
     gestureRef.current = null;
     if (g) clearTimeout(g.timer);
+    lookRef.current = { ...lookRef.current, active: false };
     setStoryHeld(false);
     return g;
   };
@@ -713,13 +908,16 @@ export default function HeroStageV34({
 
   const activePersona = HERO_PERSONAS_V34[personaIdx] || HERO_PERSONAS_V34[0];
 
-  const renderStage = (fill) => (
+  const renderStage = (fill, immersive = false) => (
     <SwirlMorphAvatarStage
       personaIdx={personaIdx}
       targetSpinUnitsRef={targetSpinUnitsRef}
       onSyncVisualIdx={handleSyncVisualIdx}
       liteMode={liteMode}
       fill={fill}
+      immersive={immersive}
+      reserveRef={reserveRef}
+      lookRef={lookRef}
       onCycleNext={() => pickRole(personaIdx + 1)}
     />
   );
@@ -763,7 +961,7 @@ export default function HeroStageV34({
         <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-white/60">What I do</span>
         {!stories && roleDots}
       </div>
-      <div>
+      <div key={`role-${personaIdx}`} className="pj-role-in">
         <h2
           className={`font-instrument font-normal text-white leading-none ${
             side ? 'text-3xl' : 'text-[2.4rem] [@media(max-height:700px)]:text-[2rem]'
@@ -779,7 +977,8 @@ export default function HeroStageV34({
         </span>
       </div>
       <p
-        className={`text-sm text-white/80 leading-normal max-w-md ${
+        key={`sum-${personaIdx}`}
+        className={`pj-role-in pj-role-in-2 text-sm text-white/80 leading-normal max-w-md ${
           side
             ? 'line-clamp-2 min-h-[3em]'
             : 'mx-auto line-clamp-3 min-h-[4.5em] [@media(max-height:700px)]:line-clamp-2 [@media(max-height:700px)]:min-h-[3em]'
@@ -824,7 +1023,7 @@ export default function HeroStageV34({
         ref={headerRef}
         data-hidden={headerHidden ? 'true' : 'false'}
         onFocus={() => setHeaderHidden(false)}
-        className={`fixed top-0 inset-x-0 z-40 bg-[#050506]/85 backdrop-blur-md border-b border-white/10 transition-transform duration-300 ease-out ${
+        className={`pj-chrome fixed top-0 inset-x-0 z-40 bg-[#050506]/85 backdrop-blur-md border-b border-white/10 transition-transform duration-300 ease-out ${
           headerHidden ? '-translate-y-full' : 'translate-y-0'
         }`}
       >
@@ -991,7 +1190,7 @@ export default function HeroStageV34({
       </section>
 
       {stories ? (
-        /* Beat 2 (phones & tablets): one full screen, roles play like Stories */
+        /* Beat 2 (phones & tablets): the whole screen is the 3D scene, roles play like Stories */
         <section
           ref={(el) => {
             avatarRunwayRef.current = el;
@@ -999,12 +1198,45 @@ export default function HeroStageV34({
           }}
           id="avatars"
           data-settle="enter"
-          className={`relative pj-fullvh overflow-hidden border-t border-white/10 flex ${
-            landscapePhone ? 'flex-row items-center' : 'flex-col'
-          }`}
+          className="relative pj-fullvh overflow-hidden bg-[#050506]"
         >
+          {/* Role-coloured light filling the room around the figure; it shifts with each role. */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 pointer-events-none transition-colors duration-700"
+            style={{
+              backgroundColor: activePersona.accentHex,
+              opacity: 0.22,
+              WebkitMaskImage: landscapePhone ? AMBIENT_SIDE : AMBIENT_TOP,
+              maskImage: landscapePhone ? AMBIENT_SIDE : AMBIENT_TOP
+            }}
+          />
+
+          <div className="absolute inset-0">{renderStage(true, true)}</div>
+
+          {/* Keep the words readable where they sit over the scene, and darken the edges a touch. */}
+          <div
+            aria-hidden="true"
+            className={`absolute pointer-events-none from-[#050506] via-[#050506]/85 to-transparent ${
+              landscapePhone ? 'inset-y-0 right-0 w-[60%] bg-gradient-to-l' : 'inset-x-0 bottom-0 h-[50%] bg-gradient-to-t'
+            }`}
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#050506]/75 to-transparent pointer-events-none"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 pointer-events-none"
+            style={{ boxShadow: 'inset 0 0 140px 24px rgba(0,0,0,0.55)' }}
+          />
+
           {/* Progress: one bar per role; the current one fills, then the next role comes in. */}
-          <div className="absolute top-0 inset-x-0 z-30 px-4 pt-3 flex gap-1.5" role="group" aria-label="Choose a role">
+          <div
+            className="absolute top-0 inset-x-0 z-30 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] flex gap-1.5"
+            role="group"
+            aria-label="Choose a role"
+          >
             {HERO_PERSONAS_V34.map((p, i) => (
               <button
                 key={p.id}
@@ -1032,36 +1264,43 @@ export default function HeroStageV34({
             ))}
           </div>
 
-          <div className={`relative min-h-0 ${landscapePhone ? 'w-1/2 h-full' : 'flex-1 w-full'}`}>
-            {renderStage(true)}
-            {/* Tap left / right, swipe, or press and hold. Vertical scrolling passes straight through. */}
-            <div
-              data-guide="roles"
-              className="absolute inset-0 z-20 select-none"
-              style={{ touchAction: 'pan-y', WebkitTouchCallout: 'none' }}
-              onPointerDown={onStoryDown}
-              onPointerUp={onStoryUp}
-              onPointerCancel={endStoryGesture}
-              onContextMenu={(e) => e.preventDefault()}
-            >
-              <ChevronLeft
-                aria-hidden="true"
-                className={`absolute left-1.5 top-1/2 -translate-y-1/2 w-6 h-6 text-white/35 transition-opacity ${
-                  storyHeld ? 'opacity-0' : ''
-                }`}
-              />
-              <ChevronRight
-                aria-hidden="true"
-                className={`absolute right-1.5 top-1/2 -translate-y-1/2 w-6 h-6 text-white/55 transition-opacity ${
-                  storyHeld ? 'opacity-0' : ''
-                }`}
-              />
-            </div>
+          {/* The figure's space: tap left / right, swipe, or press and hold (he looks at your finger).
+              Vertical scrolling passes straight through. */}
+          <div
+            data-guide="roles"
+            className="absolute top-0 left-0 z-20 select-none"
+            style={{
+              right: reserve.right,
+              bottom: reserve.bottom,
+              touchAction: 'pan-y',
+              WebkitTouchCallout: 'none'
+            }}
+            onPointerDown={onStoryDown}
+            onPointerMove={onStoryMove}
+            onPointerUp={onStoryUp}
+            onPointerCancel={endStoryGesture}
+            onContextMenu={(e) => e.preventDefault()}
+          >
+            <ChevronLeft
+              aria-hidden="true"
+              className={`absolute left-1.5 top-1/2 -translate-y-1/2 w-6 h-6 text-white/35 transition-opacity ${
+                storyHeld ? 'opacity-0' : ''
+              }`}
+            />
+            <ChevronRight
+              aria-hidden="true"
+              className={`absolute right-1.5 top-1/2 -translate-y-1/2 w-6 h-6 text-white/55 transition-opacity ${
+                storyHeld ? 'opacity-0' : ''
+              }`}
+            />
           </div>
+
           <div
             ref={copyRef}
-            className={`shrink-0 relative z-20 ${
-              landscapePhone ? 'w-1/2 pl-2 pr-6' : 'w-full px-5 pt-1 pb-[max(1.25rem,env(safe-area-inset-bottom))]'
+            className={`absolute z-30 ${
+              landscapePhone
+                ? 'right-0 inset-y-0 w-1/2 pl-2 pr-6 flex flex-col justify-center'
+                : 'inset-x-0 bottom-0 px-5 pt-1 pb-[max(1.25rem,env(safe-area-inset-bottom))]'
             }`}
           >
             {renderCopy(landscapePhone)}
