@@ -68,19 +68,19 @@ const SERVICE_BOTTLENECKS = [
     id: 'visuals',
     pill: 'Low Ad CTR',
     outcome: '6 Campaign Stills + 1 Uncropped 9:16 Reel in 48h',
-    floor: '₹18,500+'
+    floor: 'From ₹16,999 + GST'
   },
   {
     id: 'cro',
     pill: 'Site Drop-off',
     outcome: 'Objection-First Storefront + Express Direct Flow',
-    floor: '₹45k+ Launch Sprint'
+    floor: 'From ₹43,999 + GST'
   },
   {
     id: 'ops',
     pill: 'Ops Bottleneck',
     outcome: 'Unified Internal Dashboard Replacing Ad-Hoc Sheets',
-    floor: '₹70k+ Product MVP'
+    floor: 'From ₹70,999 + GST'
   }
 ];
 

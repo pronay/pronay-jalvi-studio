@@ -229,7 +229,7 @@ export const v34Services = [
       'Jewellery, saree & beauty lookbooks',
       'Packaging & visual identity'
     ],
-    price: '₹18,500+',
+    price: 'From ₹16,999 + GST',
     priceNote: '6 stills + 1 reel in 48h',
     scope: 'AI shoots & brand visuals',
     budgetId: 'boutique',
@@ -250,8 +250,8 @@ export const v34Services = [
       'Interactive 3D & motion, like this site',
       'Fast mobile product pages'
     ],
-    price: '₹45,000+',
-    priceNote: 'quoted after scoping',
+    price: 'From ₹43,999 + GST',
+    priceNote: 'final quote after scoping',
     scope: 'Website or storefront',
     budgetId: 'sprint',
     demo: { target: 'showcase-web', label: 'Try the storefront demo' }
@@ -271,8 +271,8 @@ export const v34Services = [
       'CRM & ticketing automation',
       'Spreadsheet-to-app rebuilds'
     ],
-    price: '₹70,000+',
-    priceNote: 'scoped on our first call',
+    price: 'From ₹70,999 + GST',
+    priceNote: 'final quote after our first call',
     scope: 'Ops system or AI tool',
     budgetId: 'mvp',
     demo: { target: 'showcase-ops', label: 'Try the ops app demo' }
@@ -292,7 +292,7 @@ export const v34Services = [
       'Go-to-market & unit economics',
       'Fractional or founding PM roles'
     ],
-    price: 'Custom or monthly',
+    price: 'Custom or monthly + GST',
     priceNote: 'audits or retainers',
     scope: 'Product strategy / PM role',
     budgetId: 'custom',
@@ -316,7 +316,7 @@ export const v34OfferingsPile = [
     text: '#FFFFFF'
   },
   {
-    label: '₹18,500+ Boutique Capsule',
+    label: '₹16,999+ Boutique Capsule',
     detail: 'Starter pack for growing labels: 6 campaign stills + 1 vertical reel in 48 hours.',
     scope: 'AI shoots & brand visuals',
     budgetId: 'boutique',
@@ -383,9 +383,9 @@ export const v34ScopePills = [
 ];
 
 export const v34BudgetOptions = [
-  { id: 'boutique', label: '₹18,500+', hint: 'AI shoot capsule', value: 'Boutique AI shoot capsule (₹18,500+)' },
-  { id: 'sprint', label: '₹45,000+', hint: 'Website sprint', value: 'Launch / web sprint (₹45,000+)' },
-  { id: 'mvp', label: '₹70,000+', hint: 'Ops or product build', value: 'Product discovery & ops build (₹70,000+)' },
+  { id: 'boutique', label: 'From ₹16,999', hint: 'AI shoot capsule · + GST', value: 'Boutique AI shoot capsule (from ₹16,999 + GST)' },
+  { id: 'sprint', label: 'From ₹43,999', hint: 'Website sprint · + GST', value: 'Launch / web sprint (from ₹43,999 + GST)' },
+  { id: 'mvp', label: 'From ₹70,999', hint: 'Ops or product build · + GST', value: 'Product discovery & ops build (from ₹70,999 + GST)' },
   { id: 'custom', label: 'Custom or monthly', hint: 'Advisory or retainer', value: 'Custom scope / advisory partnership' },
   { id: 'unsure', label: 'Not sure yet', hint: "We'll scope it together", value: 'Not sure yet' }
 ];
@@ -400,8 +400,8 @@ export const v34Faqs = [
     a: 'Send the brief below. I reply personally within 24 hours—never through an account manager—and we agree on scope and next steps in that first reply.'
   },
   {
-    q: 'What does the ₹18,500+ boutique capsule include?',
-    a: 'Built for emerging and exhibition labels: 6 high-resolution 4K campaign images plus 1 uncropped 9:16 reel, delivered in 48 hours with full commercial rights. The + is for bigger drops: more looks, extra reels or packaging are quoted on top, so the price fits your scope instead of capping it.'
+    q: 'What does the ₹16,999 boutique capsule include?',
+    a: 'Built for emerging and exhibition labels: 6 high-resolution 4K campaign images plus 1 uncropped 9:16 reel, delivered in 48 hours with full commercial rights. Prices are plus GST. The "from" is for bigger drops: more looks, extra reels or packaging are quoted on top, so the price fits your scope instead of capping it.'
   },
   {
     q: 'Do you build websites and internal tools, not just campaigns?',

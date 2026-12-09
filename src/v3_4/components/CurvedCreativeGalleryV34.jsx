@@ -419,7 +419,7 @@ function FullCaseExperienceOverlay({ initialIdx, onClose, onBookShoot, onMediaAu
         <div className="rounded-[24px] bg-white border border-black/10 p-6 sm:p-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6 shadow-sm">
           <div className="space-y-1.5">
             <span className="font-mono text-[11px] uppercase tracking-wider text-emerald-700 font-semibold block">
-              Boutique Showcase Capsule · ₹18,500+
+              Boutique Showcase Capsule · from ₹16,999 + GST
             </span>
             <h4 className="font-instrument text-2xl sm:text-3xl text-black">
               Launch this format for your next collection in 48 hours.
