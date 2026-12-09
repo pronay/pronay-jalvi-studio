@@ -309,3 +309,11 @@ html[data-pj-immersive] header.pj-chrome {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: none; }
 }
+
+/* v3.5: pixel type for game interface labels only (never headlines, prices or body copy) */
+.pj-pixel { font-family: 'Departure Mono', ui-monospace, monospace; letter-spacing: 0.02em; }
+/* Hardware-style keys: sink 2px when pressed */
+.pj-key { transition: transform 0.08s ease, background-color 0.15s ease; }
+.pj-key:not(:disabled):hover { background-color: rgba(255, 255, 255, 0.07); }
+.pj-key.bg-white:not(:disabled):hover { background-color: rgba(255, 255, 255, 0.9); }
+.pj-key:not(:disabled):active { transform: translateY(2px); }

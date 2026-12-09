@@ -11,7 +11,6 @@ import {
   ShieldCheck
 } from 'lucide-react';
 import {
-  GOOGLE_SCRIPT_URL,
   v34Profile,
   v34ScopePills,
   v34BudgetOptions,
@@ -62,6 +61,8 @@ export default function ProjectDispatchFooterV34({
   const [errorMsg, setErrorMsg] = useState('');
   const [receipt, setReceipt] = useState(null);
   const [openFaq, setOpenFaq] = useState(null);
+  const clientIdRef = React.useRef(Math.random().toString(36).slice(2, 10));
+  const mountedAtRef = React.useRef(Date.now());
 
   // "Brief this" / "Add to brief" buttons elsewhere on the page pre-select scope & budget.
   useEffect(() => {
@@ -131,63 +132,42 @@ export default function ProjectDispatchFooterV34({
       return;
     }
 
-    const isPlaceholder =
-      !GOOGLE_SCRIPT_URL ||
-      GOOGLE_SCRIPT_URL.includes('PASTE_YOUR_GOOGLE_APPS_SCRIPT_URL');
-
-    // Never show a fake "received" receipt in production: without a live
-    // endpoint the brief would silently disappear.
-    if (isPlaceholder && !import.meta.env.DEV) {
-      soundEngine.playClick();
-      setErrorMsg('The brief form is offline right now, so nothing was sent. Please try again later.');
-      return;
-    }
-
-    const payload = {
-      name: cleanName,
-      email: cleanEmail,
-      company: cleanCompany,
-      scopes: selectedScopes.join(', '),
-      budget,
-      notes: cleanNotes,
-      website: '',
-      source: '/v3.4',
-      submittedAt: new Date().toISOString()
-    };
+    const isPlaceholder = false;
 
     setSubmitting(true);
     soundEngine.playClick();
 
     try {
-      if (isPlaceholder) {
-        await new Promise((r) => setTimeout(r, 250));
-      } else {
-        const response = await fetch(GOOGLE_SCRIPT_URL, {
-          method: 'POST',
-          mode: 'cors',
-          headers: {
-            'Content-Type': 'text/plain;charset=utf-8'
-          },
-          body: JSON.stringify(payload)
-        });
-
-        if (!response.ok) {
-          throw new Error(`Request failed (${response.status})`);
+      // Same private server step as v3.5: it saves to the Google Sheet and only
+      // answers ok once the row is written, so a receipt is never shown falsely.
+      let result = null;
+      for (let attempt = 1; attempt <= 2 && !result; attempt++) {
+        try {
+          const response = await fetch('/api/brief', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              clientId: clientIdRef.current,
+              name: cleanName,
+              email: cleanEmail,
+              brand: cleanCompany,
+              needs: selectedScopes,
+              budget,
+              message: cleanNotes,
+              page: 'v3.4',
+              website: '',
+              elapsedMs: Date.now() - mountedAtRef.current
+            })
+          });
+          const data = await response.json().catch(() => ({}));
+          if (response.ok && data.ok) result = data;
+          else if (response.status === 503) throw new Error('The brief form is offline right now, so nothing was sent. Please try again later.');
+          else if (response.status === 422 || response.status === 429) throw new Error(Object.values(data.errors || {})[0] || data.error || 'Please check the form and try again.');
+          else if (attempt === 2) throw new Error("Couldn't send your brief just now, so nothing was sent. Please try again.");
+        } catch (err) {
+          if (attempt === 2 || !(err instanceof TypeError)) throw err; // TypeError = network drop: retry once
         }
-
-        const text = await response.text();
-        if (text) {
-          try {
-            const parsed = JSON.parse(text);
-            if (parsed && parsed.ok === false) {
-              throw new Error(parsed.error || 'Submission rejected by server.');
-            }
-          } catch (jsonErr) {
-            if (jsonErr instanceof SyntaxError === false) {
-              throw jsonErr;
-            }
-          }
-        }
+        if (!result && attempt === 1) await new Promise((r) => setTimeout(r, 1500));
       }
 
       if (!isPlaceholder) {
@@ -207,7 +187,7 @@ export default function ProjectDispatchFooterV34({
       });
     } catch (err) {
       setErrorMsg(
-        err?.message && !err.message.includes('Failed to fetch')
+        err?.message && !(err instanceof TypeError)
           ? err.message
           : "Couldn't send your brief. Please check your connection and try again."
       );
