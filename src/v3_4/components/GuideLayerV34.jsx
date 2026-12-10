@@ -20,6 +20,7 @@ const STEPS = {
   'chess-tap': { kind: 'tap' },
   'tiles-flick': { kind: 'drag', from: [0.3, 0.5], by: [120, -30], motion: true },
   'tiles-tap': { kind: 'tap' },
+  'tools-edit': { kind: 'tap', at: [0.25, 0.3] },
   'arcade-cart': { kind: 'tap' },
   'arcade-a': { kind: 'tap' }
 };
@@ -173,6 +174,7 @@ export default function GuideLayerV34({ liteMode }) {
         for (const id of sec.steps) {
           if (g.done.has(id)) continue;
           const spec = STEPS[id];
+          if (!spec) continue;
           if (spec.motion && liteMode) continue;
           if (spec.viewport) {
             if (window.scrollY < 150) {
