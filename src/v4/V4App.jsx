@@ -14,6 +14,7 @@ import ClosingV35 from '../v3_5/components/ClosingV35';
 import ConsoleDockV35 from '../v3_5/components/ConsoleDockV35';
 import { soundV35 } from '../v3_5/utils/soundV35';
 import { useQuest } from '../v3_5/utils/questV35';
+import { initMarket, useMarket } from '../v3_5/data/marketsV35';
 import GuideLayerV34 from '../v3_4/components/GuideLayerV34';
 import { configureGuide } from '../v3_4/utils/guideV34';
 import { soundEngine } from '../v2/utils/soundEngine';
@@ -26,7 +27,7 @@ const V4_CHAPTERS = [
   { id: 'work', num: '04', label: 'Sample work', tag: 'Try them' },
   { id: 'career', num: '05', label: 'Experience', tag: 'Since 2018' },
   { id: 'manifesto', num: '06', label: 'How I work', tag: '4 rules' },
-  { id: 'services', num: '07', label: 'Prices', tag: 'From ₹16,999' },
+  { id: 'services', num: '07', label: 'Prices', tag: 'Starting prices' },
   { id: 'faq', num: '08', label: 'FAQ', tag: 'Answers' },
   { id: 'project', num: '09', label: 'Start a brief', tag: 'Reply in 24h' },
   { id: 'arcade', num: '10', label: 'Pocket Boy', tag: 'Bonus games' }
@@ -129,6 +130,9 @@ export default function V4App() {
 
   const lenisRef = useRef(null);
   const quest = useQuest();
+  // Prices follow the visitor's market; re-rendering here refreshes every price on the page.
+  useMarket();
+  useEffect(() => initMarket(), []);
 
   // One guide on screen: the line and the dock. The browser scrollbar steps aside (back with reduced motion).
   useEffect(() => {
@@ -397,7 +401,7 @@ export default function V4App() {
       </FlowChapter>
 
       <FlowChapter build={linePrices(quest)} deps={[quest]}>
-        <PricesV35 onNavigate={navigateToSection} />
+        <PricesV35 onNavigate={navigateToSection} picker />
       </FlowChapter>
 
       <FlowChapter build={lineClosing}>

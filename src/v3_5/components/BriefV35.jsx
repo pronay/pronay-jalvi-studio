@@ -1,13 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, CheckCircle2, AlertCircle, RotateCcw, X, Loader2 } from 'lucide-react';
 import { SERVICES_V35, priceLabel } from '../data/offerV35';
+import { getMarket } from '../data/marketsV35';
 import { BRIEF_PREFILL_EVENT } from '../../v3_4/utils/briefPrefillV34';
 import { soundV35 } from '../utils/soundV35';
 
 const DRAFT_KEY = 'pj-v35-brief-draft';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const NOT_SURE = 'Not sure yet';
-const BUDGETS = [...SERVICES_V35.map((s) => priceLabel(s)), NOT_SURE];
+// Built at render time so budgets follow the visitor's market and currency.
+const budgets = () => [...SERVICES_V35.map((s) => priceLabel(s)), NOT_SURE];
 
 const newId = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 const emptyDraft = () => ({ name: '', email: '', brand: '', needs: [], budget: '', message: '', calc: '', clientId: newId() });
@@ -127,7 +129,8 @@ export default function BriefV35() {
       budget: draft.budget,
       message: draft.message,
       calc: draft.calc,
-      page: 'v3.5',
+      // Which page and which price list the visitor saw (e.g. "v4 · Europe EUR").
+      page: `${window.location.search.includes('v=4') ? 'v4' : 'v3.5'} · ${getMarket().name} ${getMarket().currency}`,
       website: honeypot,
       elapsedMs: Date.now() - startedAt.current
     });
@@ -219,7 +222,7 @@ export default function BriefV35() {
       <fieldset>
         <legend className={label}>Budget <span className="normal-case tracking-normal text-white/40">(optional · prices are starting points)</span></legend>
         <div className="flex flex-wrap gap-2">
-          {BUDGETS.map((b) => {
+          {budgets().map((b) => {
             const on = draft.budget === b;
             return (
               <button key={b} type="button" aria-pressed={on} onClick={() => { soundV35.tap(); set('budget', on ? '' : b); }}

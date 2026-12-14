@@ -8,6 +8,8 @@ import { guideDone } from '../../v3_4/utils/guideV34';
 import { useViewportV34 } from '../../v3_4/utils/useViewportV34';
 import { createVoxelRig, buildOrbitProps, voxelMeshes } from '../../v3_4/avatar/voxelPronayV34';
 import { SERVICES_V35, priceLabel } from '../../v3_5/data/offerV35';
+import { getMarket } from '../../v3_5/data/marketsV35';
+import MarketPickerV35 from '../../v3_5/components/MarketPickerV35';
 import { setQuest, useQuest } from '../../v3_5/utils/questV35';
 import { soundV35 } from '../../v3_5/utils/soundV35';
 import FlowLineV4, { gutterRun, loop, phoneRun } from './FlowLineV4';
@@ -1009,7 +1011,7 @@ export default function HeroStageV4({
           {persona.summary}
         </p>
         <p className="font-mono text-xs text-white/70 truncate">
-          <span className="text-white font-semibold">{persona.price}</span>
+          <span className="text-white font-semibold">{priceLabel(offer)}</span>
           <span className="text-white/60"> · </span>
           {offer.from ? offer.time : offer.includes}
         </p>
@@ -1197,9 +1199,10 @@ export default function HeroStageV4({
             </button>
           ))}
           <p className="px-4 sm:px-5 py-2.5 text-[12px] text-white/45 border-t border-white/10">
-            Starting prices plus GST. Your final quote depends on your requirement.
+            {getMarket().note}
           </p>
         </div>
+        <MarketPickerV35 className="-mt-4 mb-8" />
 
         <div className="flex flex-col sm:flex-row items-center gap-3">
           <button

@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Check, ExternalLink, RotateCcw } from 'lucide-react';
 import { SHOOT, STORE, OPS, PLAN, SOURCES, range } from '../data/calcModelsV35';
-import { SERVICES_V35, serviceById, formatINR } from '../data/offerV35';
+import { SERVICES_V35, serviceById } from '../data/offerV35';
+import { useMarket, getMarket, fmtMoney, priceOf, priceWithTax } from '../data/marketsV35';
 import { setQuest, useQuest } from '../utils/questV35';
 import { prefillBriefV35 } from '../utils/briefV35';
 import { soundV35 } from '../utils/soundV35';
@@ -18,9 +19,15 @@ const TABS = [
 ];
 const tabForQuest = (q) => (q === 'strategy' ? 'plan' : TABS.some((t) => t.id === q) ? q : 'shoot');
 
-const defaults = (m) => Object.fromEntries([...m.inputs, ...m.assumptions].map((f) => [f.key, f.def]));
+// Defaults follow the visitor's market (shoot day rates, order values, salaries...).
+const defaults = (model, key, mk = getMarket()) => ({
+  ...Object.fromEntries([...model.inputs, ...model.assumptions].map((f) => [f.key, f.def])),
+  ...(mk.calc?.[key] || {})
+});
+// Benchmarks that are Indian; outside India their defaults become our stated estimates.
+const INDIA_ONLY = ['razorpay', 'clickpost', 'dazzlerr'];
 const n = (v) => Math.round(v).toLocaleString('en-IN');
-const months = (m) => (Number.isFinite(m) ? (m < 1 ? 'under 1' : m.toFixed(1)) : '—');
+const months = (m) => (Number.isFinite(m) ? m.toFixed(1) : '—');
 const paybackText = (p) => {
   const lo = Math.min(p[0], p[1]);
   const hi = Math.max(p[0], p[1]);
@@ -54,10 +61,10 @@ function Tag({ kind, source }) {
 }
 
 function NumberBox({ value, onChange, min, max, step, unit, label, id }) {
-  const pre = unit === '₹';
+  const pre = unit === 'money';
   return (
     <div className="flex items-center h-11 rounded-xl bg-white/[0.06] ring-1 ring-white/10 focus-within:ring-white/40 px-3 gap-1.5 min-w-0">
-      {pre && <span className="text-white/50 text-sm">₹</span>}
+      {pre && <span className="text-white/50 text-sm">{getMarket().symbol}</span>}
       <input
         id={id}
         type="number"
@@ -75,8 +82,12 @@ function NumberBox({ value, onChange, min, max, step, unit, label, id }) {
   );
 }
 
-function Field({ f, value, onChange, kind }) {
+function Field({ f, value, onChange, kind: baseKind }) {
   const id = `calc-${f.key}`;
+  const mk = getMarket();
+  const localised = mk.id !== 'in' && INDIA_ONLY.includes(f.source);
+  const kind = localised ? 'assumption' : baseKind;
+  const noteText = localised ? `Our estimate for ${mk.name}; the published benchmark we use in India doesn’t apply here.` : f.note || f.help;
   const isRange = Array.isArray(f.def);
   return (
     <div className="min-w-0">
@@ -84,7 +95,7 @@ function Field({ f, value, onChange, kind }) {
         <label htmlFor={isRange ? `${id}-lo` : id} className="text-[13px] text-white/80 leading-snug">
           {f.label}
         </label>
-        <Tag kind={kind} source={f.source} />
+        <Tag kind={kind} source={localised ? null : f.source} />
       </div>
       {isRange ? (
         <div className="grid grid-cols-2 gap-2">
@@ -105,7 +116,7 @@ function Field({ f, value, onChange, kind }) {
       ) : (
         <NumberBox id={id} label={f.label} value={value} onChange={onChange} min={f.min} max={f.max} step={f.step} unit={f.unit} />
       )}
-      {(f.note || f.help) && <p className="text-[12px] text-white/50 mt-1.5 leading-snug">{f.note || f.help}</p>}
+      {noteText && <p className="text-[12px] text-white/50 mt-1.5 leading-snug">{noteText}</p>}
     </div>
   );
 }
@@ -205,11 +216,16 @@ const Insight = ({ children, accent }) => (
 
 export default function CalculatorsV35({ onNavigate }) {
   const quest = useQuest();
+  const mk = useMarket();
+  const fmt = (x) => fmtMoney(x, mk);
+  // How a starting price is built, in words, for the "how this is calculated" lines.
+  const priceExpl = (id) => (mk.taxRate ? `${fmt(priceOf(id, mk))} + ${Math.round(mk.taxRate * 100)}% GST` : `${fmt(priceOf(id, mk))} starting price`);
+  const tax = mk.taxRate ? ' incl. GST' : '';
   const [tab, setTab] = useState(() => tabForQuest(quest));
-  const [shoot, setShoot] = useState(() => defaults(SHOOT));
-  const [store, setStore] = useState(() => defaults(STORE));
+  const [shoot, setShoot] = useState(() => defaults(SHOOT, 'shoot', mk));
+  const [store, setStore] = useState(() => defaults(STORE, 'store', mk));
   const [passed, setPassed] = useState({});
-  const [ops, setOps] = useState(() => defaults(OPS));
+  const [ops, setOps] = useState(() => defaults(OPS, 'ops', mk));
   const [touched, setTouched] = useState({});
   const [added, setAdded] = useState({});
   const [plan, setPlan] = useState({});
@@ -217,6 +233,18 @@ export default function CalculatorsV35({ onNavigate }) {
   useEffect(() => {
     if (quest) setTab(tabForQuest(quest));
   }, [quest]);
+
+  // A different market means different prices and benchmarks: start from its defaults.
+  const firstMk = React.useRef(mk.id);
+  useEffect(() => {
+    if (firstMk.current === mk.id) return;
+    firstMk.current = mk.id;
+    setShoot(defaults(SHOOT, 'shoot', mk));
+    setStore(defaults(STORE, 'store', mk));
+    setOps(defaults(OPS, 'ops', mk));
+    setPlan({});
+    setAdded({});
+  }, [mk]);
 
   const touch = (id) => {
     setTouched((t) => (t[id] ? t : { ...t, [id]: true }));
@@ -228,9 +256,9 @@ export default function CalculatorsV35({ onNavigate }) {
     touch(id);
   };
 
-  const shootR = useMemo(() => SHOOT.calc(shoot), [shoot]);
-  const storeR = useMemo(() => STORE.calc(store, passed), [store, passed]);
-  const opsR = useMemo(() => OPS.calc(ops), [ops]);
+  const shootR = useMemo(() => SHOOT.calc({ ...shoot, price: priceWithTax('shoot', mk) }), [shoot, mk]);
+  const storeR = useMemo(() => STORE.calc({ ...store, price: priceWithTax('store', mk) }, passed), [store, passed, mk]);
+  const opsR = useMemo(() => OPS.calc({ ...ops, price: priceWithTax('ops', mk) }), [ops, mk]);
 
   const mid = (r) => (r[0] + r[1]) / 2;
   // Shoot value: what a year of shoots saves vs a studio, spread per month (0 if the studio is cheaper).
@@ -275,35 +303,35 @@ export default function CalculatorsV35({ onNavigate }) {
       onAdd={() =>
         add('shoot', 'shoot', [
           `Shoot cost calculator: ${shoot.products} products × ${shoot.imagesPer} images + ${shoot.reels} reels = ${shootR.images} images`,
-          `Studio estimate: ${formatINR(shootR.studio)} (${shootR.days} studio day${shootR.days > 1 ? 's' : ''}, ~${shootR.studioDays} days start to finish)`,
-          `AI capsule: ${formatINR(shootR.capsule)} incl. GST for 6 stills + 1 reel in 48h${shootR.coveredByCapsule ? '' : ' (needs more than the base capsule)'}`
+          `Studio estimate: ${fmt(shootR.studio)} (${shootR.days} studio day${shootR.days > 1 ? 's' : ''}, ~${shootR.studioDays} days start to finish)`,
+          `AI capsule: ${fmt(shootR.capsule)}${tax} for 6 stills + 1 reel in 48h${shootR.coveredByCapsule ? '' : ' (needs more than the base capsule)'}`
         ])
       }
       how={[
         `Studio days = products ÷ products per day, rounded up = ${shootR.days}.`,
-        `Each day = photographer + model + styling = ${formatINR(Number(shoot.crewDay) + Number(shoot.modelDay) + Number(shoot.styleDay))}.`,
+        `Each day = photographer + model + styling = ${fmt(Number(shoot.crewDay) + Number(shoot.modelDay) + Number(shoot.styleDay))}.`,
         `Studio total = days × day cost + images × retouching + reels × reel cost.`,
-        `AI capsule = ₹16,999 + 18% GST = ${formatINR(shootR.capsule)} for 6 stills + 1 reel.`
+        `AI capsule = ${priceExpl('shoot')}${mk.taxRate ? ` = ${fmt(shootR.capsule)}` : ''} for 6 stills + 1 reel.`
       ]}
     >
       <div className="grid grid-cols-2 gap-4">
-        <Stat label="Studio shoot, estimated" value={formatINR(shootR.studio)} sub={`${n(shootR.images)} images · ~${shootR.studioDays} days`} />
-        <Stat label="AI capsule, from" value={formatINR(shootR.capsule)} sub="6 stills + 1 reel · 48 hours · incl. GST" accent={accent} />
-        <Stat label="Studio, per image" value={formatINR(shootR.studioPerImage)} sub="excluding reels" />
-        <Stat label="Capsule, per still" value={formatINR(shootR.capsulePerStill)} sub="reel included free" />
+        <Stat label="Studio shoot, estimated" value={fmt(shootR.studio)} sub={`${n(shootR.images)} images · ~${shootR.studioDays} days`} />
+        <Stat label="AI capsule, from" value={fmt(shootR.capsule)} sub={`6 stills + 1 reel · 48 hours${tax ? ` ·${tax}` : ''}`} accent={accent} />
+        <Stat label="Studio, per image" value={fmt(shootR.studioPerImage)} sub="excluding reels" />
+        <Stat label="Capsule, per still" value={fmt(shootR.capsulePerStill)} sub="reel included free" />
       </div>
       {shootR.coveredByCapsule ? (
         <Insight accent={accent}>
-          The base capsule covers this. That&rsquo;s about <b>{formatINR(shootR.saving)} less</b> than a studio day, delivered in 48 hours instead of ~{shootR.studioDays} days.
+          The base capsule covers this. That&rsquo;s about <b>{fmt(shootR.saving)} less</b> than a studio day, delivered in 48 hours instead of ~{shootR.studioDays} days.
         </Insight>
       ) : shootR.perImageGap < 0 ? (
         <Insight accent={accent}>
-          At {n(shootR.images)} images a studio is cheaper per image. The capsule wins when you need speed or want to test a look before booking a studio day: {formatINR(shootR.capsule)} vs{' '}
-          {formatINR(Number(shoot.crewDay) + Number(shoot.modelDay) + Number(shoot.styleDay))} for one day.
+          At {n(shootR.images)} images a studio is cheaper per image. The capsule wins when you need speed or want to test a look before booking a studio day: {fmt(shootR.capsule)} vs{' '}
+          {fmt(Number(shoot.crewDay) + Number(shoot.modelDay) + Number(shoot.styleDay))} for one day.
         </Insight>
       ) : (
         <Insight accent={accent}>
-          You need more than the base capsule (6 stills + 1 reel), and per image AI still comes out about {formatINR(shootR.perImageGap)} cheaper. Bigger sets are quoted to your list.
+          You need more than the base capsule (6 stills + 1 reel), and per image AI still comes out about {fmt(shootR.perImageGap)} cheaper. Bigger sets are quoted to your list.
         </Insight>
       )}
     </ResultCard>
@@ -316,11 +344,11 @@ export default function CalculatorsV35({ onNavigate }) {
       added={added.store}
       onAdd={() =>
         add('store', 'store', [
-          `Store leaks calculator: ${n(store.visitors)} visitors/month, ${store.cr}% conversion, ${formatINR(store.aov)} AOV, ${store.codShare}% COD`,
-          `Today: ~${n(storeR.orders)} orders, ${formatINR(storeR.revenue)}/month; ~${(storeR.rtoRate * 100).toFixed(1)}% undelivered`,
+          `Store leaks calculator: ${n(store.visitors)} visitors/month, ${store.cr}% conversion, ${fmt(store.aov)} AOV, ${store.codShare}% COD`,
+          `Today: ~${n(storeR.orders)} orders, ${fmt(storeR.revenue)}/month; ~${(storeR.rtoRate * 100).toFixed(1)}% undelivered`,
           `Missing: ${storeR.leaks.map((l) => l.label).join('; ') || 'none'}`,
-          `Estimated extra profit if fixed: ${range(storeR.monthly[0], storeR.monthly[1], formatINR)}/month`,
-          `Payback at ${formatINR(storeR.cost)} (starting price incl. GST): ${paybackText(storeR.payback)}`
+          `Estimated extra profit if fixed: ${range(storeR.monthly[0], storeR.monthly[1], fmt)}/month`,
+          `Payback at ${fmt(storeR.cost)} (starting price${tax}): ${paybackText(storeR.payback)}`
         ])
       }
       how={[
@@ -328,14 +356,14 @@ export default function CalculatorsV35({ onNavigate }) {
         `Undelivered rate = COD share × COD RTO + prepaid share × prepaid RTO = ${(storeR.rtoRate * 100).toFixed(1)}%.`,
         `Each unchecked fix adds its low–high conversion lift. Lifts are combined (not added) and capped at ${store.cap}%.`,
         `Extra profit = delivered revenue × combined lift × gross margin, plus RTOs avoided if COD isn’t confirmed yet.`,
-        `Payback = ${formatINR(storeR.cost)} (₹43,999 + GST) ÷ monthly extra profit.`
+        `Payback = ${fmt(storeR.cost)} (${priceExpl('store')}) ÷ monthly extra profit.`
       ]}
     >
       <div className="grid grid-cols-2 gap-4">
-        <Stat label="Orders a month, today" value={n(storeR.orders)} sub={`${formatINR(storeR.revenue)} revenue`} />
-        <Stat label="Returned undelivered" value={`${(storeR.rtoRate * 100).toFixed(1)}%`} sub={`~${n(storeR.rtoOrders)} orders · ${formatINR(storeR.rtoCost)} in shipping`} />
-        <Stat label="Extra profit if fixed, a month" value={range(storeR.monthly[0], storeR.monthly[1], formatINR)} accent={accent} sub={`${range(storeR.yearly[0], storeR.yearly[1], formatINR)} a year`} />
-        <Stat label="Payback at the starting price" value={paybackText(storeR.payback)} sub={`${formatINR(storeR.cost)} incl. GST`} />
+        <Stat label="Orders a month, today" value={n(storeR.orders)} sub={`${fmt(storeR.revenue)} revenue`} />
+        <Stat label="Returned undelivered" value={`${(storeR.rtoRate * 100).toFixed(1)}%`} sub={`~${n(storeR.rtoOrders)} orders · ${fmt(storeR.rtoCost)} in shipping`} />
+        <Stat label="Extra profit if fixed, a month" value={range(storeR.monthly[0], storeR.monthly[1], fmt)} accent={accent} sub={`${range(storeR.yearly[0], storeR.yearly[1], fmt)} a year`} />
+        <Stat label="Payback at the starting price" value={paybackText(storeR.payback)} sub={`${fmt(storeR.cost)} ${mk.inclLabel}`} />
       </div>
       {storeR.leaks.length ? (
         <div>
@@ -347,7 +375,7 @@ export default function CalculatorsV35({ onNavigate }) {
                   <span className="pj-pixel text-white/40 mr-1.5">{i + 1}</span>
                   {l.label}
                 </span>
-                <span className="tabular-nums text-white/70 whitespace-nowrap">~{formatINR(l.monthly)}/mo</span>
+                <span className="tabular-nums text-white/70 whitespace-nowrap">~{fmt(l.monthly)}/mo</span>
               </li>
             ))}
           </ol>
@@ -367,25 +395,25 @@ export default function CalculatorsV35({ onNavigate }) {
       added={added.ops}
       onAdd={() =>
         add('ops', 'ops', [
-          `Ops cost calculator: ${ops.orders} orders/day × ${ops.minutes} min, ${ops.people} people at ${formatINR(ops.salary)}/month, ${ops.errorRate}% mistakes at ${formatINR(ops.errorCost)}`,
-          `Manual work: ${n(opsR.hours)} hours/month (${Math.round(opsR.load * 100)}% of team time), worth ${formatINR(opsR.timeCost)}; mistakes ${formatINR(opsR.errorCost)}/month`,
-          `Estimated saving with one app: ${range(opsR.monthly[0], opsR.monthly[1], formatINR)}/month`,
-          `Payback at ${formatINR(opsR.cost)} (starting price incl. GST): ${paybackText(opsR.payback)}`
+          `Ops cost calculator: ${ops.orders} orders/day × ${ops.minutes} min, ${ops.people} people at ${fmt(ops.salary)}/month, ${ops.errorRate}% mistakes at ${fmt(ops.errorCost)}`,
+          `Manual work: ${n(opsR.hours)} hours/month (${Math.round(opsR.load * 100)}% of team time), worth ${fmt(opsR.timeCost)}; mistakes ${fmt(opsR.errorCost)}/month`,
+          `Estimated saving with one app: ${range(opsR.monthly[0], opsR.monthly[1], fmt)}/month`,
+          `Payback at ${fmt(opsR.cost)} (starting price${tax}): ${paybackText(opsR.payback)}`
         ])
       }
       how={[
         `Manual hours = orders a day × working days × minutes ÷ 60 = ${n(opsR.hours)}.`,
-        `Hourly cost = monthly cost per person ÷ (working days × hours) = ${formatINR(opsR.hourly)}.`,
-        `Mistakes = monthly orders × mistake rate = ${n(opsR.errors)}, each costing ${formatINR(ops.errorCost)}.`,
+        `Hourly cost = monthly cost per person ÷ (working days × hours) = ${fmt(opsR.hourly)}.`,
+        `Mistakes = monthly orders × mistake rate = ${n(opsR.errors)}, each costing ${fmt(ops.errorCost)}.`,
         `Saving = time cost × time removed + mistake cost × mistakes prevented (low and high).`,
-        `Payback = ${formatINR(opsR.cost)} (₹70,999 + GST) ÷ monthly saving.`
+        `Payback = ${fmt(opsR.cost)} (${priceExpl('ops')}) ÷ monthly saving.`
       ]}
     >
       <div className="grid grid-cols-2 gap-4">
-        <Stat label="Manual work a month" value={`${n(opsR.hours)} hrs`} sub={`${Math.round(opsR.load * 100)}% of your team’s time · ${formatINR(opsR.timeCost)}`} />
-        <Stat label="Mistakes a month" value={n(opsR.errors)} sub={`${formatINR(opsR.errorCost)} to fix`} />
-        <Stat label="Saving with one app, a month" value={range(opsR.monthly[0], opsR.monthly[1], formatINR)} accent={accent} sub={`${range(opsR.hoursSaved[0], opsR.hoursSaved[1], n)} hours back`} />
-        <Stat label="Payback at the starting price" value={paybackText(opsR.payback)} sub={`${formatINR(opsR.cost)} incl. GST`} />
+        <Stat label="Manual work a month" value={`${n(opsR.hours)} hrs`} sub={`${Math.round(opsR.load * 100)}% of your team’s time · ${fmt(opsR.timeCost)}`} />
+        <Stat label="Mistakes a month" value={n(opsR.errors)} sub={`${fmt(opsR.errorCost)} to fix`} />
+        <Stat label="Saving with one app, a month" value={range(opsR.monthly[0], opsR.monthly[1], fmt)} accent={accent} sub={`${range(opsR.hoursSaved[0], opsR.hoursSaved[1], n)} hours back`} />
+        <Stat label="Payback at the starting price" value={paybackText(opsR.payback)} sub={`${fmt(opsR.cost)} ${mk.inclLabel}`} />
       </div>
       <Insight accent={accent}>
         {opsR.biggest === 'time'
@@ -408,7 +436,7 @@ export default function CalculatorsV35({ onNavigate }) {
           <thead className="text-white/50 text-[12px]">
             <tr>
               <th className="font-normal py-2 pr-3">Fix</th>
-              <th className="font-normal py-2 pr-3">Monthly value (₹)</th>
+              <th className="font-normal py-2 pr-3">Monthly value ({mk.symbol})</th>
               <th className="font-normal py-2 pr-3">How sure?</th>
               <th className="font-normal py-2 pr-3">Weeks to first result</th>
               <th className="font-normal py-2 text-right">Score</th>
@@ -426,7 +454,7 @@ export default function CalculatorsV35({ onNavigate }) {
                   <div className="text-[11px] text-white/45 mt-0.5 pl-7">from {r.from}</div>
                 </td>
                 <td className="py-3 pr-3 w-36">
-                  <NumberBox label={`${r.svc.name} monthly value`} value={r.value} min={0} step={1000} unit="₹" onChange={(v) => setPlanVal(`${r.id}Value`, v)} />
+                  <NumberBox label={`${r.svc.name} monthly value`} value={r.value} min={0} step={1000} unit="money" onChange={(v) => setPlanVal(`${r.id}Value`, v)} />
                 </td>
                 <td className="py-3 pr-3">
                   <select
@@ -468,7 +496,7 @@ export default function CalculatorsV35({ onNavigate }) {
         </div>
         {top.score > 0 ? (
           <p className="text-lg sm:text-xl text-white leading-snug">
-            <b>{top.svc.name}</b> first: about {formatINR(top.value)} a month, first result in ~{top.weeks} week{Number(top.weeks) === 1 ? '' : 's'}.
+            <b>{top.svc.name}</b> first: about {fmt(top.value)} a month, first result in ~{top.weeks} week{Number(top.weeks) === 1 ? '' : 's'}.
             {planRows[1].score > top.score * 0.8 ? ` ${planRows[1].svc.name} is a close second, so a short strategy call would settle it.` : ''}
           </p>
         ) : (
@@ -481,7 +509,7 @@ export default function CalculatorsV35({ onNavigate }) {
             onClick={() =>
               add('plan', 'strategy', [
                 'Priority plan (score = monthly value × confidence ÷ (1 + weeks ÷ 4)):',
-                ...planRows.map((r, i) => `${i + 1}. ${r.svc.name}: ${formatINR(r.value)}/month, ${r.conf}, ${r.weeks} weeks → ${n(r.score)}`)
+                ...planRows.map((r, i) => `${i + 1}. ${r.svc.name}: ${fmt(r.value)}/month, ${r.conf}, ${r.weeks} weeks → ${n(r.score)}`)
               ])
             }
             className="pj-key h-11 px-4 inline-flex items-center gap-1.5 rounded-full text-[#050506] text-sm font-semibold"
@@ -580,13 +608,13 @@ export default function CalculatorsV35({ onNavigate }) {
         <div role="tabpanel" aria-label={current.label} className="mt-8 grid lg:grid-cols-[1.1fr_1fr] gap-8 lg:gap-10 items-start" data-guide="tools-edit">
           {tab === 'shoot' && (
             <>
-              <Panel model={SHOOT} values={shoot} setValue={setter('shoot', setShoot)} onReset={() => setShoot(defaults(SHOOT))} />
+              <Panel model={SHOOT} values={shoot} setValue={setter('shoot', setShoot)} onReset={() => setShoot(defaults(SHOOT, 'shoot', mk))} />
               {shootBlock}
             </>
           )}
           {tab === 'store' && (
             <>
-              <Panel model={STORE} values={store} setValue={setter('store', setStore)} onReset={() => { setStore(defaults(STORE)); setPassed({}); }}>
+              <Panel model={STORE} values={store} setValue={setter('store', setStore)} onReset={() => { setStore(defaults(STORE, 'store', mk)); setPassed({}); }}>
                 {checks}
               </Panel>
               {storeBlock}
@@ -594,7 +622,7 @@ export default function CalculatorsV35({ onNavigate }) {
           )}
           {tab === 'ops' && (
             <>
-              <Panel model={OPS} values={ops} setValue={setter('ops', setOps)} onReset={() => setOps(defaults(OPS))} />
+              <Panel model={OPS} values={ops} setValue={setter('ops', setOps)} onReset={() => setOps(defaults(OPS, 'ops', mk))} />
               {opsBlock}
             </>
           )}

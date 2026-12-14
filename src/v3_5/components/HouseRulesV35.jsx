@@ -1,11 +1,12 @@
 import React from 'react';
+import { priceLabel, serviceById } from '../data/offerV35';
 
 // How I work: one line of dialogue, then four rules. Static, no layout shift.
 const RULES = [
   { n: '01', title: 'Problem before pixels.', body: 'I find the real bottleneck first: what makes a buyer hesitate or a team slow down.', proof: '60+ buyer calls a week at Bhoomi Farms', color: '#34D399' },
   { n: '02', title: 'Judged by money.', body: 'Every asset should sell more or cost less. That’s why the calculators exist.', proof: 'Co-founded MONKe, owned the P&L', color: '#FF5D3A' },
   { n: '03', title: 'One builder, no hand-offs.', body: 'The person who scopes your project designs it, builds it and ships it.', proof: '10+ HUL campaigns at OLIVER, systems and film ops', color: '#60A5FA' },
-  { n: '04', title: 'Prices in public.', body: 'Starting prices are on this page. The final quote comes in writing before work starts.', proof: 'From ₹16,999 + GST', color: '#FBBF24' }
+  { n: '04', title: 'Prices in public.', body: 'Starting prices are on this page. The final quote comes in writing before work starts.', proof: null, color: '#FBBF24' }
 ];
 
 export default function HouseRulesV35() {
@@ -26,7 +27,7 @@ export default function HouseRulesV35() {
               <span className="pj-pixel text-[12px]" style={{ color: r.color }}>RULE {r.n}</span>
               <h3 className="font-inter text-lg font-semibold mt-2 leading-snug">{r.title}</h3>
               <p className="text-[14px] text-white/70 mt-2 leading-relaxed">{r.body}</p>
-              <p className="text-[12px] text-white/45 mt-4 leading-snug">{r.proof}</p>
+              <p className="text-[12px] text-white/45 mt-4 leading-snug">{r.proof || `AI shoots ${priceLabel(serviceById('shoot')).replace('From', 'from')}`}</p>
             </div>
           ))}
         </div>

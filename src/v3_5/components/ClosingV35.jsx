@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Plus, Minus, ArrowUp } from 'lucide-react';
 import { v34Profile } from '../../v3_4/data/v34Data';
-import { FAQ_V35 as v34Faqs } from '../data/offerV35';
+import { faqsFor } from '../data/offerV35';
 import { useGuide, setGuideOff } from '../../v3_4/utils/guideV34';
 import StudioGameBoyV34 from '../../v3_4/components/StudioGameBoyV34';
 import BriefV35 from './BriefV35';
@@ -21,7 +21,7 @@ export default function ClosingV35({ liteMode, onToggleLiteMode, liveTime, onArc
             <h2 className="font-inter text-3xl sm:text-4xl font-semibold tracking-tight">Questions, answered.</h2>
           </div>
           <div className="lg:col-span-7 divide-y divide-white/10">
-            {v34Faqs.map((faq, idx) => {
+            {faqsFor().map((faq, idx) => {
               const isOpen = openFaq === idx;
               return (
                 <div key={faq.q}>

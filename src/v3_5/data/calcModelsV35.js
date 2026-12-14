@@ -27,12 +27,12 @@ export const SHOOT = {
     { key: 'reels', label: 'Vertical reels needed', unit: 'reels', def: 2, min: 0, max: 50, step: 1 }
   ],
   assumptions: [
-    { key: 'crewDay', label: 'Photographer + studio, per day', unit: '₹', def: 25000, min: 0, step: 1000, tag: 'source', source: 'dazzlerr', note: 'Catalogue shoot days are quoted at roughly ₹20,000–50,000.' },
-    { key: 'modelDay', label: 'Model, per day', unit: '₹', def: 15000, min: 0, step: 1000, tag: 'source', source: 'dazzlerr', note: 'Mid-level commercial models: roughly ₹15,000–50,000 a day.' },
-    { key: 'styleDay', label: 'Styling, hair and make-up, per day', unit: '₹', def: 8000, min: 0, step: 500, tag: 'source', source: 'dazzlerr', note: 'Stylist and make-up artist from about ₹3,000 each a day.' },
+    { key: 'crewDay', label: 'Photographer + studio, per day', unit: 'money', def: 25000, min: 0, step: 1000, tag: 'source', source: 'dazzlerr', note: 'Catalogue shoot days are quoted at roughly ₹20,000–50,000.' },
+    { key: 'modelDay', label: 'Model, per day', unit: 'money', def: 15000, min: 0, step: 1000, tag: 'source', source: 'dazzlerr', note: 'Mid-level commercial models: roughly ₹15,000–50,000 a day.' },
+    { key: 'styleDay', label: 'Styling, hair and make-up, per day', unit: 'money', def: 8000, min: 0, step: 500, tag: 'source', source: 'dazzlerr', note: 'Stylist and make-up artist from about ₹3,000 each a day.' },
     { key: 'perDay', label: 'Products shot per studio day', unit: 'products', def: 15, min: 1, step: 1, tag: 'assumption', note: 'On-model with outfit or set changes. Flat-lays go much faster.' },
-    { key: 'editPer', label: 'Retouching, per finished image', unit: '₹', def: 300, min: 0, step: 50, tag: 'assumption', note: 'Varies with retouch depth.' },
-    { key: 'reelCost', label: 'Studio reel (shoot + edit), each', unit: '₹', def: 10000, min: 0, step: 1000, tag: 'assumption', note: 'If shot on the same day by a videographer.' },
+    { key: 'editPer', label: 'Retouching, per finished image', unit: 'money', def: 300, min: 0, step: 50, tag: 'assumption', note: 'Varies with retouch depth.' },
+    { key: 'reelCost', label: 'Studio reel (shoot + edit), each', unit: 'money', def: 10000, min: 0, step: 1000, tag: 'assumption', note: 'If shot on the same day by a videographer.' },
     { key: 'leadDays', label: 'Booking + delivery time around the shoot', unit: 'days', def: 12, min: 0, step: 1, tag: 'assumption', note: 'Scheduling, casting and post-production.' }
   ],
   calc(v) {
@@ -43,7 +43,7 @@ export const SHOOT = {
     const studio = days * dayCost + images * clampNum(v.editPer) + clampNum(v.reels) * clampNum(v.reelCost);
     const studioPerImage = (days * dayCost + images * clampNum(v.editPer)) / images;
     const studioDays = days + clampNum(v.leadDays);
-    const capsule = startingPriceWithGst('shoot'); // 6 stills + 1 reel
+    const capsule = v.price ?? startingPriceWithGst('shoot'); // 6 stills + 1 reel
     const capsulePerStill = capsule / 6;
     const coveredByCapsule = images <= 6 && clampNum(v.reels) <= 1;
     return {
@@ -66,13 +66,13 @@ export const STORE = {
   inputs: [
     { key: 'visitors', label: 'Store visitors a month', unit: 'visits', def: 20000, min: 100, step: 1000 },
     { key: 'cr', label: 'Conversion rate', unit: '%', def: 1.2, min: 0.05, max: 30, step: 0.1 },
-    { key: 'aov', label: 'Average order value', unit: '₹', def: 1500, min: 50, step: 100 },
+    { key: 'aov', label: 'Average order value', unit: 'money', def: 1500, min: 50, step: 100 },
     { key: 'codShare', label: 'Orders paid cash on delivery', unit: '%', def: 55, min: 0, max: 100, step: 5 }
   ],
   assumptions: [
     { key: 'codRto', label: 'COD orders returned undelivered (RTO)', unit: '%', def: 25, min: 0, max: 90, step: 1, tag: 'source', source: 'razorpay', note: 'COD RTO commonly 25–30% in India; ClickPost measured 37.5% for D2C COD in FY26.' },
     { key: 'prepaidRto', label: 'Prepaid orders returned undelivered', unit: '%', def: 4, min: 0, max: 50, step: 1, tag: 'source', source: 'clickpost', note: 'Prepaid RTO roughly 2–5%.' },
-    { key: 'rtoCost', label: 'Cost of one RTO (shipping both ways + packing)', unit: '₹', def: 150, min: 0, step: 10, tag: 'assumption', note: 'Your courier rates decide this.' },
+    { key: 'rtoCost', label: 'Cost of one RTO (shipping both ways + packing)', unit: 'money', def: 150, min: 0, step: 10, tag: 'assumption', note: 'Your courier rates decide this.' },
     { key: 'margin', label: 'Gross margin on a sale', unit: '%', def: 45, min: 1, max: 95, step: 1, tag: 'assumption', note: 'Turns extra revenue into extra profit, so the payback is honest.' },
     { key: 'cap', label: 'Most the fixes together can lift conversion', unit: '%', def: 30, min: 0, max: 100, step: 5, tag: 'assumption', note: 'A ceiling so stacked fixes never add up to a fantasy.' }
   ],
@@ -121,7 +121,7 @@ export const STORE = {
     leaks.sort((a, b) => b.monthly - a.monthly);
 
     const monthly = [extraProfit[0] + rtoSaving[0], extraProfit[1] + rtoSaving[1]];
-    const cost = startingPriceWithGst('store');
+    const cost = v.price ?? startingPriceWithGst('store');
     return {
       orders,
       revenue,
@@ -145,9 +145,9 @@ export const OPS = {
     { key: 'orders', label: 'Orders or requests a day', unit: 'a day', def: 40, min: 1, step: 5 },
     { key: 'minutes', label: 'Minutes of manual work per order', unit: 'min', def: 12, min: 0, max: 240, step: 1, help: 'Copying between WhatsApp, sheets and email, confirming, updating status.' },
     { key: 'people', label: 'People handling orders', unit: 'people', def: 3, min: 1, step: 1 },
-    { key: 'salary', label: 'Monthly cost per person', unit: '₹', def: 25000, min: 0, step: 1000 },
+    { key: 'salary', label: 'Monthly cost per person', unit: 'money', def: 25000, min: 0, step: 1000 },
     { key: 'errorRate', label: 'Orders with a mistake', unit: '%', def: 3, min: 0, max: 100, step: 0.5, help: 'Wrong item, wrong address, a missed follow-up.' },
-    { key: 'errorCost', label: 'Cost of one mistake', unit: '₹', def: 400, min: 0, step: 50, help: 'Re-shipping, refunds, goodwill.' }
+    { key: 'errorCost', label: 'Cost of one mistake', unit: 'money', def: 400, min: 0, step: 50, help: 'Re-shipping, refunds, goodwill.' }
   ],
   assumptions: [
     { key: 'days', label: 'Working days a month', unit: 'days', def: 26, min: 1, max: 31, step: 1, tag: 'assumption', note: 'Six-day weeks.' },
@@ -168,7 +168,7 @@ export const OPS = {
     const ec = v.errorCut || [50, 80];
     const monthly = [0, 1].map((i) => timeCost * (clampNum(tc[i], 0, 100) / 100) + errorCost * (clampNum(ec[i], 0, 100) / 100));
     const hoursSaved = [0, 1].map((i) => hours * (clampNum(tc[i], 0, 100) / 100));
-    const cost = startingPriceWithGst('ops');
+    const cost = v.price ?? startingPriceWithGst('ops');
     return {
       ordersMonth,
       hours,
@@ -204,4 +204,4 @@ export const PLAN = {
 };
 
 // Plain-language range: "₹12,000–18,000"
-export const range = (lo, hi, fmt) => (Math.round(lo) === Math.round(hi) ? fmt(lo) : `${fmt(lo)}–${fmt(hi).replace('₹', '')}`);
+export const range = (lo, hi, fmt) => (Math.round(lo) === Math.round(hi) ? fmt(lo) : `${fmt(lo)}–${fmt(hi).replace(/^[^\d]+/, '')}`);

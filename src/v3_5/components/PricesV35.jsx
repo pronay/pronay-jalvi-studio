@@ -1,13 +1,16 @@
 import React from 'react';
 import { ArrowRight, Calculator } from 'lucide-react';
-import { SERVICES_V35, formatINR, withGst, GST_RATE } from '../data/offerV35';
+import { SERVICES_V35 } from '../data/offerV35';
+import { useMarket, fmtMoney, priceOf, priceWithTax } from '../data/marketsV35';
+import MarketPickerV35 from './MarketPickerV35';
 import { setQuest, useQuest } from '../utils/questV35';
 import { prefillBriefV35 } from '../utils/briefV35';
 import { soundV35 } from '../utils/soundV35';
 
 // What is sold and from what price, in one glance. The visitor's chosen problem is lit up.
-export default function PricesV35({ onNavigate }) {
+export default function PricesV35({ onNavigate, picker = false }) {
   const quest = useQuest();
+  const mk = useMarket();
   return (
     <section id="services" className="bg-[#050506] text-white pt-20 sm:pt-28 pb-16 sm:pb-24 border-t border-white/10">
       <div className="max-w-6xl mx-auto px-4 sm:px-10">
@@ -18,9 +21,10 @@ export default function PricesV35({ onNavigate }) {
               Four services. <span className="font-instrument italic font-normal text-white/80">Starting prices, in public.</span>
             </h2>
           </div>
-          <p className="text-[13px] text-white/55 max-w-xs leading-relaxed">
-            All prices are “from” prices plus {Math.round(GST_RATE * 100)}% GST. The final quote depends on your requirement and comes in writing before work starts.
-          </p>
+          <div className="max-w-xs space-y-3">
+            {picker && <MarketPickerV35 />}
+            <p className="text-[13px] text-white/55 leading-relaxed" data-testid="price-note">{mk.note}</p>
+          </div>
         </div>
 
         <div className="mt-10 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -43,10 +47,16 @@ export default function PricesV35({ onNavigate }) {
                 <p className="font-instrument italic text-white/60 text-[15px] mt-1">“{s.problem}.”</p>
                 <div className="mt-5">
                   <div className="font-inter text-[28px] font-semibold tracking-tight tabular-nums leading-none">
-                    {s.from ? `${formatINR(s.from)}+` : s.priceText}
+                    {priceOf(s.id, mk) ? `${fmtMoney(priceOf(s.id, mk), mk)}+` : s.priceText}
                   </div>
                   <div className="text-[12px] text-white/55 mt-1.5">
-                    {s.from ? `+ GST · ${formatINR(withGst(s.from))} incl. GST` : '+ GST · scoped to you'}
+                    {mk.taxRate
+                      ? priceOf(s.id, mk)
+                        ? `+ GST · ${fmtMoney(priceWithTax(s.id, mk), mk)} incl. GST`
+                        : '+ GST · scoped to you'
+                      : priceOf(s.id, mk)
+                        ? `${mk.currency} · excl. local taxes`
+                        : 'Scoped to you'}
                   </div>
                 </div>
                 <ul className="mt-5 space-y-2 text-[13px] text-white/75 leading-snug flex-1">
